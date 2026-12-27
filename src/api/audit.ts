@@ -578,7 +578,7 @@ export async function handleAuditSubmit(request: Request, env: Env): Promise<Res
   ].filter((line) => line !== "");
 
   const mailtoUrl =
-    "mailto:support@fnxlabs.net.ar?subject=" +
+    "mailto:contacto@fnxlabs.net.ar?subject=" +
     encodeURIComponent(mailSubject) +
     "&body=" +
     encodeURIComponent(mailBodyLines.join("\n"));

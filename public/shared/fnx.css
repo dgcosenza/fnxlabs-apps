@@ -217,6 +217,77 @@ samp {
 }
 
 /* Shared Header */
+#fnx-header {
+  display: block;
+  min-height: 95px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  box-sizing: border-box;
+}
+
+body[data-app="retro"] #fnx-header {
+  min-height: 53px;
+}
+
+/* Reserve initial height for JS-hydrated containers to prevent Cumulative Layout Shift */
+#ignis-categories-root {
+  min-height: 980px;
+}
+
+#quick-theme-swatches {
+  min-height: 32px;
+}
+
+#category-filter-chips {
+  min-height: 36px;
+}
+
+#chart-by-kind,
+#chart-by-namespace {
+  min-height: 300px;
+}
+
+.korvus-page .table-panel .fnx-table-wrap {
+  min-height: 460px;
+}
+
+#rm-list {
+  min-height: 920px;
+}
+
+#project-pills,
+#status-pills {
+  min-height: 36px;
+}
+
+#matrix-grid {
+  min-height: 920px;
+}
+
+#shader-grid {
+  min-height: 520px;
+}
+
+#era-filters,
+#backend-filters,
+#display-filters,
+#cost-filters {
+  min-height: 38px;
+}
+
+#selected-tray {
+  min-height: 58px;
+}
+
+#selected-tray .selected-chip button {
+  width: 24px;
+  height: 24px;
+}
+
+#catalog-grid {
+  min-height: 600px;
+}
+
 .fnx-header {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
@@ -228,10 +299,11 @@ samp {
 .fnx-header-inner {
   width: 100%;
   max-width: 1180px;
+  height: 52px;
   margin: 0 auto;
-  padding: 0.7rem 1.25rem;
+  padding: 0 1.25rem;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
@@ -247,6 +319,14 @@ samp {
   letter-spacing: -0.01em;
   text-decoration: none;
   white-space: nowrap;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fnx-brand span {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .fnx-brand:hover {
@@ -269,6 +349,7 @@ samp {
 
 .fnx-nav {
   width: 100%;
+  height: 42px;
   border-top: 1px solid var(--border);
   background: var(--bg);
 }
@@ -276,17 +357,25 @@ samp {
 .fnx-nav-inner {
   width: 100%;
   max-width: 1180px;
+  height: 41px;
   margin: 0 auto;
-  padding: 0.45rem 1.25rem;
+  padding: 0 1.25rem;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 0.35rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.fnx-nav-inner::-webkit-scrollbar {
+  display: none;
 }
 
 .fnx-nav-link {
   display: inline-flex;
   align-items: center;
+  min-height: 28px;
   padding: 0.28rem 0.62rem;
   border-radius: 999px;
   border: 1px solid transparent;
@@ -296,6 +385,7 @@ samp {
   line-height: 1.25;
   text-decoration: none;
   white-space: nowrap;
+  flex-shrink: 0;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 

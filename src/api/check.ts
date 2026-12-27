@@ -11,6 +11,7 @@ import {
   limitReadText,
   validateDomain
 } from "./security";
+import { socketHttpsRequest } from "./socket-http";
 
 export type CheckStatus = "pass" | "warn" | "fail";
 
@@ -131,6 +132,34 @@ function unquoteTxt(raw: string): string {
   return trimmed;
 }
 
+function parseCspDirectives(csp: string): Map<string, string[]> {
+  const map = new Map<string, string[]>();
+  const directives = csp.split(";");
+  for (const rawDir of directives) {
+    const tokens = rawDir.trim().split(/\s+/).filter(Boolean);
+    if (tokens.length === 0) continue;
+    const name = (tokens[0] ?? "").toLowerCase();
+    if (!map.has(name)) {
+      map.set(name, tokens.slice(1).map((tok) => tok.toLowerCase()));
+    }
+  }
+  return map;
+}
+
+function directiveHasUnsafeInlineWithoutNonceOrHash(tokens: string[]): boolean {
+  if (!tokens.includes("'unsafe-inline'")) return false;
+  // Per CSP3, 'unsafe-inline' is ignored when a nonce, hash, or 'strict-dynamic' is present
+  const hasMitigation = tokens.some(
+    (tok) =>
+      tok === "'strict-dynamic'" ||
+      tok.startsWith("'nonce-") ||
+      tok.startsWith("'sha256-") ||
+      tok.startsWith("'sha384-") ||
+      tok.startsWith("'sha512-")
+  );
+  return !hasMitigation;
+}
+
 export function evaluateSecurityHeaders(
   headers: Record<string, string>,
   reachable: boolean
@@ -211,21 +240,37 @@ export function evaluateSecurityHeaders(
       max_points: 10
     });
   } else {
-    const hasUnsafeInline = /'unsafe-inline'/i.test(csp);
-    const hasUnsafeEval = /'unsafe-eval'/i.test(csp);
-    const hasWildcard = /(?:default-src|script-src)[^;]*\s\*(?:\s|;|$)/i.test(csp);
-    if (hasUnsafeInline || hasUnsafeEval || hasWildcard) {
+    const directives = parseCspDirectives(csp);
+    const defaultSrc = directives.get("default-src") ?? [];
+    const scriptSrc = directives.get("script-src") ?? defaultSrc;
+    const scriptElemSrc = directives.get("script-src-elem") ?? scriptSrc;
+    const scriptAttrSrc = directives.get("script-src-attr") ?? [];
+    const styleSrc = directives.get("style-src") ?? defaultSrc;
+
+    const hasScriptUnsafeInline =
+      directiveHasUnsafeInlineWithoutNonceOrHash(scriptSrc) ||
+      directiveHasUnsafeInlineWithoutNonceOrHash(scriptElemSrc) ||
+      directiveHasUnsafeInlineWithoutNonceOrHash(scriptAttrSrc);
+    const hasScriptUnsafeEval =
+      scriptSrc.includes("'unsafe-eval'") || scriptElemSrc.includes("'unsafe-eval'");
+    const hasScriptWildcard =
+      scriptSrc.includes("*") ||
+      scriptElemSrc.includes("*") ||
+      defaultSrc.includes("*");
+    const hasStyleUnsafeInline = styleSrc.includes("'unsafe-inline'");
+
+    if (hasScriptUnsafeInline || hasScriptUnsafeEval || hasScriptWildcard) {
       const reasons: string[] = [];
-      if (hasUnsafeInline) reasons.push("unsafe-inline");
-      if (hasUnsafeEval) reasons.push("unsafe-eval");
-      if (hasWildcard) reasons.push("wildcard source");
+      if (hasScriptUnsafeInline) reasons.push("unsafe-inline in script-src");
+      if (hasScriptUnsafeEval) reasons.push("unsafe-eval in script-src");
+      if (hasScriptWildcard) reasons.push("wildcard source");
       checks.push({
         id: "csp",
         name: "Content-Security-Policy",
         status: "warn",
         value: csp,
-        detail: "CSP is present but weakened by: " + reasons.join(", ") + ".",
-        fix: "Remove unsafe-inline, unsafe-eval, and wildcards by using external scripts, hashes, or nonces.",
+        detail: "CSP is present but script execution is weakened by: " + reasons.join(", ") + ".",
+        fix: "Remove unsafe-inline, unsafe-eval, and wildcards from script-src/default-src by using external scripts, hashes, or nonces.",
         points: 5,
         max_points: 10
       });
@@ -235,7 +280,9 @@ export function evaluateSecurityHeaders(
         name: "Content-Security-Policy",
         status: "pass",
         value: csp,
-        detail: "Strict Content-Security-Policy enforced without unsafe-inline, unsafe-eval, or wildcard script sources.",
+        detail: hasStyleUnsafeInline
+          ? "Strict script execution CSP enforced without unsafe-inline, unsafe-eval, or wildcard script sources (inline styles permitted in style-src)."
+          : "Strict Content-Security-Policy enforced without unsafe-inline, unsafe-eval, or wildcard script sources.",
         fix: "",
         points: 10,
         max_points: 10
@@ -736,20 +783,34 @@ export function computeCheckReport(
   };
 }
 
-async function probeHttpsTarget(domain: string): Promise<HttpProbeResult> {
+async function probeHttpsTarget(
+  domain: string,
+  selfProbe?: (domain: string) => Promise<HttpProbeResult | null>
+): Promise<HttpProbeResult> {
+  if (selfProbe) {
+    const localRes = await selfProbe(domain);
+    if (localRes) {
+      return localRes;
+    }
+  }
+
   const start = Date.now();
   let currentUrl = "https://" + domain + "/";
   let redirects = 0;
+  const reqHeaders = {
+    "User-Agent": "fnxlabs-security-check/1.0 (+https://check.fnxlabs.net.ar/)"
+  };
 
   try {
     for (let hop = 0; hop <= MAX_REDIRECT_HOPS; hop += 1) {
+      let status = 0;
+      let headerMap: Record<string, string> = {};
+
       let response = await fetch(currentUrl, {
         method: "HEAD",
         redirect: "manual",
         signal: AbortSignal.timeout(6000),
-        headers: {
-          "User-Agent": "fnxlabs-security-check/1.0 (+https://check.fnxlabs.net.ar/)"
-        }
+        headers: reqHeaders
       });
 
       if (response.status === 405 || response.status === 501) {
@@ -758,23 +819,40 @@ async function probeHttpsTarget(domain: string): Promise<HttpProbeResult> {
           method: "GET",
           redirect: "manual",
           signal: AbortSignal.timeout(6000),
-          headers: {
-            "User-Agent": "fnxlabs-security-check/1.0 (+https://check.fnxlabs.net.ar/)"
-          }
+          headers: reqHeaders
         });
       }
 
-      const location = response.headers.get("location");
-      const isRedirect = response.status >= 300 && response.status < 400 && Boolean(location);
+      if (response.status === 525) {
+        await response.body?.cancel();
+        let sockRes = await socketHttpsRequest("HEAD", currentUrl, reqHeaders, 5500, 16384);
+        if (sockRes && (sockRes.status === 405 || sockRes.status === 501)) {
+          sockRes = await socketHttpsRequest("GET", currentUrl, reqHeaders, 5500, 32768);
+        }
+        if (sockRes && sockRes.status > 0) {
+          status = sockRes.status;
+          headerMap = sockRes.headers;
+        } else {
+          status = 525;
+        }
+      } else {
+        status = response.status;
+        response.headers.forEach((value, key) => {
+          headerMap[key.toLowerCase()] = value;
+        });
+        await response.body?.cancel();
+      }
+
+      const location = headerMap["location"] ?? null;
+      const isRedirect = status >= 300 && status < 400 && Boolean(location);
 
       if (isRedirect && location && hop < MAX_REDIRECT_HOPS) {
-        await response.body?.cancel();
         const nextUrl = new URL(location, currentUrl);
         if (nextUrl.protocol !== "https:" && nextUrl.protocol !== "http:") {
           return {
             reachable: false,
             finalUrl: currentUrl,
-            httpStatus: response.status,
+            httpStatus: status,
             redirects,
             latencyMs: Date.now() - start,
             headers: {},
@@ -785,7 +863,7 @@ async function probeHttpsTarget(domain: string): Promise<HttpProbeResult> {
           return {
             reachable: false,
             finalUrl: currentUrl,
-            httpStatus: response.status,
+            httpStatus: status,
             redirects,
             latencyMs: Date.now() - start,
             headers: {},
@@ -797,20 +875,14 @@ async function probeHttpsTarget(domain: string): Promise<HttpProbeResult> {
         continue;
       }
 
-      const headerMap: Record<string, string> = {};
-      response.headers.forEach((value, key) => {
-        headerMap[key.toLowerCase()] = value;
-      });
-      await response.body?.cancel();
-
       return {
-        reachable: true,
+        reachable: status > 0 && status < 520,
         finalUrl: currentUrl,
-        httpStatus: response.status,
+        httpStatus: status,
         redirects,
         latencyMs: Date.now() - start,
         headers: headerMap,
-        error: ""
+        error: status >= 520 ? "Origin TLS or edge error HTTP " + String(status) : ""
       };
     }
 
@@ -954,7 +1026,11 @@ async function probeEmailAndDns(domain: string): Promise<EmailDnsSnapshot> {
   };
 }
 
-export async function handleCheck(request: Request, env: Env): Promise<Response> {
+export async function handleCheck(
+  request: Request,
+  env: Env,
+  selfProbe?: (domain: string) => Promise<HttpProbeResult | null>
+): Promise<Response> {
   if (request.method !== "GET") {
     return jsonResponse({ error: "Method not allowed." }, { status: 405 });
   }
@@ -982,7 +1058,7 @@ export async function handleCheck(request: Request, env: Env): Promise<Response>
 
   const domain = validation.domain;
   const [probeResult, dnsResult] = await Promise.allSettled([
-    probeHttpsTarget(domain),
+    probeHttpsTarget(domain, selfProbe),
     probeEmailAndDns(domain)
   ]);
 
@@ -1036,7 +1112,7 @@ export async function handleCheck(request: Request, env: Env): Promise<Response>
         String(passCount) +
         " passing, " +
         String(warnCount) +
-        " warnings, " +
+        (warnCount === 1 ? " warning, " : " warnings, ") +
         String(failCount) +
         " failing).",
       categories: report.categories,

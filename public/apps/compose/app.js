@@ -700,6 +700,9 @@ function renderCatalogMetrics() {
   els.metricSigned.textContent = signed + '/' + totalRepos;
   els.metricRootless.textContent = String(rootless);
   els.metricMultiarch.textContent = String(multiarch);
+  if (els.searchInput && totalRepos > 0) {
+    els.searchInput.placeholder = 'Search ' + String(totalRepos) + ' repositories by name, upstream, or description';
+  }
 
   const generatedRaw = state.catalog && (state.catalog.generated_at_utc || state.catalog.generated_at);
   let dateLabel = 'Live catalog synced';

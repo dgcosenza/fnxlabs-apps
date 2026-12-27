@@ -7,7 +7,9 @@
   <meta name="description" content="Live interactive sandbox demo of Ignis v1.0.4, the categorized self-hosted dashboard by FNX Labs featuring all 10 Midnight Collection themes, HSL + WCAG token engine, and uniform tile heights.">
   <meta name="theme-color" content="#0B1020" id="meta-theme-color">
   <meta name="color-scheme" content="dark light">
+  <link rel="canonical" href="https://ignis.fnxlabs.net.ar/">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="icon" href="/favicon.ico">
   <link rel="stylesheet" href="/shared/fnx.css">
   <link rel="stylesheet" href="./style.css">
 </head>
@@ -88,9 +90,9 @@
             <button type="button" class="ignis-active-theme-pill" id="btn-active-theme-pill" aria-controls="theme-gallery-panel" aria-expanded="false">
               <span class="theme-pill-dot" aria-hidden="true"></span>
               <span id="active-theme-name">Midnight Sapphire</span>
-              <span class="theme-pill-wcag" id="active-theme-wcag">AAA</span>
+              <span class="theme-pill-wcag" id="active-theme-wcag">15.8:1 AAA</span>
             </button>
-            <span class="ignis-sync-badge" id="tile-sync-badge">Uniform tiles: auto</span>
+            <span class="ignis-sync-badge" id="tile-sync-badge">Uniform tiles: 112px</span>
           </div>
         </div>
       </div>
@@ -224,7 +226,7 @@
       <div class="dialog-grid">
         <div class="field-group">
           <label for="app-name-input">Application Name</label>
-          <input type="text" id="app-name-input" name="name" required maxlength="48" placeholder="Example: Forgejo CI">
+          <input type="text" id="app-name-input" name="app_title" autocomplete="off" required maxlength="48" placeholder="Example: Forgejo CI">
         </div>
 
         <div class="field-group">
@@ -239,12 +241,12 @@
 
         <div class="field-group field-full">
           <label for="app-url-input">Target URL (https or http)</label>
-          <input type="url" id="app-url-input" name="url" required maxlength="180" placeholder="https://git.example.com">
+          <input type="url" id="app-url-input" name="url" autocomplete="off" required maxlength="180" placeholder="https://git.example.com">
         </div>
 
         <div class="field-group field-full">
           <label for="app-desc-input">Short Description</label>
-          <input type="text" id="app-desc-input" name="description" required maxlength="110" placeholder="Concise purpose shown inside the uniform tile">
+          <input type="text" id="app-desc-input" name="description" autocomplete="off" required maxlength="110" placeholder="Concise purpose shown inside the uniform tile">
         </div>
 
         <div class="field-group field-full">

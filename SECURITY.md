@@ -14,4 +14,4 @@ This repository powers the unified Cloudflare Worker, Static Assets, D1, and Cro
 
 ## Reporting a Vulnerability
 
-Please report security vulnerabilities privately via GitHub Security Advisories at <https://github.com/dgcosenza/fnxlabs-apps/security/advisories/new> or by email at <mailto:support@fnxlabs.net.ar>.
+Please report security vulnerabilities privately via GitHub Security Advisories at <https://github.com/dgcosenza/fnxlabs-apps/security/advisories/new> or by email at <mailto:contacto@fnxlabs.net.ar>.

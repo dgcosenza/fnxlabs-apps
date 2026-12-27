@@ -3,10 +3,11 @@
  */
 
 import { jsonResponse, limitReadText } from "./security";
+import { socketHttpsRequest } from "./socket-http";
 
 const CATALOG_UPSTREAM_URL = "https://dgcosenza.github.io/catalog.json";
 const CATALOG_CACHE_KEY = "https://cache.fnxlabs.internal/api/catalog-v1";
-const RELEASES_CACHE_KEY = "https://cache.fnxlabs.internal/api/releases-v1";
+const RELEASES_CACHE_KEY = "https://cache.fnxlabs.internal/api/releases-v2";
 
 interface ProjectReleaseInfo {
   repo: string;
@@ -38,29 +39,29 @@ const FALLBACK_PROJECTS: Record<"cupo" | "ignis" | "korvus", ProjectReleaseInfo>
   },
   ignis: {
     repo: "dgcosenza/ignis",
-    version: "v1.0.0",
-    tag: "v1.0.0",
-    name: "Ignis",
+    version: "v1.0.4",
+    tag: "v1.0.4",
+    name: "Ignis v1.0.4",
     description: "Hardened zero-CVE homelab startpage and theme collection built by Daniel G. Cosenza from FNX Labs.",
-    published_at: "2026-12-26T00:00:00Z",
+    published_at: "2026-12-26T22:48:19Z",
     stars: 0,
     forks: 0,
     license: "MIT",
     url: "https://github.com/dgcosenza/ignis",
-    release_url: "https://github.com/dgcosenza/ignis/releases"
+    release_url: "https://github.com/dgcosenza/ignis/releases/tag/v1.0.4"
   },
   korvus: {
     repo: "dgcosenza/korvus",
     version: "v1.0.0",
     tag: "v1.0.0",
-    name: "Korvus",
+    name: "Korvus v1.0.0",
     description: "Read-only Kubernetes orphaned resource detector and Prometheus exporter.",
-    published_at: "2026-12-26T00:00:00Z",
+    published_at: "2026-12-27T00:14:16Z",
     stars: 0,
     forks: 0,
     license: "MIT",
     url: "https://github.com/dgcosenza/korvus",
-    release_url: "https://github.com/dgcosenza/korvus/releases"
+    release_url: "https://github.com/dgcosenza/korvus/releases/tag/v1.0.0"
   }
 };
 
@@ -175,25 +176,102 @@ interface GitHubReleaseApi {
   published_at?: string;
 }
 
-async function fetchGitHubJson<T>(url: string): Promise<T | null> {
+async function fetchWithSocketFallback(
+  url: string,
+  headers: Record<string, string>,
+  maxBytes = 65536
+): Promise<{ status: number; text: string } | null> {
   try {
     const res = await fetch(url, {
       method: "GET",
       signal: AbortSignal.timeout(4500),
+      headers
+    });
+    if (res.status === 525) {
+      await res.body?.cancel();
+      const sock = await socketHttpsRequest("GET", url, headers, 4500, maxBytes);
+      if (!sock) return null;
+      return { status: sock.status, text: sock.body };
+    }
+    if (!res.ok) {
+      await res.body?.cancel();
+      return { status: res.status, text: "" };
+    }
+    const read = await limitReadText(res, maxBytes);
+    if (!read.text || read.truncated) {
+      return { status: res.status, text: "" };
+    }
+    return { status: res.status, text: read.text };
+  } catch {
+    return null;
+  }
+}
+
+async function fetchGitHubJson<T>(url: string): Promise<T | null> {
+  const res = await fetchWithSocketFallback(
+    url,
+    {
+      Accept: "application/vnd.github+json",
+      "User-Agent": "fnxlabs-apps-worker/1.0 (+https://www.fnxlabs.net.ar/)"
+    },
+    65536
+  );
+  if (!res || res.status < 200 || res.status >= 300 || !res.text) {
+    return null;
+  }
+  try {
+    return JSON.parse(res.text) as T;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchGitHubAtomRelease(repoPath: string): Promise<GitHubReleaseApi | null> {
+  const res = await fetchWithSocketFallback(
+    "https://github.com/" + repoPath + "/releases.atom",
+    {
+      Accept: "application/atom+xml, application/xml, text/xml",
+      "User-Agent": "fnxlabs-apps-worker/1.0 (+https://www.fnxlabs.net.ar/)"
+    },
+    65536
+  );
+  if (!res || res.status < 200 || res.status >= 300 || !res.text) {
+    return null;
+  }
+  const entryMatch = /<entry>([\s\S]*?)<\/entry>/i.exec(res.text);
+  if (!entryMatch) return null;
+  const entry = entryMatch[1] ?? "";
+  const linkMatch = /<link[^>]+href="([^"]+\/releases\/tag\/([^"]+))"/i.exec(entry);
+  const titleMatch = /<title>([^<]+)<\/title>/i.exec(entry);
+  const updatedMatch = /<updated>([^<]+)<\/updated>/i.exec(entry);
+  const tag = linkMatch?.[2]?.trim() || "";
+  if (!tag) return null;
+  return {
+    tag_name: tag,
+    name: titleMatch?.[1]?.trim() || tag,
+    html_url: linkMatch?.[1]?.trim() || "https://github.com/" + repoPath + "/releases/tag/" + tag,
+    published_at: updatedMatch?.[1]?.trim() || ""
+  };
+}
+
+async function fetchRawCupoVersion(): Promise<string | null> {
+  try {
+    const res = await fetch("https://raw.githubusercontent.com/dgcosenza/cupo/main/desktop/Cargo.toml", {
+      method: "GET",
+      signal: AbortSignal.timeout(4000),
       headers: {
-        Accept: "application/vnd.github+json",
-        "User-Agent": "fnxlabs-apps-worker/1.0 (+https://www.fnxlabs.net.ar/)"
+        "User-Agent": "fnxlabs-apps-worker/1.0 (+https://cupo.fnxlabs.net.ar/)"
       }
     });
     if (!res.ok) {
       await res.body?.cancel();
       return null;
     }
-    const read = await limitReadText(res, 65536);
-    if (!read.text || read.truncated) {
-      return null;
-    }
-    return JSON.parse(read.text) as T;
+    const read = await limitReadText(res, 16384);
+    const match = /^\s*version\s*=\s*"([^"]+)"/m.exec(read.text);
+    if (!match?.[1]) return null;
+    const raw = match[1].trim();
+    return raw.startsWith("v") ? raw : "v" + raw;
   } catch {
     return null;
   }
@@ -211,13 +289,23 @@ async function fetchProjectMeta(
   ]);
 
   const repoData = repoResult.status === "fulfilled" ? repoResult.value : null;
-  const relData = releaseResult.status === "fulfilled" ? releaseResult.value : null;
+  let relData = releaseResult.status === "fulfilled" ? releaseResult.value : null;
 
-  if (!repoData && !relData) {
+  // Fallback to rate-limit-free GitHub Atom release feed when REST API is rate-limited or 404
+  if (!relData && key !== "cupo") {
+    relData = await fetchGitHubAtomRelease(repoPath);
+  }
+
+  let rawCupoTag: string | null = null;
+  if (!repoData && !relData && key === "cupo") {
+    rawCupoTag = await fetchRawCupoVersion();
+  }
+
+  if (!repoData && !relData && !rawCupoTag) {
     return { info: Object.assign({}, fallback), live: false };
   }
 
-  const tag = relData?.tag_name || fallback.tag;
+  const tag = relData?.tag_name || rawCupoTag || fallback.tag;
   const info: ProjectReleaseInfo = {
     repo: repoPath,
     version: tag,

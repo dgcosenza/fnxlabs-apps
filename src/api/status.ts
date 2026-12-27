@@ -2,12 +2,16 @@
  * Attribution: Daniel G. Cosenza from FNX Labs.
  */
 
-import { jsonResponse } from "./security";
+import { jsonResponse, limitReadText } from "./security";
+import { socketHttpsRequest } from "./socket-http";
 
 export interface MonitorTarget {
   id: string;
   name: string;
   url: string;
+  probeUrl?: string;
+  acceptStatuses?: readonly number[];
+  githubStatusComponent?: string;
   category: "websites" | "registries";
 }
 
@@ -37,33 +41,38 @@ export const STATUS_TARGETS: readonly MonitorTarget[] = [
     category: "websites"
   },
   {
-    id: "estudiograppiolo",
-    name: "estudiograppiolo.com.ar",
-    url: "https://www.estudiograppiolo.com.ar/",
-    category: "websites"
-  },
-  {
     id: "wordpress",
     name: "dgcosenza.wordpress.com",
     url: "https://dgcosenza.wordpress.com/",
     category: "websites"
   },
   {
+    id: "catalog-feed",
+    name: "Container Catalog API",
+    url: "https://dgcosenza.github.io/catalog.json",
+    category: "registries"
+  },
+  {
     id: "dockerhub",
     name: "Docker Hub",
-    url: "https://hub.docker.com/v2/repositories/dgcosenza/ignis/",
+    url: "https://hub.docker.com/u/dgcosenza",
+    probeUrl: "https://auth.docker.io/token?service=registry.docker.io&scope=repository:dgcosenza/ignis:pull",
     category: "registries"
   },
   {
     id: "ghcr",
-    name: "GHCR / GitHub",
-    url: "https://api.github.com/users/dgcosenza",
+    name: "GHCR / GitHub Packages",
+    url: "https://github.com/dgcosenza?tab=packages",
+    probeUrl: "https://ghcr.io/v2/",
+    acceptStatuses: [200, 401],
+    githubStatusComponent: "Packages",
     category: "registries"
   },
   {
     id: "gitlab",
     name: "GitLab Registry",
-    url: "https://gitlab.com/api/v4/projects/dgcosenza%2Fcontainers",
+    url: "https://gitlab.com/dgcosenza/containers/container_registry",
+    probeUrl: "https://gitlab.com/api/v4/projects/dgcosenza%2Fcontainers",
     category: "registries"
   }
 ];
@@ -89,30 +98,97 @@ interface StatusCheckRow {
   error: string | null;
 }
 
+function isAcceptableStatus(target: MonitorTarget, status: number): boolean {
+  if (target.acceptStatuses && target.acceptStatuses.includes(status)) {
+    return true;
+  }
+  return status >= 200 && status < 400;
+}
+
+async function probeGithubStatusFallback(
+  componentName: string,
+  started: number
+): Promise<{ ok: boolean; httpStatus: number; latencyMs: number; error: string | null } | null> {
+  try {
+    const res = await fetch("https://www.githubstatus.com/api/v2/components.json", {
+      method: "GET",
+      redirect: "follow",
+      signal: AbortSignal.timeout(6000),
+      headers: {
+        Accept: "application/json",
+        "User-Agent": "fnxlabs-status-monitor/1.0 (+https://status.fnxlabs.net.ar/)"
+      }
+    });
+    const latencyMs = Math.max(1, Date.now() - started);
+    if (!res.ok) {
+      await res.body?.cancel();
+      return null;
+    }
+    const read = await limitReadText(res, 65536);
+    const data = JSON.parse(read.text) as {
+      components?: Array<{ name?: string; status?: string }>;
+    };
+    const match = (data.components ?? []).find(
+      (c) => (c.name ?? "").toLowerCase() === componentName.toLowerCase()
+    );
+    if (!match) return null;
+    const isOk = match.status === "operational";
+    return {
+      ok: isOk,
+      httpStatus: 200,
+      latencyMs,
+      error: isOk ? null : "GitHub " + componentName + ": " + String(match.status)
+    };
+  } catch {
+    return null;
+  }
+}
+
 async function probeTarget(target: MonitorTarget): Promise<ProbeSample> {
   const started = Date.now();
   const checkedAt = new Date().toISOString();
+  const targetProbeUrl = target.probeUrl ?? target.url;
 
   try {
     const headers: Record<string, string> = {
       "User-Agent": "fnxlabs-status-monitor/1.0 (+https://status.fnxlabs.net.ar/)"
     };
-    if (target.id === "ghcr") {
-      headers["Accept"] = "application/vnd.github+json";
+    if (target.id === "catalog-feed" || target.id === "gitlab" || target.id === "dockerhub") {
+      headers["Accept"] = "application/json";
     }
 
-    const res = await fetch(target.url, {
+    const res = await fetch(targetProbeUrl, {
       method: "GET",
       redirect: "follow",
       signal: AbortSignal.timeout(8000),
       headers
     });
 
-    const latencyMs = Math.max(1, Date.now() - started);
-    const httpStatus = res.status;
+    let httpStatus = res.status;
     await res.body?.cancel();
 
-    const ok = httpStatus >= 200 && httpStatus < 400;
+    // If zone origin_pqe triggers 525 against a non-PQC origin (e.g. ghcr.io), probe directly via TLS socket
+    if (httpStatus === 525) {
+      const sockRes = await socketHttpsRequest("GET", targetProbeUrl, headers, 6000, 16384);
+      if (sockRes && sockRes.status > 0) {
+        httpStatus = sockRes.status;
+      } else if (target.githubStatusComponent) {
+        const ghFallback = await probeGithubStatusFallback(target.githubStatusComponent, started);
+        if (ghFallback) {
+          return {
+            target,
+            ok: ghFallback.ok,
+            httpStatus: ghFallback.httpStatus,
+            latencyMs: ghFallback.latencyMs,
+            checkedAt,
+            error: ghFallback.error
+          };
+        }
+      }
+    }
+
+    const latencyMs = Math.max(1, Date.now() - started);
+    const ok = isAcceptableStatus(target, httpStatus);
     return {
       target,
       ok,
@@ -122,6 +198,19 @@ async function probeTarget(target: MonitorTarget): Promise<ProbeSample> {
       error: ok ? null : "HTTP " + String(httpStatus)
     };
   } catch (err) {
+    if (target.githubStatusComponent) {
+      const ghFallback = await probeGithubStatusFallback(target.githubStatusComponent, started);
+      if (ghFallback) {
+        return {
+          target,
+          ok: ghFallback.ok,
+          httpStatus: ghFallback.httpStatus,
+          latencyMs: ghFallback.latencyMs,
+          checkedAt,
+          error: ghFallback.error
+        };
+      }
+    }
     return {
       target,
       ok: false,
@@ -202,11 +291,13 @@ export async function handleStatus(request: Request, env: Env): Promise<Response
     return jsonResponse({ error: "Method not allowed." }, { status: 405 });
   }
 
-  const countRow = await env.DB.prepare("SELECT COUNT(*) AS cnt FROM status_checks").first<{
-    cnt: number;
-  }>();
+  const distinctRow = await env.DB.prepare(
+    "SELECT COUNT(DISTINCT target_id) AS cnt FROM status_checks WHERE target_id IN (" +
+      STATUS_TARGETS.map((t) => "'" + t.id + "'").join(", ") +
+      ")"
+  ).first<{ cnt: number }>();
 
-  if (!countRow || Number(countRow.cnt) === 0) {
+  if (!distinctRow || Number(distinctRow.cnt) < STATUS_TARGETS.length) {
     await runStatusSweep(env);
   }
 

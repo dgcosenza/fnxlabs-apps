@@ -7,6 +7,7 @@ import {
   evaluateSecurityHeaders,
   scoreToGrade
 } from "../src/api/check";
+import { STATUS_TARGETS } from "../src/api/status";
 import {
   hashClientIp,
   isSafeTargetHostname,
@@ -489,6 +490,48 @@ describe("Security headers, DNSSEC, and email scoring math", () => {
     expect(scoreToGrade(45)).toBe("D");
     expect(scoreToGrade(20)).toBe("F");
   });
+
+  it("distinguishes script-src unsafe-inline from style-src unsafe-inline in CSP", () => {
+    const strictScriptCsp = evaluateSecurityHeaders(
+      {
+        "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+        "content-security-policy":
+          "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'"
+      },
+      true
+    );
+    const strictCspCheck = strictScriptCsp.find((h) => h.id === "csp");
+    expect(strictCspCheck?.status).toBe("pass");
+    expect(strictCspCheck?.points).toBe(10);
+
+    const weakScriptCsp = evaluateSecurityHeaders(
+      {
+        "content-security-policy":
+          "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self'; frame-ancestors 'none'"
+      },
+      true
+    );
+    const weakCspCheck = weakScriptCsp.find((h) => h.id === "csp");
+    expect(weakCspCheck?.status).toBe("warn");
+    expect(weakCspCheck?.points).toBe(5);
+  });
+
+  it("monitors only FNX Labs, Daniel Cosenza, and OCI registry targets", () => {
+    expect(STATUS_TARGETS).toHaveLength(9);
+    const allowedHosts = new Set([
+      "www.fnxlabs.net.ar",
+      "danielcosenza.com",
+      "dgcosenza.github.io",
+      "www.silviaotaka.net.ar",
+      "dgcosenza.wordpress.com",
+      "hub.docker.com",
+      "github.com",
+      "gitlab.com"
+    ]);
+    for (const target of STATUS_TARGETS) {
+      expect(allowedHosts.has(new URL(target.url).hostname)).toBe(true);
+    }
+  });
 });
 
 describe("Host routing map for all 10 subdomains", () => {
@@ -599,7 +642,7 @@ describe("Worker fetch integration with mock D1 and ASSETS", () => {
     expect(body.ok).toBe(true);
     expect(body.id).toMatch(/^[0-9a-f-]{36}$/);
     expect(body.precheck.score).toBeLessThan(100);
-    expect(body.mailto_url).toContain("mailto:support@fnxlabs.net.ar");
+    expect(body.mailto_url).toContain("mailto:contacto@fnxlabs.net.ar");
     expect(auditRequests).toHaveLength(1);
   });
 

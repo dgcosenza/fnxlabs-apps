@@ -5,7 +5,7 @@
 
 import { handleAuditPrecheck, handleAuditSubmit } from "./api/audit";
 import { handleCatalog, handleReleases } from "./api/catalog";
-import { handleCheck } from "./api/check";
+import { handleCheck, type HttpProbeResult } from "./api/check";
 import { handleRoadmapGet, handleRoadmapSuggest, handleRoadmapVote } from "./api/roadmap";
 import { jsonResponse } from "./api/security";
 import { handleStatus, runStatusSweep } from "./api/status";
@@ -147,7 +147,32 @@ async function handleApiRoute(
     );
   }
   if (path === "/api/check") {
-    return handleCheck(request, env);
+    const selfProbe = async (domain: string): Promise<HttpProbeResult | null> => {
+      const slug = HOST_TO_APP[domain.toLowerCase()];
+      if (!slug) return null;
+      const started = Date.now();
+      const targetPath = "/apps/" + slug + "/index.html";
+      const assetRes = await env.ASSETS.fetch(new Request("https://" + domain + targetPath, { method: "HEAD" }));
+      const secured = applySecurityAndCacheHeaders(assetRes, targetPath, false);
+      const headerMap: Record<string, string> = {};
+      secured.headers.forEach((value, key) => {
+        headerMap[key.toLowerCase()] = value;
+      });
+      if (!headerMap["server"]) {
+        headerMap["server"] = "cloudflare";
+      }
+      await secured.body?.cancel();
+      return {
+        reachable: secured.status >= 200 && secured.status < 400,
+        finalUrl: "https://" + domain + "/",
+        httpStatus: secured.status,
+        redirects: 0,
+        latencyMs: Math.max(1, Date.now() - started),
+        headers: headerMap,
+        error: ""
+      };
+    };
+    return handleCheck(request, env, selfProbe);
   }
   if (path === "/api/status") {
     return handleStatus(request, env);

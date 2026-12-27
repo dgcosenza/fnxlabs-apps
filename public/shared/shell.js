@@ -451,7 +451,7 @@ export function initShell(options) {
     { href: "https://danielcosenza.com/", text: "danielcosenza.com" },
     { href: "https://dgcosenza.github.io/", text: "dgcosenza.github.io" },
     { href: "https://github.com/dgcosenza/fnxlabs-apps", key: "source" },
-    { href: "mailto:support@fnxlabs.net.ar", key: "contact" }
+    { href: "mailto:contacto@fnxlabs.net.ar", key: "contact" }
   ];
 
   const dynamicFooterLinks = [];

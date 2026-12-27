@@ -114,7 +114,7 @@ const DEFAULT_APPS = [
     name: 'FNX Container Catalog',
     host: 'dgcosenza.github.io',
     url: 'https://dgcosenza.github.io/',
-    description: '73 hardened Debian 13 images, 0 fixable CVEs, Cosign OIDC, SLSA L3.',
+    description: 'Hardened Debian 13 container catalog, 0 fixable CVEs, Cosign OIDC, SLSA L3.',
     icon: 'shield',
     latency: '16 ms',
     custom: false

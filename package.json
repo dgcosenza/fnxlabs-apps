@@ -8,6 +8,7 @@
   "author": "Daniel G. Cosenza from FNX Labs",
   "scripts": {
     "dev": "wrangler dev",
+    "build": "node scripts/build.mjs",
     "deploy": "wrangler deploy",
     "types": "wrangler types",
     "typecheck": "tsc --noEmit",

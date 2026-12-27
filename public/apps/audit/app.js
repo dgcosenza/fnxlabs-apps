@@ -935,6 +935,27 @@ function bindEvents() {
   }
 }
 
+async function hydrateProofPills() {
+  try {
+    const catalog = await apiJson('/api/catalog');
+    const summary = catalog && catalog.summary ? catalog.summary : null;
+    if (!summary) return;
+    const repos = Number(summary.total_images);
+    const images = Number(summary.total_hub_images);
+    const openssf = Number(summary.best_practices_passing);
+    const openssfEl = document.getElementById('proof-openssf');
+    const imagesEl = document.getElementById('proof-images');
+    if (openssfEl && Number.isFinite(openssf) && Number.isFinite(repos) && repos > 0) {
+      openssfEl.textContent = String(openssf) + '/' + String(repos) + ' OpenSSF Passing';
+    }
+    if (imagesEl && Number.isFinite(images) && images > 0) {
+      imagesEl.textContent = String(images) + ' Hardened Images';
+    }
+  } catch {
+    // Keep neutral baseline labels
+  }
+}
+
 function boot() {
   initShell({
     appId: 'audit',
@@ -954,6 +975,7 @@ function boot() {
   }
 
   bindEvents();
+  hydrateProofPills();
 }
 
 if (document.readyState === 'loading') {

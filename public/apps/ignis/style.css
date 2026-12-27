@@ -696,6 +696,9 @@ body.ignis-body {
   background-color: var(--ignis-chip-bg);
   color: var(--ignis-text-muted);
   border: 1px solid var(--ignis-border);
+  white-space: nowrap;
+  min-width: 174px;
+  text-align: center;
 }
 
 /* Quick Midnight Theme Strip */
@@ -717,19 +720,33 @@ body.ignis-body {
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--ignis-text-muted);
+  flex: 0 0 auto;
 }
 
 .quick-theme-swatches {
   display: flex;
   align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
+  flex: 1 1 280px;
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  height: 34px;
+  min-height: 34px;
+  scrollbar-width: none;
+}
+
+.quick-theme-swatches::-webkit-scrollbar {
+  display: none;
 }
 
 .quick-swatch-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  flex: 0 0 auto;
+  white-space: nowrap;
   min-height: 30px;
   padding: 4px 10px;
   border-radius: 999px;
@@ -1110,13 +1127,26 @@ body.ignis-body {
   display: flex;
   align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
+  flex: 1 1 560px;
+  min-width: 0;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  max-width: 100%;
+  height: 36px;
+  min-height: 36px;
+  scrollbar-width: none;
+}
+
+.category-chips::-webkit-scrollbar {
+  display: none;
 }
 
 .category-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  flex: 0 0 auto;
+  white-space: nowrap;
   min-height: 34px;
   padding: 5px 12px;
   border-radius: 999px;
@@ -1558,6 +1588,10 @@ body.ignis-body {
 @media (max-width: 560px) {
   .ignis-container {
     padding-inline: 14px;
+  }
+  .ignis-clock-meta {
+    flex-direction: column;
+    align-items: flex-start;
   }
   .app-tile-grid {
     grid-template-columns: 1fr;

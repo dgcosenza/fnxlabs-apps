@@ -133,9 +133,9 @@
   margin: 0;
   padding-top: 0.9rem;
   border-top: 1px solid var(--border);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.7rem 1.75rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.7rem 1.25rem;
 }
 
 .st-meta-pair {
@@ -314,6 +314,7 @@
   display: flex;
   flex-direction: column;
   gap: 1.8rem;
+  min-height: 1200px;
 }
 
 .st-group {
@@ -463,11 +464,18 @@
   gap: 3px;
   align-items: stretch;
   width: 100%;
+  min-height: 44px;
   padding: 0.35rem 0;
+  border-radius: 6px;
+}
+
+.st-slots:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .st-slot {
-  appearance: none;
+  display: block;
   border: 0;
   padding: 0;
   margin: 0;

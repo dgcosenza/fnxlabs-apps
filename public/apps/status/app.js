@@ -50,6 +50,7 @@ const I18N = {
     slotEmptyTitle: 'Slot {index} of 48: No probe data yet',
     slotTitle: '{status} | {time} | HTTP {code} | {latency}',
     openSiteAria: 'Open {name} in a new tab',
+    visitService: 'Visit {name}',
     loadingServices: 'Loading live status telemetry from Cloudflare edge',
     noTargets: 'No monitored targets have reported probe history yet.',
     errorPrefix: 'Could not load status telemetry:',
@@ -111,6 +112,7 @@ const I18N = {
     slotEmptyTitle: 'Bloque {index} de 48: Sin datos aún',
     slotTitle: '{status} | {time} | HTTP {code} | {latency}',
     openSiteAria: 'Abrir {name} en una pestaña nueva',
+    visitService: 'Visitar {name}',
     loadingServices: 'Cargando telemetría en vivo desde la red de Cloudflare',
     noTargets: 'Todavía no se registraron objetivos con historial de sondas.',
     errorPrefix: 'No se pudo cargar la telemetría de estado:',
@@ -188,6 +190,30 @@ function isSafeHttpUrl(url) {
   }
 }
 
+const dateTimeFormatters = {};
+const timeOnlyFormatters = {};
+
+function getDateTimeFormatter(lang) {
+  const key = lang === 'es' ? 'es-AR' : 'en-US';
+  if (!dateTimeFormatters[key]) {
+    dateTimeFormatters[key] = new Intl.DateTimeFormat(key, {
+      dateStyle: 'medium',
+      timeStyle: 'medium'
+    });
+  }
+  return dateTimeFormatters[key];
+}
+
+function getTimeOnlyFormatter(lang) {
+  const key = lang === 'es' ? 'es-AR' : 'en-US';
+  if (!timeOnlyFormatters[key]) {
+    timeOnlyFormatters[key] = new Intl.DateTimeFormat(key, {
+      timeStyle: 'medium'
+    });
+  }
+  return timeOnlyFormatters[key];
+}
+
 function formatDateTime(iso) {
   if (!iso) {
     return '-';
@@ -197,10 +223,7 @@ function formatDateTime(iso) {
     return String(iso);
   }
   try {
-    return new Intl.DateTimeFormat(state.lang === 'es' ? 'es-AR' : 'en-US', {
-      dateStyle: 'medium',
-      timeStyle: 'medium'
-    }).format(date);
+    return getDateTimeFormatter(state.lang).format(date);
   } catch (_err) {
     return date.toISOString();
   }
@@ -208,9 +231,7 @@ function formatDateTime(iso) {
 
 function formatTimeOnly(dateObj) {
   try {
-    return new Intl.DateTimeFormat(state.lang === 'es' ? 'es-AR' : 'en-US', {
-      timeStyle: 'medium'
-    }).format(dateObj);
+    return getTimeOnlyFormatter(state.lang).format(dateObj);
   } catch (_err) {
     return dateObj.toISOString();
   }
@@ -580,12 +601,12 @@ function buildServiceCard(target) {
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     link.setAttribute('aria-label', t('openSiteAria', { name: target.name }));
-    link.textContent = target.url;
+    link.textContent = t('visitService', { name: target.name });
     ident.appendChild(link);
   } else if (target.url) {
     const textUrl = document.createElement('span');
     textUrl.className = 'st-service-link';
-    textUrl.textContent = target.url;
+    textUrl.textContent = target.name;
     ident.appendChild(textUrl);
   }
 
@@ -633,82 +654,117 @@ function buildServiceCard(target) {
 
   const slotsBar = document.createElement('div');
   slotsBar.className = 'st-slots';
-  slotsBar.setAttribute('role', 'group');
+  slotsBar.setAttribute('role', 'slider');
+  slotsBar.setAttribute('tabindex', '0');
+  slotsBar.setAttribute('aria-valuemin', '1');
+  slotsBar.setAttribute('aria-valuemax', String(SLOT_COUNT));
+  slotsBar.setAttribute('aria-valuenow', String(SLOT_COUNT));
   slotsBar.setAttribute('aria-label', target.name + ' 48-probe uptime history');
 
   const inspector = document.createElement('div');
   inspector.className = 'st-inspector';
   inspector.setAttribute('aria-live', 'polite');
 
-  const slotButtons = [];
+  const slotNodes = [];
+  const slotLabels = [];
   const savedIdx = state.selectedSlots[target.id];
+  let activeIdx = savedIdx !== undefined && savedIdx !== null ? savedIdx : SLOT_COUNT - 1;
 
   function activateSlot(idx, persist) {
-    for (let j = 0; j < slotButtons.length; j += 1) {
-      const isCurrent = j === idx;
-      slotButtons[j].classList.toggle('is-active', isCurrent);
-      slotButtons[j].setAttribute('aria-pressed', isCurrent ? 'true' : 'false');
+    const clamped = Math.max(0, Math.min(slotNodes.length - 1, idx));
+    activeIdx = clamped;
+    for (let j = 0; j < slotNodes.length; j += 1) {
+      slotNodes[j].classList.toggle('is-active', j === clamped);
     }
+    slotsBar.setAttribute('aria-valuenow', String(clamped + 1));
+    slotsBar.setAttribute('aria-valuetext', slotLabels[clamped] || '');
     if (persist) {
-      state.selectedSlots[target.id] = idx;
+      state.selectedSlots[target.id] = clamped;
     }
-    renderInspectorContent(inspector, target.slots[idx], idx);
+    renderInspectorContent(inspector, target.slots[clamped], clamped);
   }
 
+  const slotFrag = document.createDocumentFragment();
   for (let i = 0; i < target.slots.length; i += 1) {
     const slotData = target.slots[i];
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.setAttribute('aria-pressed', 'false');
+    const bar = document.createElement('span');
+    bar.dataset.slot = String(i);
+    bar.setAttribute('aria-hidden', 'true');
 
+    let label;
     if (!slotData) {
-      btn.className = 'st-slot st-slot-empty';
-      const emptyLabel = t('slotEmptyTitle', { index: i + 1 });
-      btn.title = emptyLabel;
-      btn.setAttribute('aria-label', emptyLabel);
+      bar.className = 'st-slot st-slot-empty';
+      label = t('slotEmptyTitle', { index: i + 1 });
     } else {
       const isOk = slotData.ok === true;
-      btn.className = 'st-slot ' + (isOk ? 'st-slot-ok' : 'st-slot-down');
-      const tooltip = t('slotTitle', {
+      bar.className = 'st-slot ' + (isOk ? 'st-slot-ok' : 'st-slot-down');
+      label = t('slotTitle', {
         status: isOk ? t('statusOk') : t('statusDown'),
         time: formatDateTime(slotData.checked_at),
         code: String(slotData.http_status),
         latency: formatMs(slotData.latency_ms)
       });
-      btn.title = tooltip;
-      btn.setAttribute('aria-label', tooltip);
     }
-
-    (function (slotIndex) {
-      btn.addEventListener('mouseenter', function () {
-        activateSlot(slotIndex, false);
-      });
-      btn.addEventListener('focus', function () {
-        activateSlot(slotIndex, false);
-      });
-      btn.addEventListener('click', function () {
-        activateSlot(slotIndex, true);
-      });
-    })(i);
-
-    slotButtons.push(btn);
-    slotsBar.appendChild(btn);
+    bar.title = label;
+    slotLabels.push(label);
+    slotNodes.push(bar);
+    slotFrag.appendChild(bar);
   }
+  slotsBar.appendChild(slotFrag);
+
+  slotsBar.setAttribute('aria-valuetext', slotLabels[activeIdx] || '');
+
+  slotsBar.addEventListener('mouseover', function (ev) {
+    const el = ev.target && ev.target.closest ? ev.target.closest('[data-slot]') : null;
+    if (!el) return;
+    const idx = Number.parseInt(el.dataset.slot || '', 10);
+    if (Number.isFinite(idx)) {
+      activateSlot(idx, false);
+    }
+  });
+
+  slotsBar.addEventListener('click', function (ev) {
+    const el = ev.target && ev.target.closest ? ev.target.closest('[data-slot]') : null;
+    if (!el) return;
+    const idx = Number.parseInt(el.dataset.slot || '', 10);
+    if (Number.isFinite(idx)) {
+      activateSlot(idx, true);
+    }
+  });
+
+  slotsBar.addEventListener('focus', function () {
+    activateSlot(activeIdx, false);
+  });
+
+  slotsBar.addEventListener('keydown', function (ev) {
+    if (ev.key === 'ArrowLeft') {
+      ev.preventDefault();
+      activateSlot(activeIdx - 1, true);
+    } else if (ev.key === 'ArrowRight') {
+      ev.preventDefault();
+      activateSlot(activeIdx + 1, true);
+    } else if (ev.key === 'Home') {
+      ev.preventDefault();
+      activateSlot(0, true);
+    } else if (ev.key === 'End') {
+      ev.preventDefault();
+      activateSlot(slotNodes.length - 1, true);
+    }
+  });
 
   slotsBar.addEventListener('mouseleave', function () {
     const pinned = state.selectedSlots[target.id];
     if (pinned !== undefined && pinned !== null) {
       activateSlot(pinned, false);
     } else {
-      for (let j = 0; j < slotButtons.length; j += 1) {
-        slotButtons[j].classList.remove('is-active');
-        slotButtons[j].setAttribute('aria-pressed', 'false');
+      for (let j = 0; j < slotNodes.length; j += 1) {
+        slotNodes[j].classList.remove('is-active');
       }
       renderInspectorContent(inspector, null, null);
     }
   });
 
-  if (savedIdx !== undefined && savedIdx !== null && savedIdx < slotButtons.length) {
+  if (savedIdx !== undefined && savedIdx !== null && savedIdx < slotNodes.length) {
     activateSlot(savedIdx, false);
   } else {
     renderInspectorContent(inspector, null, null);
