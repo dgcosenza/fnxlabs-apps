@@ -72,7 +72,8 @@ export const STATUS_TARGETS: readonly MonitorTarget[] = [
     id: "gitlab",
     name: "GitLab Registry",
     url: "https://gitlab.com/dgcosenza/containers/container_registry",
-    probeUrl: "https://gitlab.com/api/v4/projects/dgcosenza%2Fcontainers",
+    probeUrl: "https://registry.gitlab.com/v2/",
+    acceptStatuses: [200, 401],
     category: "registries"
   }
 ];

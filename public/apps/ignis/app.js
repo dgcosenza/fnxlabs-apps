@@ -193,7 +193,7 @@ const DEFAULT_APPS = [
     name: 'Ignis v1.3.0 Source',
     host: 'github.com/dgcosenza/ignis',
     url: 'https://github.com/dgcosenza/ignis',
-    description: 'Drop-in Flame upgrade with built-in hardened login, live online/offline ping, and native categories.',
+    description: 'Drop-in Flame upgrade with native OpenSSL Argon2id + SQLite auth, live online/offline ping, and native categories.',
     icon: 'flame',
     latency: '13 ms',
     custom: false
