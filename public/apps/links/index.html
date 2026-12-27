@@ -6,6 +6,7 @@
   <title>Daniel G. Cosenza | Links, Live OSS Impact &amp; Media Kit | FNX Labs</title>
   <meta name="description" content="Official evergreen link hub, live open-source impact metrics, media kit, verified profiles, and voluntary sponsorship wall for Daniel G. Cosenza, founder of FNX Labs.">
   <meta name="theme-color" content="#0b1020">
+  <meta name="color-scheme" content="dark light">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Daniel G. Cosenza | FNX Labs Link Hub &amp; Media Kit">
   <meta property="og:description" content="IT Professional, SysAdmin, SRE, DevSecOps, Containers, Geek, Retro Gamer. Live open-source metrics, flagship projects, verified profiles, and voluntary sponsor wall.">
@@ -13,8 +14,9 @@
   <link rel="canonical" href="https://links.fnxlabs.net.ar/">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="icon" href="/favicon.ico">
-  <link rel="stylesheet" href="/shared/fnx.css">
-  <link rel="stylesheet" href="./style.css">
+  <script src="/shared/theme-init.js?v=20261227b"></script>
+  <link rel="stylesheet" href="/shared/fnx.css?v=20261227b">
+  <link rel="stylesheet" href="./style.css?v=20261227b">
 </head>
 <body data-app="links">
   <a class="fnx-skip-link" href="#main-content" data-i18n="skip">Skip to main content</a>
@@ -82,39 +84,39 @@
 
         <div class="kpi-grid">
           <article class="kpi-card">
-            <p class="kpi-value" id="kpi-repos">75</p>
+            <p class="kpi-value" id="kpi-repos">80</p>
             <h3 class="kpi-label" data-i18n="kpiReposLabel">Container Repositories</h3>
             <p class="kpi-note" data-i18n="kpiReposNote">MIT-licensed Debian 13 packaging</p>
           </article>
           <article class="kpi-card">
-            <p class="kpi-value" id="kpi-images">83</p>
+            <p class="kpi-value" id="kpi-images">88</p>
             <h3 class="kpi-label" data-i18n="kpiImagesLabel">Published OCI Images</h3>
             <p class="kpi-note" data-i18n="kpiImagesNote">Identical digests on Hub, GHCR &amp; GitLab</p>
           </article>
           <article class="kpi-card kpi-card-ok">
-            <p class="kpi-value" id="kpi-openssf">75/75</p>
+            <p class="kpi-value" id="kpi-openssf">80/80</p>
             <h3 class="kpi-label" data-i18n="kpiOpenSsfLabel">OpenSSF Passing</h3>
             <p class="kpi-note" data-i18n="kpiOpenSsfNote">Cosign, SBOM &amp; SLSA Level 3</p>
           </article>
           <article class="kpi-card kpi-card-ok">
             <p class="kpi-value" id="kpi-cves">0</p>
             <h3 class="kpi-label" data-i18n="kpiCvesLabel">Fixable CVEs</h3>
-            <p class="kpi-note" id="kpi-cves-note" data-i18n="kpiCvesNote">75/75 blocking Trivy + Grype gates</p>
+            <p class="kpi-note" id="kpi-cves-note" data-i18n="kpiCvesNote">80/80 blocking Trivy + Grype gates</p>
           </article>
         </div>
 
         <div class="telemetry-strip" aria-label="Additional catalog security telemetry">
           <div class="telemetry-item">
             <span class="telemetry-k" data-i18n="telCi">Passing Daily CI</span>
-            <strong class="telemetry-v" id="tel-ci">75/75</strong>
+            <strong class="telemetry-v" id="tel-ci">80/80</strong>
           </div>
           <div class="telemetry-item">
             <span class="telemetry-k" data-i18n="telMulti">Multi-Arch (amd64 + arm64)</span>
-            <strong class="telemetry-v" id="tel-multi">71</strong>
+            <strong class="telemetry-v" id="tel-multi">76</strong>
           </div>
           <div class="telemetry-item">
             <span class="telemetry-k" data-i18n="telRootless">Rootless Runtime</span>
-            <strong class="telemetry-v" id="tel-rootless">48</strong>
+            <strong class="telemetry-v" id="tel-rootless">53</strong>
           </div>
           <div class="telemetry-item">
             <span class="telemetry-k" data-i18n="telSync">Catalog Sync</span>
@@ -136,7 +138,7 @@
           <article class="project-card project-featured">
             <div class="project-top">
               <span class="tag tag-accent">OCI Supply Chain</span>
-              <span class="tag tag-ok" id="badge-catalog">75 repos · 83 images</span>
+              <span class="tag tag-ok" id="badge-catalog">80 repos · 88 images</span>
             </div>
             <h3 class="project-title">FNX Labs Container Catalog</h3>
             <p class="project-desc" data-i18n="descCatalog">Daily source-built Debian 13 container images with keyless Cosign signatures, SPDX and CycloneDX SBOMs, SLSA Level 3 provenance, and blocking zero-CVE gates.</p>
@@ -183,7 +185,7 @@
           <article class="project-card" data-release-repo="ignis">
             <div class="project-top">
               <span class="tag tag-accent">Homelab Startpage</span>
-              <span class="tag tag-release" id="rel-ignis">v1.0.0</span>
+              <span class="tag tag-release" id="rel-ignis">v1.2.0</span>
             </div>
             <h3 class="project-title">Ignis</h3>
             <p class="project-desc" data-i18n="descIgnis">Hardened zero-CVE homelab startpage and curated theme collection engineered for self-hosted infrastructure dashboards.</p>
@@ -448,7 +450,7 @@
           <div class="mediakit-grid">
             <div class="mediakit-col">
               <h3 class="mediakit-sub" data-i18n="mediaBioLabel">Short Bio (Conference &amp; Podcast Ready)</h3>
-              <p id="mediakit-bio-text" class="mediakit-bio">Daniel G. Cosenza is an IT Professional, SysAdmin, SRE, DevSecOps practitioner, and founder of FNX Labs. He maintains an open-source catalog of 75 container repositories (83 published OCI images) built daily from upstream sources on Debian 13 with OpenSSF Best Practices passing, keyless Cosign signatures, SBOMs, SLSA Level 3 provenance, and zero fixable CVEs. Off the terminal, he writes technical notes on retro gaming, emulation, and CRT shaders at danielcosenza.com.</p>
+              <p id="mediakit-bio-text" class="mediakit-bio">Daniel G. Cosenza is an IT Professional, SysAdmin, SRE, DevSecOps practitioner, and founder of FNX Labs. He maintains an open-source catalog of 80 container repositories (88 published OCI images) built daily from upstream sources on Debian 13 with OpenSSF Best Practices passing, keyless Cosign signatures, SBOMs, SLSA Level 3 provenance, and zero fixable CVEs. Off the terminal, he writes technical notes on retro gaming, emulation, and CRT shaders at danielcosenza.com.</p>
             </div>
             <div class="mediakit-col mediakit-meta">
               <h3 class="mediakit-sub" data-i18n="mediaDetailsLabel">Attribution &amp; Contact</h3>
@@ -483,6 +485,6 @@
 
   <div id="fnx-footer"></div>
 
-  <script type="module" src="./app.js"></script>
+  <script type="module" src="./app.js?v=20261227b"></script>
 </body>
 </html>

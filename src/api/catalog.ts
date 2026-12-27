@@ -7,7 +7,7 @@ import { socketHttpsRequest } from "./socket-http";
 
 const CATALOG_UPSTREAM_URL = "https://dgcosenza.github.io/catalog.json";
 const CATALOG_CACHE_KEY = "https://cache.fnxlabs.internal/api/catalog-v1";
-const RELEASES_CACHE_KEY = "https://cache.fnxlabs.internal/api/releases-v2";
+const RELEASES_CACHE_KEY = "https://cache.fnxlabs.internal/api/releases-v3";
 
 interface ProjectReleaseInfo {
   repo: string;
@@ -39,16 +39,16 @@ const FALLBACK_PROJECTS: Record<"cupo" | "ignis" | "korvus", ProjectReleaseInfo>
   },
   ignis: {
     repo: "dgcosenza/ignis",
-    version: "v1.0.4",
-    tag: "v1.0.4",
-    name: "Ignis v1.0.4",
-    description: "Hardened zero-CVE homelab startpage and theme collection built by Daniel G. Cosenza from FNX Labs.",
-    published_at: "2026-12-26T22:48:19Z",
+    version: "v1.2.0",
+    tag: "v1.2.0",
+    name: "Ignis v1.2.0",
+    description: "Hardened zero-CVE homelab startpage with built-in hardened login, live online/offline ping, and 10 Midnight themes.",
+    published_at: "2026-12-27T04:00:00Z",
     stars: 0,
     forks: 0,
     license: "MIT",
     url: "https://github.com/dgcosenza/ignis",
-    release_url: "https://github.com/dgcosenza/ignis/releases/tag/v1.0.4"
+    release_url: "https://github.com/dgcosenza/ignis/releases"
   },
   korvus: {
     repo: "dgcosenza/korvus",

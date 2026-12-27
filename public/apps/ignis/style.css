@@ -1,9 +1,10 @@
-/* Ignis v1.0.4 Interactive Sandbox Demo Stylesheet
+/* Ignis v1.2.0 Interactive Sandbox Demo Stylesheet
  * Zero external requests, zero inline style attributes, WCAG AA/AAA across all 14 themes.
  */
 
 :root,
 [data-ignis-theme="midnight-sapphire"] {
+  color-scheme: dark;
   --ignis-bg: #0B1020;
   --ignis-bg-elevated: #11182D;
   --ignis-banner-bg: #0F1528;
@@ -323,6 +324,7 @@
 [data-preview-theme="tron"] { --p-bg: #0A111A; --p-surface: #14202F; --p-border: #374452; --p-text: #DFF6FF; --p-muted: #A2B6C1; --p-accent: #22D3EE; --p-accent-soft: rgba(34, 211, 238, 0.15); }
 
 [data-ignis-theme="paper-light"] {
+  color-scheme: light;
   --ignis-bg: #F4F7FB;
   --ignis-bg-elevated: #FFFFFF;
   --ignis-banner-bg: #FBFCFD;
@@ -349,6 +351,7 @@
 [data-preview-theme="paper-light"] { --p-bg: #F4F7FB; --p-surface: #FFFFFF; --p-border: #CFD3DA; --p-text: #0F172A; --p-muted: #525965; --p-accent: #1D4ED8; --p-accent-soft: rgba(29, 78, 216, 0.11); }
 
 [data-ignis-theme="gazette-light"] {
+  color-scheme: light;
   --ignis-bg: #F6F1E7;
   --ignis-bg-elevated: #F9F7F4;
   --ignis-banner-bg: #FCFAF6;
@@ -391,10 +394,19 @@ html[data-ignis-theme] {
   --accent-strong: var(--ignis-accent);
   --accent-hover: var(--ignis-accent-hover);
   --accent-fg: var(--ignis-accent-on);
+  --shadow: var(--ignis-shadow);
   background-color: var(--ignis-bg);
   color: var(--ignis-text);
   font-family: var(--ignis-font-sans);
   -webkit-text-size-adjust: 100%;
+}
+
+html[data-theme="light"][data-ignis-theme] {
+  color-scheme: light;
+}
+
+html[data-theme="dark"][data-ignis-theme] {
+  color-scheme: dark;
 }
 
 body.ignis-body {
@@ -1467,6 +1479,10 @@ body.ignis-body {
   backdrop-filter: blur(4px);
 }
 
+html[data-theme="light"] .ignis-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.45);
+}
+
 .dialog-card {
   padding: 20px;
 }
@@ -1535,9 +1551,9 @@ body.ignis-body {
   margin: 12px 0 0;
   padding: 8px 11px;
   border-radius: var(--ignis-radius-sm);
-  background-color: rgba(251, 113, 133, 0.14);
-  border: 1px solid #FB7185;
-  color: var(--ignis-text);
+  background-color: var(--fail-bg);
+  border: 1px solid var(--fail-fg);
+  color: var(--fail-fg);
   font-size: 0.84rem;
   font-weight: 600;
 }

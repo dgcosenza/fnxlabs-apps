@@ -1,13 +1,14 @@
-import { initShell, escapeHtml, copyText } from '/shared/shell.js';
+import { initShell, escapeHtml, copyText } from '/shared/shell.js?v=20261227b';
 import {
   IGNIS_THEMES,
   DEFAULT_THEME_ID,
   deriveThemeTokens,
   findThemeById,
   formatCssTokenSnippet
-} from './themes.js';
+} from './themes.js?v=20261227b';
 
 const STORAGE_KEY = 'fnxlabs_ignis_sandbox_v104';
+const DEFAULT_LIGHT_THEME_ID = 'paper-light';
 
 const CATEGORIES = [
   { id: 'infrastructure', name: 'Infrastructure', order: 1 },
@@ -189,10 +190,10 @@ const DEFAULT_APPS = [
   {
     id: 'app-ignis-docs',
     category: 'homelab',
-    name: 'Ignis v1.0.4 Source',
+    name: 'Ignis v1.2.0 Source',
     host: 'github.com/dgcosenza/ignis',
     url: 'https://github.com/dgcosenza/ignis',
-    description: 'Drop-in Flame upgrade with native categories and uniform tile heights.',
+    description: 'Drop-in Flame upgrade with built-in hardened login, live online/offline ping, and native categories.',
     icon: 'flame',
     latency: '13 ms',
     custom: false
@@ -213,6 +214,7 @@ const ICON_SVG = {
 const state = {
   themeId: DEFAULT_THEME_ID,
   lastDarkThemeId: DEFAULT_THEME_ID,
+  lastLightThemeId: DEFAULT_LIGHT_THEME_ID,
   customTheme: null,
   apps: cloneDefaultApps(),
   collapsedCategories: [],
@@ -222,10 +224,22 @@ const state = {
 };
 
 let shellApi = null;
-let syncingShellTheme = false;
 let toastTimer = null;
 let equalizeRaf = null;
 let tileResizeObserver = null;
+
+function isKnownThemeId(id) {
+  for (let i = 0; i < IGNIS_THEMES.length; i += 1) {
+    if (IGNIS_THEMES[i].id === id) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function isThemeIdLight(id) {
+  return deriveThemeTokens(findThemeById(id)).isLight;
+}
 
 function cloneDefaultApps() {
   return DEFAULT_APPS.map((item) => Object.assign({}, item));
@@ -240,6 +254,12 @@ function loadState() {
     const parsed = JSON.parse(raw);
     if (parsed && typeof parsed.themeId === 'string') {
       state.themeId = parsed.themeId;
+    }
+    if (parsed && typeof parsed.lastDarkThemeId === 'string' && isKnownThemeId(parsed.lastDarkThemeId) && !isThemeIdLight(parsed.lastDarkThemeId)) {
+      state.lastDarkThemeId = parsed.lastDarkThemeId;
+    }
+    if (parsed && typeof parsed.lastLightThemeId === 'string' && isKnownThemeId(parsed.lastLightThemeId) && isThemeIdLight(parsed.lastLightThemeId)) {
+      state.lastLightThemeId = parsed.lastLightThemeId;
     }
     if (
       parsed &&
@@ -280,6 +300,8 @@ function saveState() {
       STORAGE_KEY,
       JSON.stringify({
         themeId: state.themeId,
+        lastDarkThemeId: state.lastDarkThemeId,
+        lastLightThemeId: state.lastLightThemeId,
         customTheme: state.customTheme,
         apps: state.apps,
         collapsedCategories: state.collapsedCategories
@@ -318,7 +340,10 @@ function getActiveThemeSeed() {
   return findThemeById(state.themeId);
 }
 
-function applyActiveTheme() {
+function applyActiveTheme(options) {
+  const opts = options || {};
+  const syncShell = opts.syncShell !== false;
+  const persistShell = Boolean(opts.persistShell);
   const root = document.documentElement;
   const seed = getActiveThemeSeed();
   const derived = deriveThemeTokens(seed);
@@ -342,15 +367,19 @@ function applyActiveTheme() {
     metaTheme.setAttribute('content', derived.cssVars['--ignis-bg']);
   }
 
-  if (!derived.isLight && seed.id !== 'custom') {
-    state.lastDarkThemeId = seed.id;
+  if (seed.id !== 'custom') {
+    if (derived.isLight) {
+      state.lastLightThemeId = seed.id;
+    } else {
+      state.lastDarkThemeId = seed.id;
+    }
   }
 
   const desiredPolarity = derived.isLight ? 'light' : 'dark';
-  if (shellApi && typeof shellApi.setTheme === 'function' && shellApi.getTheme() !== desiredPolarity) {
-    syncingShellTheme = true;
-    shellApi.setTheme(desiredPolarity);
-    syncingShellTheme = false;
+  if (syncShell && shellApi && typeof shellApi.setTheme === 'function') {
+    if (shellApi.getTheme() !== desiredPolarity || persistShell) {
+      shellApi.setTheme(desiredPolarity, { persist: persistShell, source: 'ignis' });
+    }
   }
 
   const nameEl = document.getElementById('active-theme-name');
@@ -480,13 +509,25 @@ function updateThemeSelectionStates() {
   }
 }
 
-function selectTheme(themeId) {
+function selectTheme(themeId, opts) {
+  const options = opts || {};
   const chosen = findThemeById(themeId);
   state.themeId = chosen.id;
   state.customTheme = null;
+  const isLight = isThemeIdLight(chosen.id);
+  if (isLight) {
+    state.lastLightThemeId = chosen.id;
+  } else {
+    state.lastDarkThemeId = chosen.id;
+  }
   saveState();
-  applyActiveTheme();
-  showToast('Theme applied: ' + chosen.name);
+  applyActiveTheme({
+    syncShell: options.syncShell !== false,
+    persistShell: options.persistShell !== false
+  });
+  if (options.announce !== false) {
+    showToast('Theme applied: ' + chosen.name);
+  }
 }
 
 function toggleGallery(forceState) {
@@ -859,7 +900,7 @@ function handleCustomSeedChange() {
     accent: accentInput.value.toUpperCase()
   };
   saveState();
-  applyActiveTheme();
+  applyActiveTheme({ syncShell: true, persistShell: true });
 }
 
 function resetDemo() {
@@ -868,7 +909,10 @@ function resetDemo() {
   } catch (_err) {
     // Ignore storage error
   }
-  state.themeId = DEFAULT_THEME_ID;
+  const currentShellTheme = shellApi && typeof shellApi.getTheme === 'function' ? shellApi.getTheme() : 'dark';
+  state.lastDarkThemeId = DEFAULT_THEME_ID;
+  state.lastLightThemeId = DEFAULT_LIGHT_THEME_ID;
+  state.themeId = currentShellTheme === 'light' ? DEFAULT_LIGHT_THEME_ID : DEFAULT_THEME_ID;
   state.customTheme = null;
   state.apps = cloneDefaultApps();
   state.collapsedCategories = [];
@@ -879,10 +923,10 @@ function resetDemo() {
   if (searchInput) {
     searchInput.value = '';
   }
-  applyActiveTheme();
+  applyActiveTheme({ syncShell: false });
   renderCategoryFilterChips();
   renderApplications();
-  showToast('Sandbox restored to Ignis v1.0.4 defaults');
+  showToast('Sandbox restored to Ignis v1.2.0 defaults');
 }
 
 function bindEvents() {
@@ -1081,26 +1125,43 @@ function bindEvents() {
   });
 }
 
-function observeShellThemeSwitch() {
-  if (typeof window.MutationObserver !== 'function') {
+function bindShellThemeSync() {
+  if (!shellApi || typeof shellApi.onThemeChange !== 'function') {
     return;
   }
-  const observer = new window.MutationObserver(() => {
-    if (syncingShellTheme) {
+  shellApi.onThemeChange((polarity, meta) => {
+    if (meta && meta.source === 'ignis') {
       return;
     }
-    const polarity = document.documentElement.dataset.theme;
     const currentDerived = deriveThemeTokens(getActiveThemeSeed());
     if (polarity === 'light' && !currentDerived.isLight) {
-      selectTheme('paper-light');
+      selectTheme(state.lastLightThemeId || DEFAULT_LIGHT_THEME_ID, {
+        syncShell: false,
+        persistShell: false,
+        announce: meta && meta.source === 'user'
+      });
     } else if (polarity === 'dark' && currentDerived.isLight) {
-      selectTheme(state.lastDarkThemeId || DEFAULT_THEME_ID);
+      selectTheme(state.lastDarkThemeId || DEFAULT_THEME_ID, {
+        syncShell: false,
+        persistShell: false,
+        announce: meta && meta.source === 'user'
+      });
     }
   });
-  observer.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ['data-theme']
-  });
+}
+
+function alignInitialThemeWithShell() {
+  const shellPolarity = shellApi && typeof shellApi.getTheme === 'function'
+    ? shellApi.getTheme()
+    : (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
+  const currentDerived = deriveThemeTokens(getActiveThemeSeed());
+  if (shellPolarity === 'light' && !currentDerived.isLight) {
+    state.themeId = state.lastLightThemeId || DEFAULT_LIGHT_THEME_ID;
+    state.customTheme = null;
+  } else if (shellPolarity === 'dark' && currentDerived.isLight) {
+    state.themeId = state.lastDarkThemeId || DEFAULT_THEME_ID;
+    state.customTheme = null;
+  }
 }
 
 function boot() {
@@ -1108,7 +1169,7 @@ function boot() {
     if (typeof initShell === 'function') {
       shellApi = initShell({
         appId: 'ignis',
-        title: 'Ignis v1.0.4',
+        title: 'Ignis v1.2.0',
         bilingual: false
       });
     }
@@ -1117,10 +1178,11 @@ function boot() {
   }
 
   loadState();
+  alignInitialThemeWithShell();
   renderQuickMidnightStrip();
   renderThemeGallery();
-  applyActiveTheme();
-  observeShellThemeSwitch();
+  applyActiveTheme({ syncShell: false });
+  bindShellThemeSync();
   renderCategoryFilterChips();
   renderApplications();
   updateClockAndGreeting();

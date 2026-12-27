@@ -57,7 +57,11 @@ const SHELL_STRINGS = {
 };
 
 let currentLang = "en";
+let currentTheme = "dark";
+let activeAppId = "";
+let syncThemeButtonFn = null;
 const langListeners = new Set();
+const themeListeners = new Set();
 
 function safeStorageGet(key) {
   try {
@@ -73,6 +77,153 @@ function safeStorageSet(key, value) {
   } catch {
     // Storage unavailable in restricted browser context
   }
+}
+
+function getSharedCookieDomain() {
+  const host = window.location.hostname.toLowerCase();
+  if (host === "fnxlabs.net.ar" || host.endsWith(".fnxlabs.net.ar")) {
+    return ".fnxlabs.net.ar";
+  }
+  if (host === "danielcosenza.com" || host.endsWith(".danielcosenza.com")) {
+    return ".danielcosenza.com";
+  }
+  return "";
+}
+
+function readCookieTheme() {
+  try {
+    const parts = document.cookie ? document.cookie.split(";") : [];
+    const prefix = THEME_KEY + "=";
+    for (let i = 0; i < parts.length; i += 1) {
+      const part = parts[i].trim();
+      if (part.startsWith(prefix)) {
+        const val = decodeURIComponent(part.slice(prefix.length));
+        if (val === "light" || val === "dark") {
+          return val;
+        }
+      }
+    }
+  } catch {
+    // Cookie access unavailable
+  }
+  return null;
+}
+
+function writeCookieTheme(theme) {
+  try {
+    const domain = getSharedCookieDomain();
+    let cookieStr =
+      THEME_KEY +
+      "=" +
+      encodeURIComponent(theme) +
+      "; Path=/; Max-Age=31536000; SameSite=Lax";
+    if (domain) {
+      cookieStr += "; Domain=" + domain;
+    }
+    if (window.location.protocol === "https:") {
+      cookieStr += "; Secure";
+    }
+    document.cookie = cookieStr;
+  } catch {
+    // Cookie write unavailable
+  }
+}
+
+function readSavedTheme() {
+  const cookieTheme = readCookieTheme();
+  if (cookieTheme === "light" || cookieTheme === "dark") {
+    return cookieTheme;
+  }
+  const stored = safeStorageGet(THEME_KEY);
+  if (stored === "light" || stored === "dark") {
+    return stored;
+  }
+  return null;
+}
+
+function resolveInitialTheme() {
+  const saved = readSavedTheme();
+  if (saved) {
+    return { theme: saved, explicit: true };
+  }
+  if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) {
+    return { theme: "light", explicit: false };
+  }
+  return { theme: "dark", explicit: false };
+}
+
+function updateMetaThemeColor(theme) {
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (!meta) {
+    return;
+  }
+  if (activeAppId === "ignis") {
+    return;
+  }
+  if (activeAppId === "retro") {
+    meta.setAttribute("content", theme === "light" ? "#f6f5f0" : "#090c11");
+    return;
+  }
+  meta.setAttribute("content", theme === "light" ? "#f8fafc" : "#0b1020");
+}
+
+function applyTheme(theme, opts) {
+  const options = opts || {};
+  const normalized = theme === "light" ? "light" : "dark";
+  const changed = currentTheme !== normalized || document.documentElement.dataset.theme !== normalized;
+  currentTheme = normalized;
+  document.documentElement.dataset.theme = normalized;
+
+  if (options.persist) {
+    safeStorageSet(THEME_KEY, normalized);
+    writeCookieTheme(normalized);
+  } else if (options.syncLocal) {
+    safeStorageSet(THEME_KEY, normalized);
+  }
+
+  updateMetaThemeColor(normalized);
+
+  if (typeof syncThemeButtonFn === "function") {
+    syncThemeButtonFn();
+  }
+
+  if (changed && !options.silent) {
+    const meta = { source: options.source || "api", persist: Boolean(options.persist) };
+    themeListeners.forEach((cb) => {
+      try {
+        cb(normalized, meta);
+      } catch {
+        // Listener errors should not break shell state updates
+      }
+    });
+  }
+
+  return normalized;
+}
+
+export function getTheme() {
+  return currentTheme;
+}
+
+export function onThemeChange(cb) {
+  if (typeof cb !== "function") {
+    return function noop() {};
+  }
+  themeListeners.add(cb);
+  return function unsubscribe() {
+    themeListeners.delete(cb);
+  };
+}
+
+export function setTheme(nextTheme, opts) {
+  const options = opts ? Object.assign({}, opts) : { persist: true, source: "api" };
+  if (options.persist === undefined) {
+    options.persist = true;
+  }
+  if (!options.source) {
+    options.source = "api";
+  }
+  return applyTheme(nextTheme, options);
 }
 
 export function escapeHtml(value) {
@@ -218,24 +369,6 @@ function applyStaticI18n(lang) {
   });
 }
 
-function resolveInitialTheme() {
-  const saved = safeStorageGet(THEME_KEY);
-  if (saved === "light" || saved === "dark") {
-    return saved;
-  }
-  if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) {
-    return "light";
-  }
-  return "dark";
-}
-
-function applyTheme(theme) {
-  const normalized = theme === "light" ? "light" : "dark";
-  document.documentElement.dataset.theme = normalized;
-  safeStorageSet(THEME_KEY, normalized);
-  return normalized;
-}
-
 function resolveInitialLang(defaultLang) {
   try {
     const urlLang = new URLSearchParams(window.location.search).get("lang");
@@ -284,16 +417,71 @@ function createBrandIcon() {
   return svg;
 }
 
+function createThemeIcon(kind) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("width", "15");
+  svg.setAttribute("height", "15");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "2");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  svg.classList.add("fnx-theme-icon");
+
+  if (kind === "sun") {
+    const circle = document.createElementNS(ns, "circle");
+    circle.setAttribute("cx", "12");
+    circle.setAttribute("cy", "12");
+    circle.setAttribute("r", "4");
+    svg.appendChild(circle);
+
+    const rays = [
+      ["12", "2", "12", "4"],
+      ["12", "20", "12", "22"],
+      ["4.93", "4.93", "6.34", "6.34"],
+      ["17.66", "17.66", "19.07", "19.07"],
+      ["2", "12", "4", "12"],
+      ["20", "12", "22", "12"],
+      ["6.34", "17.66", "4.93", "19.07"],
+      ["19.07", "4.93", "17.66", "6.34"]
+    ];
+    for (let i = 0; i < rays.length; i += 1) {
+      const line = document.createElementNS(ns, "line");
+      line.setAttribute("x1", rays[i][0]);
+      line.setAttribute("y1", rays[i][1]);
+      line.setAttribute("x2", rays[i][2]);
+      line.setAttribute("y2", rays[i][3]);
+      svg.appendChild(line);
+    }
+  } else {
+    const path = document.createElementNS(ns, "path");
+    path.setAttribute("d", "M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z");
+    svg.appendChild(path);
+  }
+
+  return svg;
+}
+
 export function initShell(options) {
   const opts = options ? Object.assign({}, options) : {};
   const appId = opts.appId || opts.app || "";
+  activeAppId = appId;
   const bilingual = Boolean(opts.bilingual);
   const brandName = opts.brandName || (opts.title ? "FNX Labs / " + opts.title : "FNX Labs Apps");
   const homeUrl = opts.homeUrl || "https://www.fnxlabs.net.ar/";
   const homeLabel = opts.homeLabel || "fnxlabs.net.ar";
   const hideAppBar = Boolean(opts.hideAppBar);
 
-  let currentTheme = applyTheme(resolveInitialTheme());
+  const resolvedTheme = resolveInitialTheme();
+  applyTheme(resolvedTheme.theme, {
+    persist: false,
+    syncLocal: resolvedTheme.explicit,
+    silent: true,
+    source: "init"
+  });
   currentLang = resolveInitialLang(opts.defaultLang || "en");
   document.documentElement.lang = currentLang;
 
@@ -347,24 +535,36 @@ export function initShell(options) {
 
   const themeBtn = document.createElement("button");
   themeBtn.type = "button";
-  themeBtn.className = "fnx-btn fnx-btn-sm";
+  themeBtn.className = "fnx-btn fnx-btn-sm fnx-theme-btn";
+  themeBtn.setAttribute("data-fnx-theme-toggle", "true");
 
   function syncThemeButton() {
-    const dict = SHELL_STRINGS[currentLang];
+    const dict = SHELL_STRINGS[currentLang] || SHELL_STRINGS.en;
+    themeBtn.textContent = "";
     if (currentTheme === "dark") {
-      themeBtn.textContent = dict.themeLight;
+      themeBtn.appendChild(createThemeIcon("sun"));
+      const labelSpan = document.createElement("span");
+      labelSpan.textContent = dict.themeLight;
+      themeBtn.appendChild(labelSpan);
       themeBtn.setAttribute("aria-label", dict.themeSwitchToLight);
+      themeBtn.setAttribute("title", dict.themeSwitchToLight);
       themeBtn.setAttribute("aria-pressed", "false");
     } else {
-      themeBtn.textContent = dict.themeDark;
+      themeBtn.appendChild(createThemeIcon("moon"));
+      const labelSpan = document.createElement("span");
+      labelSpan.textContent = dict.themeDark;
+      themeBtn.appendChild(labelSpan);
       themeBtn.setAttribute("aria-label", dict.themeSwitchToDark);
+      themeBtn.setAttribute("title", dict.themeSwitchToDark);
       themeBtn.setAttribute("aria-pressed", "true");
     }
   }
 
+  syncThemeButtonFn = syncThemeButton;
+
   themeBtn.addEventListener("click", () => {
-    currentTheme = applyTheme(currentTheme === "dark" ? "light" : "dark");
-    syncThemeButton();
+    const next = currentTheme === "dark" ? "light" : "dark";
+    applyTheme(next, { persist: true, source: "user" });
   });
   controls.appendChild(themeBtn);
 
@@ -549,14 +749,44 @@ export function initShell(options) {
   syncShellStrings(currentLang);
   applyStaticI18n(currentLang);
 
+  // Follow OS color scheme changes automatically when no explicit manual preference is saved
+  if (window.matchMedia) {
+    const mediaQuery = window.matchMedia("(prefers-color-scheme: light)");
+    const onOsChange = (ev) => {
+      if (readSavedTheme()) {
+        return;
+      }
+      applyTheme(ev.matches ? "light" : "dark", { persist: false, source: "system" });
+    };
+    if (typeof mediaQuery.addEventListener === "function") {
+      mediaQuery.addEventListener("change", onOsChange);
+    } else if (typeof mediaQuery.addListener === "function") {
+      mediaQuery.addListener(onOsChange);
+    }
+  }
+
+  // Keep tabs and subdomains in sync when preference changes in another tab
+  window.addEventListener("storage", (ev) => {
+    if (ev.key === THEME_KEY && (ev.newValue === "light" || ev.newValue === "dark")) {
+      applyTheme(ev.newValue, { persist: false, source: "sync" });
+    }
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible") {
+      return;
+    }
+    const saved = readSavedTheme();
+    if (saved && saved !== currentTheme) {
+      applyTheme(saved, { persist: false, syncLocal: true, source: "sync" });
+    }
+  });
+
   return {
     getLang,
     setLang,
-    getTheme: () => currentTheme,
-    setTheme: (next) => {
-      currentTheme = applyTheme(next);
-      syncThemeButton();
-      return currentTheme;
-    }
+    getTheme,
+    onThemeChange,
+    setTheme
   };
 }

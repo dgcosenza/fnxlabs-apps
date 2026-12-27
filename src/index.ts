@@ -222,7 +222,16 @@ export default {
       const isSharedOrIcon =
         pathname.startsWith("/shared/") || DIRECT_ASSET_EXACT.has(pathname);
       if (isSharedOrIcon || pathname.startsWith("/apps/")) {
-        const assetRes = await env.ASSETS.fetch(request);
+        let assetReq = request;
+        if (url.search) {
+          const cleanUrl = new URL(url.toString());
+          cleanUrl.search = "";
+          assetReq = new Request(cleanUrl.toString(), {
+            method: request.method,
+            headers: request.headers
+          });
+        }
+        const assetRes = await env.ASSETS.fetch(assetReq);
         return applySecurityAndCacheHeaders(assetRes, pathname, isSharedOrIcon);
       }
 

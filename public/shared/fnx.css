@@ -3,13 +3,14 @@
  * WCAG AA/AAA compliant dark and light palettes, zero external dependencies.
  */
 
-:root {
+:root,
+:root[data-theme="dark"] {
   --bg: #0b1020;
   --surface: #121a2f;
   --surface-2: #18233f;
   --border: #253457;
   --text: #e6edf7;
-  --muted: #93a4c3;
+  --muted: #9fb0ce;
   --accent: #60a5fa;
   --accent-strong: #1d4ed8;
   --accent-hover: #2563eb;
@@ -21,8 +22,8 @@
   --warn-bg: rgba(251, 191, 36, 0.14);
   --warn-fg: #fbbf24;
   --fail: #f87171;
-  --fail-bg: rgba(248, 113, 113, 0.16);
-  --fail-fg: #f87171;
+  --fail-bg: rgba(239, 68, 68, 0.16);
+  --fail-fg: #fca5a5;
   --info-bg: rgba(96, 165, 250, 0.14);
   --info-fg: #93c5fd;
   --acc-bg: rgba(167, 139, 250, 0.16);
@@ -48,6 +49,7 @@
   --fnx-fail: var(--fail);
 }
 
+:root[data-theme="light"],
 [data-theme="light"] {
   --bg: #f8fafc;
   --surface: #ffffff;
@@ -82,7 +84,12 @@
   box-sizing: border-box;
 }
 
-html {
+[hidden] {
+  display: none !important;
+}
+
+html,
+html[data-theme="dark"] {
   color-scheme: dark;
   overflow-x: clip;
   max-width: 100%;
@@ -104,6 +111,12 @@ body {
   line-height: 1.55;
   overflow-x: clip;
   max-width: 100%;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+select option {
+  background-color: var(--surface);
+  color: var(--text);
 }
 
 main {
@@ -344,6 +357,18 @@ body[data-app="retro"] #fnx-header {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+.fnx-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+}
+
+.fnx-theme-icon {
+  width: 15px;
+  height: 15px;
   flex-shrink: 0;
 }
 

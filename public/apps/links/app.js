@@ -1,16 +1,16 @@
-import { initShell, copyText, apiJson, getLang, onLangChange } from '/shared/shell.js';
+import { initShell, copyText, apiJson, getLang, onLangChange } from '/shared/shell.js?v=20261227b';
 
 const BEP20_ADDRESS = '0x4B8b80F6718B3Fdf7a20B3F7884701877093EC51';
 const CONTACT_EMAIL = 'contacto@fnxlabs.net.ar';
 
 const DEFAULT_METRICS = {
-  totalImages: 75,
-  totalHubImages: 83,
-  passingCi: 75,
-  zeroFixableCves: 75,
-  bestPracticesPassing: 75,
-  rootlessImages: 48,
-  multiArchImages: 71,
+  totalImages: 80,
+  totalHubImages: 88,
+  passingCi: 80,
+  zeroFixableCves: 80,
+  bestPracticesPassing: 80,
+  rootlessImages: 53,
+  multiArchImages: 76,
   generatedAt: '',
   isLive: false,
 };

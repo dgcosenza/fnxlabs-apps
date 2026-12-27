@@ -1,4 +1,5 @@
-:root {
+:root,
+:root[data-theme="dark"] {
   --krv-hero-bg: linear-gradient(155deg, #131e38 0%, #0e1628 60%, #0f212b 100%);
   --krv-bar-track: #1a2642;
   --krv-bar-kind: #60a5fa;
@@ -8,6 +9,7 @@
   --krv-svg-meta: #9fb0cc;
 }
 
+:root[data-theme="light"],
 [data-theme="light"] {
   --krv-hero-bg: linear-gradient(155deg, #ffffff 0%, #f1f5f9 100%);
   --krv-bar-track: #e2e8f0;

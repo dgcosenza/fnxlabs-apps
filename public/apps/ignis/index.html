@@ -3,15 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ignis v1.0.4 Interactive Sandbox Demo - FNX Labs</title>
-  <meta name="description" content="Live interactive sandbox demo of Ignis v1.0.4, the categorized self-hosted dashboard by FNX Labs featuring all 10 Midnight Collection themes, HSL + WCAG token engine, and uniform tile heights.">
+  <title>Ignis v1.2.0 Interactive Sandbox Demo - FNX Labs</title>
+  <meta name="description" content="Live interactive sandbox demo of Ignis v1.2.0, the categorized self-hosted dashboard by FNX Labs featuring built-in hardened login, live online/offline ping, 10 Midnight Collection themes, and HSL + WCAG token engine.">
   <meta name="theme-color" content="#0B1020" id="meta-theme-color">
   <meta name="color-scheme" content="dark light">
   <link rel="canonical" href="https://ignis.fnxlabs.net.ar/">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="icon" href="/favicon.ico">
-  <link rel="stylesheet" href="/shared/fnx.css">
-  <link rel="stylesheet" href="./style.css">
+  <script src="/shared/theme-init.js?v=20261227b"></script>
+  <link rel="stylesheet" href="/shared/fnx.css?v=20261227b">
+  <link rel="stylesheet" href="./style.css?v=20261227b">
 </head>
 <body class="ignis-body">
   <div id="fnx-header"></div>
@@ -25,7 +26,7 @@
           </svg>
         </span>
         <div class="sandbox-title-wrap">
-          <span class="sandbox-title">Ignis v1.0.4</span>
+          <span class="sandbox-title">Ignis v1.2.0</span>
           <span class="sandbox-badge">Interactive Sandbox Demo</span>
         </div>
       </div>
@@ -80,7 +81,7 @@
           <p class="ignis-date-line" id="ignis-date">Loading local date</p>
           <h1 class="ignis-heading" id="ignis-greeting">Good evening!</h1>
           <p class="ignis-subline">
-            Native Application Categories, uniform tile equalizer, and live HSL + WCAG theme derivation running locally in your browser.
+            Built-in hardened login, live online/offline ping, native Application Categories, uniform tile equalizer, and live HSL + WCAG theme derivation running locally in your browser.
           </p>
         </div>
 
@@ -201,9 +202,9 @@
     </section>
     <section class="ignis-oss-strip" aria-label="Ignis open source project links">
       <div class="oss-strip-left">
-        <span class="footer-brand">Ignis v1.0.4</span>
+        <span class="footer-brand">Ignis v1.2.0</span>
         <span class="footer-sep" aria-hidden="true">/</span>
-        <span>MIT free open-source self-hosted dashboard (voluntary donations only, zero telemetry)</span>
+        <span>MIT free open-source self-hosted dashboard with built-in hardened login and live online/offline ping (voluntary donations only, zero telemetry)</span>
       </div>
       <div class="footer-links">
         <a href="https://github.com/dgcosenza/ignis" target="_blank" rel="noopener noreferrer">Source on GitHub (MIT)</a>
@@ -275,6 +276,6 @@
 
   <div class="ignis-toast" id="ignis-toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="./app.js"></script>
+  <script type="module" src="./app.js?v=20261227b"></script>
 </body>
 </html>

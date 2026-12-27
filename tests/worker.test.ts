@@ -721,4 +721,27 @@ describe("Worker fetch integration with mock D1 and ASSETS", () => {
     expect(created.item.project).toBe("Catalog");
     expect(created.item.votes).toBe(1);
   });
+
+  it("strips cache-busting query strings when serving /shared/* assets", async () => {
+    const { env, ctx } = createMockEnv();
+    let seenUrl = "";
+    const origFetch = env.ASSETS.fetch;
+    env.ASSETS = {
+      fetch: async (input: RequestInfo | URL) => {
+        seenUrl = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+        return origFetch(input);
+      }
+    } as unknown as Fetcher;
+
+    const res = await worker.fetch(
+      new Request("https://check.fnxlabs.net.ar/shared/theme-init.js?v=20261227b"),
+      env,
+      ctx
+    );
+    expect(res.status).toBe(200);
+    expect(seenUrl).toBe("https://check.fnxlabs.net.ar/shared/theme-init.js");
+    expect(await res.text()).toContain("/shared/theme-init.js");
+    expect(res.headers.get("Cache-Control")).toContain("max-age=86400");
+    expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff");
+  });
 });
