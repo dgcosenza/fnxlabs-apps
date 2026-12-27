@@ -190,7 +190,7 @@ const DEFAULT_APPS = [
   {
     id: 'app-ignis-docs',
     category: 'homelab',
-    name: 'Ignis v1.2.0 Source',
+    name: 'Ignis v1.3.0 Source',
     host: 'github.com/dgcosenza/ignis',
     url: 'https://github.com/dgcosenza/ignis',
     description: 'Drop-in Flame upgrade with built-in hardened login, live online/offline ping, and native categories.',
@@ -926,7 +926,7 @@ function resetDemo() {
   applyActiveTheme({ syncShell: false });
   renderCategoryFilterChips();
   renderApplications();
-  showToast('Sandbox restored to Ignis v1.2.0 defaults');
+  showToast('Sandbox restored to Ignis v1.3.0 defaults');
 }
 
 function bindEvents() {
@@ -1169,7 +1169,7 @@ function boot() {
     if (typeof initShell === 'function') {
       shellApi = initShell({
         appId: 'ignis',
-        title: 'Ignis v1.2.0',
+        title: 'Ignis v1.3.0',
         bilingual: false
       });
     }
