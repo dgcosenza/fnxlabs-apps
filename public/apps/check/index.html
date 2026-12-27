@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Security Headers, DNSSEC &amp; Email Auth Auditor | FNX Labs</title>
+  <meta name="description" content="Audit live HTTP security headers, HTTPS transport, DNSSEC validation, and SPF, DMARC, DKIM, MX, and CAA records with copyable hardening fixes.">
+  <meta name="theme-color" content="#0b1020">
+  <link rel="canonical" href="https://check.fnxlabs.net.ar/">
+  <meta property="og:title" content="Security Headers, DNSSEC &amp; Email Auth Auditor | FNX Labs">
+  <meta property="og:description" content="Inspect live HTTP security headers, HTTPS transport, DNSSEC validation, and email authentication records from Cloudflare edge.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://check.fnxlabs.net.ar/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/shared/fnx.css">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="fnx-header"></div>
+
+  <main id="main" class="fnx-container chk-main">
+    <section class="chk-hero" aria-labelledby="chk-title">
+      <p class="chk-eyebrow" data-i18n="eyebrow">Edge Security Auditor</p>
+      <h1 id="chk-title" class="chk-title" data-i18n="title">Security Headers, DNSSEC &amp; Email Auth Auditor</h1>
+      <p class="chk-lead" data-i18n="lead">Inspect live HTTP security headers, HTTPS transport, DNSSEC validation, and SPF, DMARC, DKIM, MX, and CAA DNS records in seconds.</p>
+
+      <form id="audit-form" class="chk-form" novalidate>
+        <div class="chk-input-group">
+          <label for="domain-input" class="chk-label" data-i18n="inputLabel">Target domain</label>
+          <div class="chk-input-row">
+            <input
+              id="domain-input"
+              name="domain"
+              type="text"
+              class="chk-input"
+              inputmode="url"
+              autocomplete="off"
+              autocapitalize="none"
+              spellcheck="false"
+              placeholder="fnxlabs.net.ar"
+              aria-describedby="domain-hint"
+              required
+            >
+            <button id="audit-submit" type="submit" class="chk-btn chk-btn-primary" data-i18n="submitBtn">Run Audit</button>
+          </div>
+          <p id="domain-hint" class="chk-hint" data-i18n="inputHint">Enter a hostname without paths. Share any report using ?domain=hostname.</p>
+        </div>
+      </form>
+
+      <div class="chk-presets-wrap">
+        <span id="presets-label" class="chk-presets-label" data-i18n="presetsLabel">Quick test:</span>
+        <div class="chk-presets" role="group" aria-labelledby="presets-label">
+          <button type="button" class="chk-pill" data-preset="fnxlabs.net.ar">fnxlabs.net.ar</button>
+          <button type="button" class="chk-pill" data-preset="danielcosenza.com">danielcosenza.com</button>
+          <button type="button" class="chk-pill" data-preset="dgcosenza.github.io">dgcosenza.github.io</button>
+          <button type="button" class="chk-pill" data-preset="cloudflare.com">cloudflare.com</button>
+        </div>
+      </div>
+
+      <div id="audit-status" class="chk-status" role="status" aria-live="polite" hidden></div>
+    </section>
+
+    <section id="audit-intro" class="chk-intro" aria-labelledby="intro-title">
+      <h2 id="intro-title" class="chk-section-title" data-i18n="introTitle">Four security layers checked live</h2>
+      <div class="chk-intro-grid">
+        <article class="chk-card">
+          <h3 class="chk-card-title" data-i18n="introHeadersTitle">HTTP Security Headers</h3>
+          <p class="chk-card-text" data-i18n="introHeadersDesc">Verifies Content-Security-Policy, HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, and Permissions-Policy with exact remediation snippets.</p>
+        </article>
+        <article class="chk-card">
+          <h3 class="chk-card-title" data-i18n="introDnssecTitle">DNSSEC Validation</h3>
+          <p class="chk-card-text" data-i18n="introDnssecDesc">Confirms cryptographic DNS signing and validated AD responses over DNS-over-HTTPS to prevent cache poisoning and spoofing.</p>
+        </article>
+        <article class="chk-card">
+          <h3 class="chk-card-title" data-i18n="introEmailTitle">Email Authentication</h3>
+          <p class="chk-card-text" data-i18n="introEmailDesc">Audits SPF, DMARC policy enforcement, common DKIM selectors, MX routing, and CAA certificate authority restrictions.</p>
+        </article>
+        <article class="chk-card">
+          <h3 class="chk-card-title" data-i18n="introTransportTitle">HTTPS Transport</h3>
+          <p class="chk-card-text" data-i18n="introTransportDesc">Checks HTTPS reachability, redirect hygiene, final destination URL, and live HTTP response status from Cloudflare edge.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="audit-results" class="chk-results" aria-live="polite" hidden>
+      <div class="chk-overview" id="overview-card">
+        <div class="chk-grade-box" id="grade-box">
+          <svg class="chk-grade-svg" width="136" height="136" viewBox="0 0 136 136" role="img" id="grade-svg" aria-label="Security grade">
+            <circle class="chk-ring-track" cx="68" cy="68" r="58" fill="none" stroke-width="10"></circle>
+            <circle class="chk-ring-progress" id="grade-ring-arc" cx="68" cy="68" r="58" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="364.42" stroke-dashoffset="364.42" transform="rotate(-90 68 68)"></circle>
+          </svg>
+          <div class="chk-grade-center">
+            <span class="chk-grade-letter" id="grade-letter">-</span>
+            <span class="chk-grade-score" id="grade-score">0 / 100</span>
+          </div>
+        </div>
+
+        <div class="chk-overview-body">
+          <p class="chk-overview-kicker" data-i18n="reportFor">Audit report for</p>
+          <h2 id="result-domain" class="chk-result-domain">-</h2>
+          <p id="result-summary" class="chk-result-summary"></p>
+          <dl class="chk-meta-list" id="result-meta"></dl>
+        </div>
+
+        <div class="chk-overview-actions">
+          <button type="button" id="btn-copy-md" class="chk-btn chk-btn-secondary" data-i18n="copyMd">Copy Markdown Report</button>
+          <button type="button" id="btn-copy-link" class="chk-btn chk-btn-secondary" data-i18n="copyLink">Copy Shareable Link</button>
+          <button type="button" id="btn-rerun" class="chk-btn chk-btn-ghost" data-i18n="rerun">Re-run Audit</button>
+          <p id="copy-feedback" class="chk-copy-feedback" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <section class="chk-kpi-section" aria-labelledby="kpi-heading">
+        <h2 id="kpi-heading" class="chk-sr-only" data-i18n="kpiHeading">Summary scores by category</h2>
+        <div class="chk-kpi-grid" id="kpi-grid"></div>
+      </section>
+
+      <div class="chk-filter-bar" role="region" aria-labelledby="filter-label">
+        <span id="filter-label" class="chk-filter-label" data-i18n="filterLabel">Filter findings:</span>
+        <div class="chk-filter-group" id="filter-group" role="group" aria-labelledby="filter-label">
+          <button type="button" class="chk-filter-btn is-active" data-filter="all" aria-pressed="true"></button>
+          <button type="button" class="chk-filter-btn" data-filter="fail" aria-pressed="false"></button>
+          <button type="button" class="chk-filter-btn" data-filter="warn" aria-pressed="false"></button>
+          <button type="button" class="chk-filter-btn" data-filter="pass" aria-pressed="false"></button>
+        </div>
+      </div>
+
+      <section class="chk-detail-section" aria-labelledby="headers-heading">
+        <div class="chk-section-head">
+          <h2 id="headers-heading" class="chk-section-title" data-i18n="headersHeading">Security Headers</h2>
+          <span id="headers-badge" class="chk-pill-stat"></span>
+        </div>
+        <div id="headers-container"></div>
+      </section>
+
+      <section class="chk-detail-section" aria-labelledby="dnssec-heading">
+        <div class="chk-section-head">
+          <h2 id="dnssec-heading" class="chk-section-title" data-i18n="dnssecHeading">DNSSEC Validation</h2>
+          <span id="dnssec-badge" class="chk-pill-stat"></span>
+        </div>
+        <div id="dnssec-container"></div>
+      </section>
+
+      <section class="chk-detail-section" aria-labelledby="email-heading">
+        <div class="chk-section-head">
+          <h2 id="email-heading" class="chk-section-title" data-i18n="emailHeading">Email Authentication &amp; DNS Records</h2>
+          <span id="email-badge" class="chk-pill-stat"></span>
+        </div>
+        <div id="email-records-strip" class="chk-record-grid"></div>
+        <div id="email-container"></div>
+      </section>
+
+      <section class="chk-detail-section" aria-labelledby="transport-heading">
+        <div class="chk-section-head">
+          <h2 id="transport-heading" class="chk-section-title" data-i18n="transportHeading">HTTPS Transport &amp; Delivery</h2>
+          <span id="transport-badge" class="chk-pill-stat"></span>
+        </div>
+        <div id="transport-container"></div>
+      </section>
+    </section>
+
+    <section class="chk-cta" aria-labelledby="cta-title">
+      <div class="chk-cta-copy">
+        <p class="chk-eyebrow" data-i18n="ctaEyebrow">FNX Labs Written Hardening</p>
+        <h2 id="cta-title" class="chk-cta-title" data-i18n="ctaTitle">Need an asynchronous written audit for your stack?</h2>
+        <p class="chk-cta-desc" data-i18n="ctaDesc">Get a prioritized written remediation report with exact Cloudflare, Nginx, CSP, DNSSEC, and DMARC configurations delivered straight by email. Asynchronous email delivery only.</p>
+      </div>
+      <div class="chk-cta-actions">
+        <a id="cta-audit-link" class="chk-btn chk-btn-primary" href="https://audit.fnxlabs.net.ar/" data-i18n="ctaAuditBtn">Request Written Audit</a>
+        <a id="cta-email-link" class="chk-btn chk-btn-secondary" href="mailto:contacto@fnxlabs.net.ar" data-i18n="ctaEmailBtn">Email contacto@fnxlabs.net.ar</a>
+        <a class="chk-cta-site" href="https://www.fnxlabs.net.ar/" data-i18n="ctaSiteLink">Explore FNX Labs</a>
+      </div>
+    </section>
+  </main>
+
+  <div id="fnx-footer"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

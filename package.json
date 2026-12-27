@@ -1,0 +1,23 @@
+{
+  "name": "fnxlabs-apps",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Unified Cloudflare Worker, Static Assets, D1, and Cron platform powering FNX Labs web applications by Daniel G. Cosenza from FNX Labs.",
+  "license": "MIT",
+  "author": "Daniel G. Cosenza from FNX Labs",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "types": "wrangler types",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "verify": "node scripts/verify.mjs",
+    "check": "npm run typecheck && npm test && npm run verify"
+  },
+  "devDependencies": {
+    "typescript": "7.1.2",
+    "vitest": "5.1.2",
+    "wrangler": "4.177.0"
+  }
+}

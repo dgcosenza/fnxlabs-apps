@@ -1,0 +1,562 @@
+/* FNX Labs Shared Shell Module
+ * Pure ES module, zero inline handlers, strict CSP compatible.
+ * Attribution: Daniel G. Cosenza from FNX Labs.
+ */
+
+const THEME_KEY = "fnx-theme";
+const LANG_KEY = "fnx-lang";
+const BEP20_WALLET = "0x4B8b80F6718B3Fdf7a20B3F7884701877093EC51";
+
+export const FNX_APPS = [
+  { id: "check", label: "Check", host: "check.fnxlabs.net.ar" },
+  { id: "status", label: "Status", host: "status.fnxlabs.net.ar" },
+  { id: "ignis", label: "Ignis", host: "ignis.fnxlabs.net.ar" },
+  { id: "audit", label: "Audit", host: "audit.fnxlabs.net.ar" },
+  { id: "compose", label: "Compose", host: "compose.fnxlabs.net.ar" },
+  { id: "korvus", label: "Korvus", host: "korvus.fnxlabs.net.ar" },
+  { id: "cupo", label: "Cupo", host: "cupo.fnxlabs.net.ar" },
+  { id: "roadmap", label: "Roadmap", host: "roadmap.fnxlabs.net.ar" },
+  { id: "links", label: "Links", host: "links.fnxlabs.net.ar" }
+];
+
+const SHELL_STRINGS = {
+  en: {
+    skip: "Skip to main content",
+    navLabel: "FNX Labs Applications",
+    themeLight: "Light",
+    themeDark: "Dark",
+    themeSwitchToLight: "Switch to light theme",
+    themeSwitchToDark: "Switch to dark theme",
+    langToggleAria: "Switch language between English and Spanish",
+    catalog: "Catalog",
+    attribution: "MIT License. Built by Daniel G. Cosenza from FNX Labs.",
+    supportLabel: "Voluntary open-source support (no calls):",
+    copyWallet: "Copy BEP20",
+    copiedWallet: "BEP20 Copied",
+    copied: "Copied",
+    source: "Source",
+    contact: "Email"
+  },
+  es: {
+    skip: "Ir al contenido principal",
+    navLabel: "Aplicaciones de FNX Labs",
+    themeLight: "Claro",
+    themeDark: "Oscuro",
+    themeSwitchToLight: "Cambiar a tema claro",
+    themeSwitchToDark: "Cambiar a tema oscuro",
+    langToggleAria: "Cambiar idioma entre ingles y espanol",
+    catalog: "Catalogo",
+    attribution: "Licencia MIT. Creado por Daniel G. Cosenza de FNX Labs.",
+    supportLabel: "Apoyo voluntario open-source (sin llamadas):",
+    copyWallet: "Copiar BEP20",
+    copiedWallet: "BEP20 Copiado",
+    copied: "Copiado",
+    source: "Codigo",
+    contact: "Correo"
+  }
+};
+
+let currentLang = "en";
+const langListeners = new Set();
+
+function safeStorageGet(key) {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function safeStorageSet(key, value) {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // Storage unavailable in restricted browser context
+  }
+}
+
+export function escapeHtml(value) {
+  return String(value == null ? "" : value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+export async function copyText(text, btnEl, copiedLabel) {
+  const payload = String(text == null ? "" : text);
+  let ok = false;
+
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+    try {
+      await navigator.clipboard.writeText(payload);
+      ok = true;
+    } catch {
+      ok = false;
+    }
+  }
+
+  if (!ok) {
+    try {
+      const area = document.createElement("textarea");
+      area.value = payload;
+      area.setAttribute("readonly", "");
+      area.className = "fnx-sr-only";
+      document.body.appendChild(area);
+      area.select();
+      ok = document.execCommand("copy");
+      document.body.removeChild(area);
+    } catch {
+      ok = false;
+    }
+  }
+
+  if (ok && btnEl) {
+    const label = copiedLabel || SHELL_STRINGS[currentLang].copied;
+    if (!btnEl.dataset.fnxOriginalText) {
+      btnEl.dataset.fnxOriginalText = btnEl.textContent || "";
+    }
+    btnEl.textContent = label;
+    btnEl.classList.add("copied");
+    window.setTimeout(() => {
+      if (btnEl.dataset.fnxOriginalText !== undefined) {
+        btnEl.textContent = btnEl.dataset.fnxOriginalText;
+      }
+      btnEl.classList.remove("copied");
+    }, 1800);
+  }
+
+  return ok;
+}
+
+export async function apiJson(path, opts) {
+  const options = opts ? Object.assign({}, opts) : {};
+  const headers = new Headers(options.headers || {});
+  if (!headers.has("Accept")) {
+    headers.set("Accept", "application/json");
+  }
+
+  let body = options.body;
+  if (body !== undefined && body !== null && typeof body === "object" && !(body instanceof FormData) && !(body instanceof Blob) && !(body instanceof URLSearchParams)) {
+    if (!headers.has("Content-Type")) {
+      headers.set("Content-Type", "application/json");
+    }
+    body = JSON.stringify(body);
+  }
+
+  const fetchOpts = Object.assign({}, options, { headers, body });
+  const response = await fetch(path, fetchOpts);
+  const contentType = response.headers.get("content-type") || "";
+  let data = null;
+
+  if (contentType.includes("application/json")) {
+    try {
+      data = await response.json();
+    } catch {
+      data = null;
+    }
+  } else {
+    const text = await response.text();
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = { message: text };
+    }
+  }
+
+  if (!response.ok) {
+    const msg =
+      (data && typeof data === "object" && (data.error || data.message)) ||
+      "Request failed with HTTP " + String(response.status);
+    const err = new Error(String(msg));
+    err.status = response.status;
+    err.data = data;
+    throw err;
+  }
+
+  return data;
+}
+
+export function getLang() {
+  return currentLang;
+}
+
+export function onLangChange(cb) {
+  if (typeof cb !== "function") {
+    return function noop() {};
+  }
+  langListeners.add(cb);
+  return function unsubscribe() {
+    langListeners.delete(cb);
+  };
+}
+
+export function setLang(nextLang) {
+  const normalized = nextLang === "es" ? "es" : "en";
+  currentLang = normalized;
+  document.documentElement.lang = normalized;
+  safeStorageSet(LANG_KEY, normalized);
+  applyStaticI18n(normalized);
+  langListeners.forEach((cb) => {
+    try {
+      cb(normalized);
+    } catch {
+      // Listener errors should not break shell state updates
+    }
+  });
+  return normalized;
+}
+
+function applyStaticI18n(lang) {
+  const nodes = document.querySelectorAll("[data-i18n-en][data-i18n-es]");
+  nodes.forEach((el) => {
+    const text = lang === "es" ? el.getAttribute("data-i18n-es") : el.getAttribute("data-i18n-en");
+    if (text !== null) {
+      el.textContent = text;
+    }
+  });
+}
+
+function resolveInitialTheme() {
+  const saved = safeStorageGet(THEME_KEY);
+  if (saved === "light" || saved === "dark") {
+    return saved;
+  }
+  if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) {
+    return "light";
+  }
+  return "dark";
+}
+
+function applyTheme(theme) {
+  const normalized = theme === "light" ? "light" : "dark";
+  document.documentElement.dataset.theme = normalized;
+  safeStorageSet(THEME_KEY, normalized);
+  return normalized;
+}
+
+function resolveInitialLang(defaultLang) {
+  try {
+    const urlLang = new URLSearchParams(window.location.search).get("lang");
+    if (urlLang === "en" || urlLang === "es") {
+      return urlLang;
+    }
+  } catch {
+    // Ignore malformed query string
+  }
+  const saved = safeStorageGet(LANG_KEY);
+  if (saved === "en" || saved === "es") {
+    return saved;
+  }
+  return defaultLang === "es" ? "es" : "en";
+}
+
+function buildAppHref(app) {
+  const host = window.location.hostname;
+  if (host === "localhost" || host === "127.0.0.1") {
+    return "/?app=" + encodeURIComponent(app.id);
+  }
+  return "https://" + app.host + "/";
+}
+
+function createBrandIcon() {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 64 64");
+  svg.setAttribute("width", "24");
+  svg.setAttribute("height", "24");
+  svg.setAttribute("aria-hidden", "true");
+  svg.classList.add("fnx-brand-icon");
+
+  const shield = document.createElementNS(ns, "path");
+  shield.setAttribute("d", "M32 4 L56 14 V33 C56 47 45 56 32 60 C19 56 8 47 8 33 V14 Z");
+  shield.setAttribute("fill", "#121a2f");
+  shield.setAttribute("stroke", "#60a5fa");
+  shield.setAttribute("stroke-width", "3.5");
+
+  const bolt = document.createElementNS(ns, "path");
+  bolt.setAttribute("d", "M35 14 L20 35 H31 L27 50 L44 29 H33 Z");
+  bolt.setAttribute("fill", "#fbbf24");
+
+  svg.appendChild(shield);
+  svg.appendChild(bolt);
+  return svg;
+}
+
+export function initShell(options) {
+  const opts = options ? Object.assign({}, options) : {};
+  const appId = opts.appId || opts.app || "";
+  const bilingual = Boolean(opts.bilingual);
+  const brandName = opts.brandName || (opts.title ? "FNX Labs / " + opts.title : "FNX Labs Apps");
+  const homeUrl = opts.homeUrl || "https://www.fnxlabs.net.ar/";
+  const homeLabel = opts.homeLabel || "fnxlabs.net.ar";
+  const hideAppBar = Boolean(opts.hideAppBar);
+
+  let currentTheme = applyTheme(resolveInitialTheme());
+  currentLang = resolveInitialLang(opts.defaultLang || "en");
+  document.documentElement.lang = currentLang;
+
+  // Ensure a skip link exists at top of body
+  if (!document.querySelector(".fnx-skip-link, .skip-link")) {
+    const mainEl = document.querySelector("main");
+    if (mainEl && !mainEl.id) {
+      mainEl.id = "main-content";
+    }
+    const skip = document.createElement("a");
+    skip.href = mainEl ? "#" + mainEl.id : "#main-content";
+    skip.className = "fnx-skip-link";
+    skip.textContent = SHELL_STRINGS[currentLang].skip;
+    document.body.insertBefore(skip, document.body.firstChild);
+  }
+
+  // Build semantic header
+  const header = document.createElement("header");
+  header.className = "fnx-header";
+
+  const headerInner = document.createElement("div");
+  headerInner.className = "fnx-header-inner";
+
+  const brandLink = document.createElement("a");
+  brandLink.className = "fnx-brand";
+  brandLink.href = homeUrl;
+  if (homeUrl.startsWith("http")) {
+    brandLink.rel = "noopener noreferrer";
+  }
+  brandLink.appendChild(createBrandIcon());
+  const brandSpan = document.createElement("span");
+  brandSpan.textContent = brandName;
+  brandLink.appendChild(brandSpan);
+
+  const controls = document.createElement("div");
+  controls.className = "fnx-controls";
+
+  let langBtn = null;
+  if (bilingual) {
+    langBtn = document.createElement("button");
+    langBtn.type = "button";
+    langBtn.className = "fnx-btn fnx-btn-sm";
+    langBtn.setAttribute("aria-label", SHELL_STRINGS[currentLang].langToggleAria);
+    langBtn.textContent = currentLang === "es" ? "ES | EN" : "EN | ES";
+    langBtn.addEventListener("click", () => {
+      const next = currentLang === "en" ? "es" : "en";
+      setLang(next);
+    });
+    controls.appendChild(langBtn);
+  }
+
+  const themeBtn = document.createElement("button");
+  themeBtn.type = "button";
+  themeBtn.className = "fnx-btn fnx-btn-sm";
+
+  function syncThemeButton() {
+    const dict = SHELL_STRINGS[currentLang];
+    if (currentTheme === "dark") {
+      themeBtn.textContent = dict.themeLight;
+      themeBtn.setAttribute("aria-label", dict.themeSwitchToLight);
+      themeBtn.setAttribute("aria-pressed", "false");
+    } else {
+      themeBtn.textContent = dict.themeDark;
+      themeBtn.setAttribute("aria-label", dict.themeSwitchToDark);
+      themeBtn.setAttribute("aria-pressed", "true");
+    }
+  }
+
+  themeBtn.addEventListener("click", () => {
+    currentTheme = applyTheme(currentTheme === "dark" ? "light" : "dark");
+    syncThemeButton();
+  });
+  controls.appendChild(themeBtn);
+
+  headerInner.appendChild(brandLink);
+  headerInner.appendChild(controls);
+  header.appendChild(headerInner);
+
+  let catalogNavLink = null;
+  let navEl = null;
+
+  if (!hideAppBar) {
+    navEl = document.createElement("nav");
+    navEl.className = "fnx-nav";
+    navEl.setAttribute("aria-label", SHELL_STRINGS[currentLang].navLabel);
+
+    const navInner = document.createElement("div");
+    navInner.className = "fnx-nav-inner";
+
+    FNX_APPS.forEach((app) => {
+      const a = document.createElement("a");
+      a.className = "fnx-nav-link";
+      a.href = buildAppHref(app);
+      a.textContent = app.label;
+      if (app.id === appId) {
+        a.classList.add("active");
+        a.setAttribute("aria-current", "page");
+      }
+      navInner.appendChild(a);
+    });
+
+    const sep = document.createElement("span");
+    sep.className = "fnx-nav-sep";
+    sep.setAttribute("aria-hidden", "true");
+    navInner.appendChild(sep);
+
+    const homeNav = document.createElement("a");
+    homeNav.className = "fnx-nav-link fnx-nav-ext";
+    homeNav.href = homeUrl;
+    homeNav.rel = "noopener noreferrer";
+    homeNav.textContent = homeLabel;
+    navInner.appendChild(homeNav);
+
+    catalogNavLink = document.createElement("a");
+    catalogNavLink.className = "fnx-nav-link fnx-nav-ext";
+    catalogNavLink.href = "https://dgcosenza.github.io/";
+    catalogNavLink.rel = "noopener noreferrer";
+    catalogNavLink.textContent = SHELL_STRINGS[currentLang].catalog;
+    navInner.appendChild(catalogNavLink);
+
+    navEl.appendChild(navInner);
+    header.appendChild(navEl);
+  }
+
+  const headerMount = document.getElementById("fnx-header");
+  if (headerMount) {
+    headerMount.replaceWith(header);
+  } else {
+    const skipEl = document.querySelector(".fnx-skip-link");
+    if (skipEl && skipEl.parentNode === document.body) {
+      skipEl.insertAdjacentElement("afterend", header);
+    } else {
+      document.body.insertBefore(header, document.body.firstChild);
+    }
+  }
+
+  // Build semantic footer
+  const footer = document.createElement("footer");
+  footer.className = "fnx-footer";
+
+  const footerInner = document.createElement("div");
+  footerInner.className = "fnx-footer-inner";
+
+  const footerTop = document.createElement("div");
+  footerTop.className = "fnx-footer-top";
+
+  const attrP = document.createElement("span");
+  attrP.textContent = SHELL_STRINGS[currentLang].attribution;
+
+  const footerLinks = document.createElement("div");
+  footerLinks.className = "fnx-footer-links";
+
+  const staticFooterLinks = [
+    { href: "https://www.fnxlabs.net.ar/", text: "fnxlabs.net.ar" },
+    { href: "https://danielcosenza.com/", text: "danielcosenza.com" },
+    { href: "https://dgcosenza.github.io/", text: "dgcosenza.github.io" },
+    { href: "https://github.com/dgcosenza/fnxlabs-apps", key: "source" },
+    { href: "mailto:support@fnxlabs.net.ar", key: "contact" }
+  ];
+
+  const dynamicFooterLinks = [];
+  staticFooterLinks.forEach((item) => {
+    const a = document.createElement("a");
+    a.href = item.href;
+    if (item.href.startsWith("http")) {
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+    }
+    if (item.key) {
+      a.textContent = SHELL_STRINGS[currentLang][item.key];
+      dynamicFooterLinks.push({ el: a, key: item.key });
+    } else {
+      a.textContent = item.text;
+    }
+    footerLinks.appendChild(a);
+  });
+
+  footerTop.appendChild(attrP);
+  footerTop.appendChild(footerLinks);
+
+  const supportBar = document.createElement("div");
+  supportBar.className = "fnx-support-bar";
+
+  const supportLabel = document.createElement("span");
+  supportLabel.className = "fnx-support-label";
+  supportLabel.textContent = SHELL_STRINGS[currentLang].supportLabel;
+  supportBar.appendChild(supportLabel);
+
+  const donationLinks = [
+    { href: "https://ko-fi.com/dgcosenza", label: "Ko-fi" },
+    { href: "https://www.patreon.com/c/dgcosenza", label: "Patreon" },
+    { href: "https://www.paypal.me/dgcosenza", label: "PayPal.Me" }
+  ];
+
+  donationLinks.forEach((d) => {
+    const a = document.createElement("a");
+    a.className = "fnx-support-link";
+    a.href = d.href;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.textContent = d.label;
+    supportBar.appendChild(a);
+  });
+
+  const bepBtn = document.createElement("button");
+  bepBtn.type = "button";
+  bepBtn.className = "fnx-bep20-btn";
+  bepBtn.title = "BEP20 (BNB Smart Chain): " + BEP20_WALLET;
+  bepBtn.textContent = SHELL_STRINGS[currentLang].copyWallet + ": " + BEP20_WALLET.slice(0, 8) + ".." + BEP20_WALLET.slice(-6);
+  bepBtn.addEventListener("click", () => {
+    copyText(BEP20_WALLET, bepBtn, SHELL_STRINGS[currentLang].copiedWallet);
+  });
+  supportBar.appendChild(bepBtn);
+
+  footerInner.appendChild(footerTop);
+  footerInner.appendChild(supportBar);
+  footer.appendChild(footerInner);
+
+  const footerMount = document.getElementById("fnx-footer");
+  if (footerMount) {
+    footerMount.replaceWith(footer);
+  } else {
+    document.body.appendChild(footer);
+  }
+
+  function syncShellStrings(lang) {
+    const dict = SHELL_STRINGS[lang] || SHELL_STRINGS.en;
+    const skipEl = document.querySelector(".fnx-skip-link");
+    if (skipEl) {
+      skipEl.textContent = dict.skip;
+    }
+    if (navEl) {
+      navEl.setAttribute("aria-label", dict.navLabel);
+    }
+    if (catalogNavLink) {
+      catalogNavLink.textContent = dict.catalog;
+    }
+    if (langBtn) {
+      langBtn.textContent = lang === "es" ? "ES | EN" : "EN | ES";
+      langBtn.setAttribute("aria-label", dict.langToggleAria);
+    }
+    attrP.textContent = dict.attribution;
+    supportLabel.textContent = dict.supportLabel;
+    bepBtn.dataset.fnxOriginalText = dict.copyWallet + ": " + BEP20_WALLET.slice(0, 8) + ".." + BEP20_WALLET.slice(-6);
+    bepBtn.textContent = bepBtn.dataset.fnxOriginalText;
+    dynamicFooterLinks.forEach((entry) => {
+      entry.el.textContent = dict[entry.key];
+    });
+    syncThemeButton();
+  }
+
+  onLangChange(syncShellStrings);
+  syncShellStrings(currentLang);
+  applyStaticI18n(currentLang);
+
+  return {
+    getLang,
+    setLang,
+    getTheme: () => currentTheme,
+    setTheme: (next) => {
+      currentTheme = applyTheme(next);
+      syncThemeButton();
+      return currentTheme;
+    }
+  };
+}

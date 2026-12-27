@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Service Status &amp; Out-of-Band Uptime | FNX Labs</title>
+  <meta name="description" content="Live out-of-band uptime status, HTTP latency metrics, and 48-probe history for FNX Labs production websites, container registries, and Git services.">
+  <meta name="theme-color" content="#0b1020">
+  <link rel="canonical" href="https://status.fnxlabs.net.ar/">
+  <meta property="og:title" content="Service Status &amp; Out-of-Band Uptime | FNX Labs">
+  <meta property="og:description" content="Independent Cloudflare edge probes checking production websites, container registries, and Git infrastructure every 15 minutes.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://status.fnxlabs.net.ar/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/shared/fnx.css">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="fnx-header"></div>
+
+  <main id="main" class="fnx-container st-main">
+    <section id="status-banner" class="st-banner st-state-loading" aria-labelledby="overall-heading">
+      <div class="st-banner-top">
+        <div class="st-banner-title-wrap">
+          <span id="overall-dot" class="st-dot st-dot-loading" aria-hidden="true"></span>
+          <div>
+            <p class="st-eyebrow" data-i18n="eyebrow">Out-of-Band Edge Status</p>
+            <h1 id="overall-heading" class="st-title" data-i18n="stateLoading">Checking Edge Telemetry</h1>
+          </div>
+        </div>
+
+        <div class="st-banner-controls">
+          <button type="button" id="btn-refresh" class="st-btn st-btn-primary" data-i18n="refreshBtn">Refresh Status</button>
+          <p id="refresh-live" class="st-live-note" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <p class="st-oob-note" data-i18n="oobNote">Probes run independently every 15 minutes from Cloudflare's global edge, completely out-of-band from home and origin infrastructure so this status page stays reachable during origin outages.</p>
+
+      <dl class="st-banner-meta">
+        <div class="st-meta-pair">
+          <dt data-i18n="lastUpdatedLabel">Last updated:</dt>
+          <dd id="updated-at">-</dd>
+        </div>
+        <div class="st-meta-pair">
+          <dt data-i18n="probeWindowLabel">History window:</dt>
+          <dd data-i18n="probeWindowValue">48 edge probes (12 hours)</dd>
+        </div>
+        <div class="st-meta-pair">
+          <dt data-i18n="legendLabel">Legend:</dt>
+          <dd class="st-legend-inline">
+            <span class="st-legend-item"><span class="st-swatch st-swatch-ok" aria-hidden="true"></span><span data-i18n="legendOk">Operational</span></span>
+            <span class="st-legend-item"><span class="st-swatch st-swatch-down" aria-hidden="true"></span><span data-i18n="legendDown">Outage</span></span>
+            <span class="st-legend-item"><span class="st-swatch st-swatch-empty" aria-hidden="true"></span><span data-i18n="legendEmpty">No data</span></span>
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <div id="status-error" class="st-error" role="alert" hidden></div>
+
+    <section class="st-metrics-section" aria-labelledby="metrics-heading">
+      <h2 id="metrics-heading" class="st-sr-only" data-i18n="metricsHeading">Fleet telemetry summary</h2>
+      <div id="metrics-grid" class="st-metrics-grid">
+        <article class="st-metric-card">
+          <h3 class="st-metric-label" data-i18n="metricOnline">Services Online</h3>
+          <p id="metric-online-val" class="st-metric-val">-</p>
+          <p id="metric-online-sub" class="st-metric-sub" data-i18n="metricOnlineSub">Monitored endpoints</p>
+        </article>
+        <article class="st-metric-card">
+          <h3 class="st-metric-label" data-i18n="metricUptime">Average Uptime</h3>
+          <p id="metric-uptime-val" class="st-metric-val">-</p>
+          <p class="st-metric-sub" data-i18n="metricUptimeSub">Across last 48 probes</p>
+        </article>
+        <article class="st-metric-card">
+          <h3 class="st-metric-label" data-i18n="metricLatency">Mean Edge Latency</h3>
+          <p id="metric-latency-val" class="st-metric-val">-</p>
+          <p class="st-metric-sub" data-i18n="metricLatencySub">Current HTTP response</p>
+        </article>
+        <article class="st-metric-card">
+          <h3 class="st-metric-label" data-i18n="metricCadence">Probe Cadence</h3>
+          <p class="st-metric-val" data-i18n="metricCadenceVal">Every 15 minutes</p>
+          <p class="st-metric-sub" data-i18n="metricCadenceSub">Cloudflare Workers Cron</p>
+        </article>
+      </div>
+    </section>
+
+    <div id="status-groups" class="st-groups" aria-live="polite"></div>
+
+    <section class="st-cta" aria-labelledby="cta-heading">
+      <div class="st-cta-copy">
+        <p class="st-eyebrow" data-i18n="ctaEyebrow">FNX Labs Reliability &amp; Security</p>
+        <h2 id="cta-heading" class="st-cta-title" data-i18n="ctaTitle">Want resilient monitoring and hardened edge delivery?</h2>
+        <p class="st-cta-desc" data-i18n="ctaDesc">Inspect any domain live with our security auditor or request an asynchronous written infrastructure review via email. Asynchronous email delivery only.</p>
+      </div>
+      <div class="st-cta-actions">
+        <a class="st-btn st-btn-primary" href="https://check.fnxlabs.net.ar/" data-i18n="ctaCheckBtn">Open Security Auditor</a>
+        <a class="st-btn st-btn-secondary" href="https://audit.fnxlabs.net.ar/" data-i18n="ctaAuditBtn">Request Written Audit</a>
+        <a class="st-cta-email" href="mailto:contacto@fnxlabs.net.ar" data-i18n="ctaEmailLink">contacto@fnxlabs.net.ar</a>
+      </div>
+    </section>
+  </main>
+
+  <div id="fnx-footer"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

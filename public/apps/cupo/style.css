@@ -1,0 +1,842 @@
+/* Cupo Explorer local styles (layered over /shared/fnx.css, dark + light theme aware) */
+
+.cupo-page {
+  overflow-x: clip;
+}
+
+.cupo-main {
+  width: 100%;
+  overflow-x: clip;
+}
+
+.cupo-container {
+  width: 100%;
+  max-width: 1180px;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  box-sizing: border-box;
+}
+
+.cupo-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Hero */
+.cupo-hero {
+  padding-block: 3rem 2.25rem;
+  border-bottom: 1px solid var(--border);
+  background: radial-gradient(circle at 18% 0%, var(--info-bg), transparent 55%),
+              radial-gradient(circle at 86% 12%, var(--ok-bg), transparent 48%);
+}
+
+.cupo-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1.15rem;
+}
+
+.cupo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.83rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+  border: 1px solid var(--border);
+}
+
+.cupo-badge-mit {
+  background: var(--ok-bg);
+  border-color: var(--ok-fg);
+  color: var(--ok-fg);
+}
+
+.cupo-badge-release {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
+  min-height: 32px;
+}
+
+.cupo-badge-release:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.cupo-pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+.cupo-hero-title {
+  margin: 0 0 0.9rem;
+  font-size: clamp(1.9rem, 4.2vw, 3.1rem);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  max-width: 20ch;
+  color: var(--text);
+}
+
+.cupo-hero-subtitle {
+  margin: 0 0 1.6rem;
+  font-size: clamp(0.98rem, 1.35vw, 1.1rem);
+  line-height: 1.6;
+  max-width: 68ch;
+  color: var(--muted);
+}
+
+.cupo-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-bottom: 2rem;
+}
+
+/* Buttons */
+.cupo-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.6rem 1.2rem;
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  font-size: 0.94rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.cupo-btn:hover {
+  text-decoration: none;
+}
+
+.cupo-btn-primary {
+  background: var(--accent-strong);
+  color: var(--accent-fg);
+  border-color: var(--accent-strong);
+}
+
+.cupo-btn-primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: var(--accent-fg);
+}
+
+.cupo-btn-secondary {
+  background: var(--surface-2);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.cupo-btn-secondary:hover {
+  border-color: var(--accent);
+  background: var(--surface);
+  color: var(--accent);
+}
+
+.cupo-btn-ghost {
+  background: transparent;
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.cupo-btn-ghost:hover {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+/* Hero metrics */
+.cupo-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin: 0;
+}
+
+.cupo-metric {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.95rem 1.1rem;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.2rem;
+}
+
+.cupo-metric dt {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.cupo-metric dd {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* Sections */
+.cupo-section {
+  padding-block: 3rem;
+}
+
+.cupo-section-header {
+  max-width: 70ch;
+  margin-bottom: 1.6rem;
+}
+
+.cupo-eyebrow {
+  margin: 0 0 0.45rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.cupo-section-title {
+  margin: 0 0 0.65rem;
+  font-size: clamp(1.45rem, 2.7vw, 2rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.cupo-section-desc {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.cupo-section-desc code,
+.cupo-feature-list code,
+.cupo-panel-info p code,
+.cupo-privacy-card code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  padding: 0.08rem 0.38rem;
+  border-radius: 5px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+/* Platform Tabs */
+.cupo-tabs-shell {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.cupo-tablist {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.cupo-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  padding: 0.95rem 1.1rem;
+  min-height: 60px;
+  background: transparent;
+  color: var(--muted);
+  border: 0;
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.cupo-tab:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.cupo-tab.is-active {
+  background: var(--surface);
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+
+.cupo-tab-name {
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.cupo-tab-sub {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.cupo-tab.is-active .cupo-tab-sub {
+  color: var(--accent);
+}
+
+.cupo-panels {
+  padding: 1.5rem;
+}
+
+.cupo-panel-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 1.65rem;
+  align-items: start;
+}
+
+.cupo-panel-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.8rem;
+}
+
+.cupo-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.cupo-panel-info h3 {
+  margin: 0 0 0.55rem;
+  font-size: 1.3rem;
+  line-height: 1.25;
+  color: var(--text);
+}
+
+.cupo-panel-info p {
+  margin: 0 0 0.95rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.cupo-feature-list {
+  margin: 0;
+  padding-left: 1.15rem;
+  display: grid;
+  gap: 0.6rem;
+  color: var(--text);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.cupo-panel-commands {
+  display: grid;
+  gap: 0.95rem;
+  min-width: 0;
+}
+
+.cupo-cmd-block {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  min-width: 0;
+}
+
+.cupo-cmd-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 0.85rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.cupo-cmd-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.cupo-copy-btn {
+  min-height: 32px;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.cupo-copy-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.cupo-copy-btn.is-copied {
+  border-color: var(--ok-fg);
+  background: var(--ok-bg);
+  color: var(--ok-fg);
+}
+
+.cupo-pre {
+  margin: 0;
+  padding: 0.85rem 0.95rem;
+  overflow-x: auto;
+  max-width: 100%;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--text);
+}
+
+/* Provider Directory */
+.cupo-filter-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.2rem;
+  margin-bottom: 1.35rem;
+  display: grid;
+  gap: 0.95rem;
+}
+
+.cupo-search-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  align-items: center;
+}
+
+.cupo-search-wrap {
+  position: relative;
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.cupo-search-icon {
+  position: absolute;
+  left: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.cupo-search-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.6rem 0.9rem 0.6rem 2.55rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.94rem;
+  box-sizing: border-box;
+}
+
+.cupo-search-input::placeholder {
+  color: var(--muted);
+}
+
+.cupo-filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.cupo-filter-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  min-width: 84px;
+}
+
+.cupo-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.cupo-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 36px;
+  padding: 0.34rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.cupo-pill-btn:hover {
+  border-color: var(--accent);
+}
+
+.cupo-pill-btn.is-active {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+  color: var(--accent-fg);
+}
+
+.cupo-pill-count {
+  font-size: 0.74rem;
+}
+
+.cupo-results-meta {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+.cupo-provider-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.95rem;
+}
+
+.cupo-provider-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.05rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.cupo-provider-card:hover {
+  border-color: var(--accent);
+}
+
+.cupo-provider-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.cupo-provider-name {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text);
+}
+
+.cupo-provider-vendor {
+  margin: 0.15rem 0 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.cupo-mode-badge {
+  flex-shrink: 0;
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.cupo-mode-auto {
+  background: var(--ok-bg);
+  border-color: transparent;
+  color: var(--ok-fg);
+}
+
+.cupo-mode-api {
+  background: var(--info-bg);
+  border-color: transparent;
+  color: var(--info-fg);
+}
+
+.cupo-provider-windows {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.cupo-provider-source {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.cupo-provider-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: auto;
+  padding-top: 0.25rem;
+}
+
+.cupo-tag {
+  padding: 0.18rem 0.5rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.73rem;
+  font-weight: 600;
+  background: var(--muted-bg);
+  color: var(--text);
+}
+
+.cupo-tag-cat {
+  background: var(--info-bg);
+  color: var(--info-fg);
+}
+
+.cupo-empty-state {
+  text-align: center;
+  padding: 2.25rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.cupo-empty-state h3 {
+  margin: 0 0 0.45rem;
+  font-size: 1.15rem;
+}
+
+.cupo-empty-state p {
+  margin: 0 0 1.1rem;
+  color: var(--muted);
+}
+
+/* Privacy Strip */
+.cupo-privacy-section {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.cupo-privacy-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.cupo-privacy-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+}
+
+.cupo-privacy-card h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
+  color: var(--text);
+}
+
+.cupo-privacy-card p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+/* Voluntary Support Card */
+.cupo-support-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.75rem;
+  display: grid;
+  gap: 1.35rem;
+  box-shadow: var(--shadow);
+}
+
+.cupo-support-head {
+  display: grid;
+  gap: 0.65rem;
+  justify-items: start;
+}
+
+.cupo-support-lead {
+  margin: 0;
+  max-width: 72ch;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.cupo-donate-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.cupo-donate-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.95rem 1rem;
+  min-height: 68px;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  text-decoration: none;
+  color: var(--text);
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.cupo-donate-link:hover {
+  border-color: var(--accent);
+  background: var(--bg);
+  text-decoration: none;
+}
+
+.cupo-donate-title {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.cupo-donate-sub {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.cupo-crypto-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.05rem;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.cupo-crypto-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+
+.cupo-crypto-title {
+  margin: 0 0 0.35rem;
+  font-size: 0.92rem;
+  color: var(--text);
+}
+
+.cupo-crypto-addr {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  color: var(--accent);
+  word-break: break-all;
+  overflow-wrap: anywhere;
+}
+
+.cupo-crypto-warn {
+  margin: 0;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-fg);
+  color: var(--warn-fg);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1024px) {
+  .cupo-provider-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cupo-panel-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cupo-donate-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .cupo-container {
+    padding-inline: 0.9rem;
+  }
+
+  .cupo-hero {
+    padding-block: 2rem 1.75rem;
+  }
+
+  .cupo-section {
+    padding-block: 2.25rem;
+  }
+
+  .cupo-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cupo-tablist {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cupo-panels {
+    padding: 1rem;
+  }
+
+  .cupo-provider-grid,
+  .cupo-privacy-grid,
+  .cupo-donate-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cupo-support-card {
+    padding: 1.2rem 1rem;
+  }
+
+  .cupo-filter-label {
+    min-width: auto;
+    width: 100%;
+  }
+}

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FNX Compose - Hardened Docker Compose Generator</title>
+  <meta name="description" content="Generate hardened, digest-pinned docker-compose.yml stacks from the live 75-repository FNX Labs container catalog with zero fixable CVEs, dropped capabilities, and Cosign verification.">
+  <meta name="theme-color" content="#0b1020">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="/shared/fnx.css">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body class="compose-page">
+  <a class="fnx-skip-link" href="#main">Skip to main content</a>
+  <div id="fnx-header"></div>
+
+  <main id="main" class="compose-main">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-top">
+        <span class="eyebrow">FNX Labs Container Catalog</span>
+        <span id="catalog-sync-pill" class="sync-pill" aria-live="polite">Syncing live catalog</span>
+      </div>
+      <h1 id="page-title">Hardened Docker Compose Generator</h1>
+      <p class="hero-subtitle">
+        Assemble immutable, production-ready <code>docker-compose.yml</code> stacks from the live FNX Labs Debian 13 container catalog with pinned SHA-256 digests, dropped Linux capabilities, and Cosign OIDC verification.
+      </p>
+
+      <div class="catalog-metrics" aria-label="Live catalog security metrics">
+        <div class="metric-tile">
+          <span class="metric-label">Repositories</span>
+          <strong id="metric-repos" class="metric-value">--</strong>
+        </div>
+        <div class="metric-tile">
+          <span class="metric-label">Container Images</span>
+          <strong id="metric-images" class="metric-value">--</strong>
+        </div>
+        <div class="metric-tile">
+          <span class="metric-label">Zero Fixable CVEs</span>
+          <strong id="metric-cves" class="metric-value metric-ok">--</strong>
+        </div>
+        <div class="metric-tile">
+          <span class="metric-label">Cosign + SLSA L3</span>
+          <strong id="metric-signed" class="metric-value metric-ok">--</strong>
+        </div>
+        <div class="metric-tile">
+          <span class="metric-label">Rootless</span>
+          <strong id="metric-rootless" class="metric-value">--</strong>
+        </div>
+        <div class="metric-tile">
+          <span class="metric-label">Multi-Arch</span>
+          <strong id="metric-multiarch" class="metric-value">--</strong>
+        </div>
+      </div>
+    </section>
+
+    <div class="workbench">
+      <section class="panel picker-panel" aria-labelledby="picker-heading">
+        <div class="panel-header">
+          <div>
+            <h2 id="picker-heading">1. Select Hardened Images</h2>
+            <p class="panel-desc">Choose individual services or apply a curated stack preset.</p>
+          </div>
+          <span id="picker-count" class="count-pill" aria-live="polite">0 shown</span>
+        </div>
+
+        <div class="presets-bar" aria-label="Quick stack presets">
+          <span class="bar-label">Quick Presets</span>
+          <div class="preset-buttons">
+            <button type="button" class="btn-chip" data-preset="self-hosted">Self-Hosted Starter</button>
+            <button type="button" class="btn-chip" data-preset="devsecops">DevSecOps Kit</button>
+            <button type="button" class="btn-chip" data-preset="static-web">Static Web Kit</button>
+            <button type="button" class="btn-chip" data-preset="data-stack">Data Stack</button>
+            <button type="button" class="btn-chip btn-chip-ghost" id="btn-clear-selection">Clear All</button>
+          </div>
+        </div>
+
+        <div class="selected-tray" id="selected-tray" aria-label="Selected services">
+          <span class="tray-empty">No services selected yet. Pick one or more images below.</span>
+        </div>
+
+        <div class="controls-row">
+          <div class="search-field">
+            <label for="catalog-search" class="fnx-sr-only">Search container catalog</label>
+            <input
+              id="catalog-search"
+              type="search"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Search 75 repositories by name, upstream, or description"
+            >
+          </div>
+          <div class="filter-pills" role="group" aria-label="Filter catalog images">
+            <button type="button" class="pill active" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="pill" data-filter="rootless" aria-pressed="false">Rootless</button>
+            <button type="button" class="pill" data-filter="multiarch" aria-pressed="false">Multi-Arch</button>
+            <button type="button" class="pill" data-filter="drops-privileges" aria-pressed="false">Drops Privs</button>
+            <button type="button" class="pill" data-filter="selected" aria-pressed="false">Selected (<span id="selected-pill-count">0</span>)</button>
+          </div>
+        </div>
+
+        <div id="catalog-status" class="status-box" role="status" aria-live="polite">
+          <div class="loading-row">
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Loading live container catalog from /api/catalog</span>
+          </div>
+        </div>
+
+        <div id="catalog-grid" class="catalog-grid" aria-label="Container catalog list"></div>
+      </section>
+
+      <section class="panel output-panel" aria-labelledby="output-heading">
+        <div class="panel-header">
+          <div>
+            <h2 id="output-heading">2. Hardening Profile &amp; Compose YAML</h2>
+            <p class="panel-desc">Every toggle updates the generated manifest and Cosign command immediately.</p>
+          </div>
+        </div>
+
+        <fieldset class="registry-fieldset">
+          <legend>Container Registry Mirror</legend>
+          <div class="registry-grid">
+            <label class="registry-option">
+              <input type="radio" name="registry" value="hub" checked>
+              <span class="registry-card">
+                <strong>Docker Hub</strong>
+                <code>dgcosenza/&lt;image&gt;</code>
+              </span>
+            </label>
+            <label class="registry-option">
+              <input type="radio" name="registry" value="ghcr">
+              <span class="registry-card">
+                <strong>GHCR</strong>
+                <code>ghcr.io/dgcosenza/&lt;image&gt;</code>
+              </span>
+            </label>
+            <label class="registry-option">
+              <input type="radio" name="registry" value="gitlab">
+              <span class="registry-card">
+                <strong>GitLab Registry</strong>
+                <code>registry.gitlab.com/dgcosenza/containers</code>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="toggles-fieldset">
+          <legend>Security Hardening Controls</legend>
+          <div class="toggle-list">
+            <label class="toggle-item">
+              <input type="checkbox" id="opt-digest" checked>
+              <span class="toggle-copy">
+                <strong>Pin immutable <code>@sha256:</code> digest</strong>
+                <span>Locks every service to the exact cryptographic manifest digest from live catalog metadata.</span>
+              </span>
+            </label>
+
+            <label class="toggle-item">
+              <input type="checkbox" id="opt-caps" checked>
+              <span class="toggle-copy">
+                <strong><code>cap_drop: [ALL]</code> + <code>no-new-privileges: true</code></strong>
+                <span>Strips all Linux kernel capabilities and blocks privilege escalation via setuid binaries.</span>
+              </span>
+            </label>
+
+            <label class="toggle-item">
+              <input type="checkbox" id="opt-readonly" checked>
+              <span class="toggle-copy">
+                <strong><code>read_only: true</code> + <code>tmpfs: /tmp</code></strong>
+                <span>Mounts the root filesystem immutable with bounded tmpfs. Stateful databases get annotated data mounts automatically.</span>
+              </span>
+            </label>
+
+            <label class="toggle-item">
+              <input type="checkbox" id="opt-limits" checked>
+              <span class="toggle-copy">
+                <strong>Resource limits + JSON log rotation (10m x 3)</strong>
+                <span>Applies per-service CPU and memory caps plus bounded <code>json-file</code> log rotation to prevent disk exhaustion.</span>
+              </span>
+            </label>
+
+            <label class="toggle-item">
+              <input type="checkbox" id="opt-network" checked>
+              <span class="toggle-copy">
+                <strong>Isolated internal bridge network</strong>
+                <span>Attaches services to a dedicated internal Docker bridge network with explicit loopback port binding.</span>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="posture-strip" aria-label="Selected stack security summary">
+          <span class="posture-badge badge-info" id="summary-selected">0 services</span>
+          <span class="posture-badge badge-ok" id="summary-cves">0 fixable CVEs</span>
+          <span class="posture-badge badge-ok" id="summary-signed">Cosign + SLSA L3</span>
+          <span class="posture-badge badge-neutral" id="summary-digest">Digest Pinned</span>
+        </div>
+
+        <div class="code-card">
+          <div class="code-toolbar">
+            <span class="code-filename">docker-compose.yml</span>
+            <div class="code-actions">
+              <button type="button" class="btn-primary" id="btn-copy-yaml">Copy YAML</button>
+              <button type="button" class="btn-secondary" id="btn-download-yaml">Download docker-compose.yml</button>
+            </div>
+          </div>
+          <pre class="code-pre" aria-label="Generated docker-compose.yml preview"><code id="yaml-output" class="yaml-code"></code></pre>
+        </div>
+
+        <div class="code-card cosign-card">
+          <div class="code-toolbar">
+            <span class="code-filename">Cosign OIDC Supply-Chain Verification</span>
+            <div class="code-actions">
+              <button type="button" class="btn-secondary" id="btn-copy-cosign">Copy Verify Script</button>
+            </div>
+          </div>
+          <pre class="code-pre cosign-pre" aria-label="Cosign verification command"><code id="cosign-output" class="shell-code"></code></pre>
+        </div>
+
+        <div id="selected-links" class="selected-links" aria-label="Selected image references"></div>
+      </section>
+    </div>
+
+    <div id="toast-live" class="fnx-sr-only" role="status" aria-live="polite"></div>
+  </main>
+
+  <div id="fnx-footer"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

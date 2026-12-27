@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FNX Labs Roadmap | Community Feature &amp; Zero-CVE Container Voting Board</title>
+  <meta name="description" content="Vote on upcoming FNX Labs features and Zero-CVE container images across Catalog, Cupo, Ignis, and Korvus, or suggest new open-source requests.">
+  <meta name="theme-color" content="#0b1020">
+  <link rel="canonical" href="https://roadmap.fnxlabs.net.ar/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="FNX Labs Roadmap | Community Voting Board">
+  <meta property="og:description" content="Public feature and Zero-CVE container image voting board for FNX Labs open-source projects backed by Cloudflare D1.">
+  <meta property="og:url" content="https://roadmap.fnxlabs.net.ar/">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/shared/fnx.css">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body class="rm-page">
+  <div id="fnx-header"></div>
+
+  <main id="main-content" class="rm-main">
+    <div class="fnx-container">
+      <section class="rm-hero" aria-labelledby="rm-hero-title">
+        <div class="rm-hero-top">
+          <div>
+            <span class="fnx-hero-eyebrow" data-i18n-en="Community Roadmap | Cloudflare D1" data-i18n-es="Hoja de Ruta Comunitaria | Cloudflare D1">Community Roadmap | Cloudflare D1</span>
+            <h1 id="rm-hero-title" class="rm-hero-title" data-i18n-en="Feature &amp; Zero-CVE Image Voting Board" data-i18n-es="Tablero de Votación de Funciones e Imágenes Zero-CVE">Feature &amp; Zero-CVE Image Voting Board</h1>
+            <p class="rm-hero-lead" data-i18n-en="Upvote the features and hardened container images you want prioritized across FNX Labs open-source projects, or submit a new proposal directly to the board." data-i18n-es="Votá las funciones e imágenes de contenedores endurecidas que querés priorizar en los proyectos open-source de FNX Labs, o proponé una nueva idea directamente en el tablero.">
+              Upvote the features and hardened container images you want prioritized across FNX Labs open-source projects, or submit a new proposal directly to the board.
+            </p>
+          </div>
+
+          <div class="rm-hero-cta">
+            <button type="button" id="suggest-toggle-btn" class="fnx-btn fnx-btn-primary rm-cta-btn" aria-expanded="false" aria-controls="suggest-panel">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+              <span id="suggest-toggle-label" data-i18n-en="Suggest a Feature or Zero-CVE Image" data-i18n-es="Proponer Función o Imagen Zero-CVE">Suggest a Feature or Zero-CVE Image</span>
+            </button>
+            <a class="fnx-btn fnx-btn-ghost" href="#github-links" data-i18n-en="GitHub Issues" data-i18n-es="Issues en GitHub">GitHub Issues</a>
+          </div>
+        </div>
+
+        <dl id="rm-kpis" class="rm-kpis" aria-label="Roadmap summary">
+          <div class="rm-kpi">
+            <dt data-i18n-en="Open Requests" data-i18n-es="Propuestas">Open Requests</dt>
+            <dd id="kpi-total">0</dd>
+          </div>
+          <div class="rm-kpi">
+            <dt data-i18n-en="Community Votes" data-i18n-es="Votos Totales">Community Votes</dt>
+            <dd id="kpi-votes">0</dd>
+          </div>
+          <div class="rm-kpi">
+            <dt data-i18n-en="In Progress" data-i18n-es="En Progreso">In Progress</dt>
+            <dd id="kpi-progress">0</dd>
+          </div>
+          <div class="rm-kpi">
+            <dt data-i18n-en="Shipped" data-i18n-es="Publicado">Shipped</dt>
+            <dd id="kpi-shipped">0</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section id="suggest-panel" class="rm-suggest-panel" aria-labelledby="suggest-heading" hidden>
+        <div class="fnx-card rm-suggest-card">
+          <div class="rm-suggest-head">
+            <div>
+              <h2 id="suggest-heading" class="rm-suggest-title" data-i18n-en="Suggest a Feature or Zero-CVE Image" data-i18n-es="Proponer una Función o Imagen Zero-CVE">Suggest a Feature or Zero-CVE Image</h2>
+              <p class="rm-suggest-sub" data-i18n-en="Proposals appear immediately for community upvoting. No account or sign-in required." data-i18n-es="Las propuestas aparecen de inmediato para votación comunitaria. No requiere cuenta ni inicio de sesión.">
+                Proposals appear immediately for community upvoting. No account or sign-in required.
+              </p>
+            </div>
+            <button type="button" id="suggest-close-btn" class="fnx-btn fnx-btn-ghost fnx-btn-sm" data-i18n-en="Close" data-i18n-es="Cerrar">Close</button>
+          </div>
+
+          <form id="suggest-form" class="rm-form" novalidate>
+            <div class="rm-form-grid">
+              <div class="fnx-field">
+                <label class="fnx-label" for="suggest-project" data-i18n-en="Project" data-i18n-es="Proyecto">Project</label>
+                <select id="suggest-project" name="project" class="fnx-select" required>
+                  <option value="Catalog">Catalog</option>
+                  <option value="Cupo">Cupo</option>
+                  <option value="Ignis">Ignis</option>
+                  <option value="Korvus">Korvus</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <div class="fnx-field">
+                <label class="fnx-label" for="suggest-title" data-i18n-en="Short Title" data-i18n-es="Título Corto">Short Title</label>
+                <input id="suggest-title" name="title" type="text" class="fnx-input" required minlength="4" maxlength="120" autocomplete="off" placeholder="e.g. Zero-CVE PostgreSQL 18 distroless image">
+              </div>
+            </div>
+
+            <div class="fnx-field">
+              <div class="rm-label-row">
+                <label class="fnx-label" for="suggest-description" data-i18n-en="Details &amp; Use Case" data-i18n-es="Detalles y Caso de Uso">Details &amp; Use Case</label>
+                <span id="suggest-char-count" class="fnx-help">0 / 1000</span>
+              </div>
+              <textarea id="suggest-description" name="description" class="fnx-textarea rm-textarea" required minlength="10" maxlength="1000" placeholder="Describe the problem, target platform or base runtime, and why it matters."></textarea>
+            </div>
+
+            <div class="rm-honeypot" aria-hidden="true">
+              <label for="suggest-website">Website</label>
+              <input id="suggest-website" name="website" type="text" tabindex="-1" autocomplete="off" value="">
+            </div>
+
+            <div id="suggest-feedback" class="fnx-alert rm-feedback" role="status" aria-live="polite" hidden></div>
+
+            <div class="rm-form-actions">
+              <button type="submit" id="suggest-submit-btn" class="fnx-btn fnx-btn-primary" data-i18n-en="Submit Proposal" data-i18n-es="Enviar Propuesta">Submit Proposal</button>
+              <button type="reset" id="suggest-reset-btn" class="fnx-btn fnx-btn-ghost" data-i18n-en="Clear Form" data-i18n-es="Limpiar">Clear Form</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section id="rm-controls-section" class="rm-controls-section" aria-label="Roadmap filters and sorting">
+        <div class="fnx-card rm-controls-card">
+          <div class="rm-search-sort-row">
+            <div class="rm-search-wrap">
+              <label for="rm-search" class="fnx-sr-only" data-i18n-en="Search roadmap proposals" data-i18n-es="Buscar propuestas en la hoja de ruta">Search roadmap proposals</label>
+              <svg class="rm-search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+              <input id="rm-search" type="search" class="fnx-input rm-search-input" autocomplete="off" placeholder="Search requests by keyword or project">
+            </div>
+
+            <div class="rm-sort-wrap">
+              <label for="rm-sort" class="rm-filter-label" data-i18n-en="Sort by" data-i18n-es="Ordenar por">Sort by</label>
+              <select id="rm-sort" class="fnx-select rm-sort-select">
+                <option value="votes">Top Voted</option>
+                <option value="newest">Newest</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="rm-filter-row">
+            <span class="rm-filter-label" id="rm-project-label" data-i18n-en="Project" data-i18n-es="Proyecto">Project</span>
+            <div id="project-pills" class="rm-pill-group" role="group" aria-labelledby="rm-project-label"></div>
+          </div>
+
+          <div class="rm-filter-row">
+            <span class="rm-filter-label" id="rm-status-label" data-i18n-en="Status" data-i18n-es="Estado">Status</span>
+            <div id="status-pills" class="rm-pill-group" role="group" aria-labelledby="rm-status-label"></div>
+          </div>
+
+          <div class="rm-results-bar">
+            <p id="rm-results-meta" class="rm-results-meta" role="status" aria-live="polite">Loading roadmap items</p>
+            <button type="button" id="rm-clear-filters" class="fnx-btn fnx-btn-ghost fnx-btn-sm" hidden data-i18n-en="Reset filters" data-i18n-es="Restablecer filtros">Reset filters</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="rm-list-section" class="rm-list-section" aria-label="Community roadmap proposals">
+        <div id="rm-error-banner" class="fnx-alert fnx-alert-fail rm-error-banner" role="alert" hidden>
+          <span id="rm-error-text"></span>
+          <button type="button" id="rm-retry-btn" class="fnx-btn fnx-btn-sm" data-i18n-en="Retry" data-i18n-es="Reintentar">Retry</button>
+        </div>
+
+        <div id="rm-list" class="rm-list"></div>
+
+        <div id="rm-empty" class="fnx-card rm-empty" hidden>
+          <h2 id="rm-empty-title" class="rm-empty-title">No matching proposals found</h2>
+          <p id="rm-empty-desc" class="fnx-muted">Adjust your filters or submit a new feature request above.</p>
+          <button type="button" id="rm-empty-reset" class="fnx-btn" data-i18n-en="Show all proposals" data-i18n-es="Ver todas las propuestas">Show all proposals</button>
+        </div>
+      </section>
+
+      <section id="github-links" class="rm-github-section" aria-labelledby="rm-github-heading">
+        <div class="fnx-card rm-github-card">
+          <div class="rm-github-head">
+            <h2 id="rm-github-heading" class="rm-github-title" data-i18n-en="Transparent Issue Tracking on GitHub" data-i18n-es="Seguimiento Transparente de Issues en GitHub">Transparent Issue Tracking on GitHub</h2>
+            <p class="fnx-muted" data-i18n-en="Community votes guide release priorities alongside public bug reports, security advisories, and engineering discussions across dgcosenza repositories." data-i18n-es="Los votos de la comunidad guían las prioridades junto con reportes públicos, avisos de seguridad y discusiones técnicas en los repositorios de dgcosenza.">
+              Community votes guide release priorities alongside public bug reports, security advisories, and engineering discussions across dgcosenza repositories.
+            </p>
+          </div>
+
+          <div class="rm-github-grid">
+            <a class="rm-gh-link" href="https://github.com/dgcosenza" target="_blank" rel="noopener noreferrer">
+              <span class="rm-gh-name">GitHub @dgcosenza</span>
+              <span class="rm-gh-desc" data-i18n-en="All open-source repositories &amp; discussions" data-i18n-es="Todos los repositorios open-source y discusiones">All open-source repositories &amp; discussions</span>
+            </a>
+            <a class="rm-gh-link" href="https://dgcosenza.github.io/" target="_blank" rel="noopener noreferrer">
+              <span class="rm-gh-name">Zero-CVE Container Catalog</span>
+              <span class="rm-gh-desc" data-i18n-en="Browse published hardened images &amp; SBOMs" data-i18n-es="Explorar imágenes endurecidas y SBOMs">Browse published hardened images &amp; SBOMs</span>
+            </a>
+            <a class="rm-gh-link" href="https://github.com/dgcosenza/cupo/issues" target="_blank" rel="noopener noreferrer">
+              <span class="rm-gh-name">Cupo Issues</span>
+              <span class="rm-gh-desc" data-i18n-en="Provider requests &amp; multi-OS bug reports" data-i18n-es="Solicitudes de proveedores y reportes multi-OS">Provider requests &amp; multi-OS bug reports</span>
+            </a>
+            <a class="rm-gh-link" href="https://github.com/dgcosenza/ignis/issues" target="_blank" rel="noopener noreferrer">
+              <span class="rm-gh-name">Ignis Issues</span>
+              <span class="rm-gh-desc" data-i18n-en="Theme packs &amp; desktop tooling issues" data-i18n-es="Temas y herramientas de escritorio">Theme packs &amp; desktop tooling issues</span>
+            </a>
+            <a class="rm-gh-link" href="https://github.com/dgcosenza/korvus/issues" target="_blank" rel="noopener noreferrer">
+              <span class="rm-gh-name">Korvus Issues</span>
+              <span class="rm-gh-desc" data-i18n-en="Engine features &amp; technical discussions" data-i18n-es="Funciones del motor y discusiones técnicas">Engine features &amp; technical discussions</span>
+            </a>
+            <a class="rm-gh-link" href="https://github.com/dgcosenza/fnxlabs-apps/issues" target="_blank" rel="noopener noreferrer">
+              <span class="rm-gh-name">FNX Labs Apps Issues</span>
+              <span class="rm-gh-desc" data-i18n-en="Web utilities &amp; roadmap board feedback" data-i18n-es="Utilidades web y feedback del tablero">Web utilities &amp; roadmap board feedback</span>
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div id="rm-live-region" class="fnx-sr-only" role="status" aria-live="polite"></div>
+  </main>
+
+  <div id="fnx-footer"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

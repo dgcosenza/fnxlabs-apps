@@ -1,0 +1,47 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "fnxlabs-apps",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-26",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.1
+    }
+  },
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "fnxlabs-apps-db",
+      "database_id": "e1b41929-86ed-454b-8ba3-7eb2a7f0a78e"
+    }
+  ],
+  "triggers": {
+    "crons": ["*/15 * * * *"]
+  },
+  "routes": [
+    { "pattern": "check.fnxlabs.net.ar", "custom_domain": true },
+    { "pattern": "status.fnxlabs.net.ar", "custom_domain": true },
+    { "pattern": "ignis.fnxlabs.net.ar", "custom_domain": true },
+    { "pattern": "audit.fnxlabs.net.ar", "custom_domain": true },
+    { "pattern": "compose.fnxlabs.net.ar", "custom_domain": true },
+    { "pattern": "korvus.fnxlabs.net.ar", "custom_domain": true },
+    { "pattern": "cupo.fnxlabs.net.ar", "custom_domain": true },
+    { "pattern": "roadmap.fnxlabs.net.ar", "custom_domain": true },
+    { "pattern": "links.fnxlabs.net.ar", "custom_domain": true },
+    { "pattern": "retro.danielcosenza.com", "custom_domain": true }
+  ]
+}
