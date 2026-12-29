@@ -684,7 +684,7 @@ export function initShell(options) {
 
   const donationLinks = [
     { href: "https://ko-fi.com/dgcosenza", label: "Ko-fi" },
-    { href: "https://www.patreon.com/c/dgcosenza", label: "Patreon" },
+    { href: "https://www.patreon.com/cw/dgcosenza", label: "Patreon" },
     { href: "https://www.paypal.me/dgcosenza", label: "PayPal.Me" }
   ];
 
