@@ -1,4 +1,4 @@
-import { initShell, escapeHtml, copyText } from '/shared/shell.js?v=20261227b';
+import { initShell, escapeHtml, copyText } from '/shared/shell.js?v=20261228a';
 import {
   SYSTEM_ERAS,
   BACKEND_FILTERS,

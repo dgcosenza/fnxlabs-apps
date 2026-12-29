@@ -1,4 +1,4 @@
-import { initShell, escapeHtml, apiJson, getLang, onLangChange } from '/shared/shell.js?v=20261227b';
+import { initShell, escapeHtml, apiJson, getLang, onLangChange } from '/shared/shell.js?v=20261228a';
 
 const PROJECTS = ['All', 'Catalog', 'Cupo', 'Ignis', 'Korvus', 'Other'];
 const STATUSES = ['All', 'In Progress', 'Planned', 'Considering', 'Shipped'];

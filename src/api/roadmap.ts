@@ -35,6 +35,10 @@ function cleanControlChars(input: string): string {
   return input.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g, "").trim();
 }
 
+function cleanSingleLine(input: string): string {
+  return cleanControlChars(input).replace(/[\r\n]+/g, " ").replace(/\s{2,}/g, " ").trim();
+}
+
 function buildSlug(title: string): string {
   const base = title
     .toLowerCase()
@@ -130,24 +134,31 @@ export async function handleRoadmapVote(request: Request, env: Env): Promise<Res
 
   let voted: boolean;
   if (existing) {
-    await env.DB.batch([
-      env.DB.prepare("DELETE FROM roadmap_votes WHERE item_id = ?1 AND voter_hash = ?2").bind(
-        itemId,
-        voterHash
-      ),
-      env.DB.prepare(
+    const deleted = await env.DB.prepare(
+      "DELETE FROM roadmap_votes WHERE item_id = ?1 AND voter_hash = ?2 RETURNING item_id"
+    )
+      .bind(itemId, voterHash)
+      .first<{ item_id: number }>();
+    if (deleted) {
+      await env.DB.prepare(
         "UPDATE roadmap_items SET votes = CASE WHEN votes > 0 THEN votes - 1 ELSE 0 END WHERE id = ?1"
-      ).bind(itemId)
-    ]);
+      )
+        .bind(itemId)
+        .run();
+    }
     voted = false;
   } else {
     const nowIso = new Date().toISOString();
-    await env.DB.batch([
-      env.DB.prepare(
-        "INSERT OR IGNORE INTO roadmap_votes (item_id, voter_hash, created_at) VALUES (?1, ?2, ?3)"
-      ).bind(itemId, voterHash, nowIso),
-      env.DB.prepare("UPDATE roadmap_items SET votes = votes + 1 WHERE id = ?1").bind(itemId)
-    ]);
+    const inserted = await env.DB.prepare(
+      "INSERT OR IGNORE INTO roadmap_votes (item_id, voter_hash, created_at) VALUES (?1, ?2, ?3) RETURNING item_id"
+    )
+      .bind(itemId, voterHash, nowIso)
+      .first<{ item_id: number }>();
+    if (inserted) {
+      await env.DB.prepare("UPDATE roadmap_items SET votes = votes + 1 WHERE id = ?1")
+        .bind(itemId)
+        .run();
+    }
     voted = true;
   }
 
@@ -195,7 +206,7 @@ export async function handleRoadmapSuggest(request: Request, env: Env): Promise<
     );
   }
 
-  const title = typeof body.data.title === "string" ? cleanControlChars(body.data.title) : "";
+  const title = typeof body.data.title === "string" ? cleanSingleLine(body.data.title) : "";
   const description =
     typeof body.data.description === "string" ? cleanControlChars(body.data.description) : "";
 

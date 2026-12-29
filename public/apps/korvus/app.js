@@ -1,4 +1,4 @@
-import { initShell, escapeHtml, copyText } from '/shared/shell.js?v=20261227b';
+import { initShell, escapeHtml, copyText } from '/shared/shell.js?v=20261228a';
 
 const CLUSTER_SCOPE_LABEL = '(cluster-scoped)';
 
@@ -611,18 +611,29 @@ function formatUsd(amount) {
   return '$' + rounded.toLocaleString('en-US');
 }
 
-function buildDryRunCommand(item) {
-  if (item.clusterScoped || !item.namespace) {
-    return 'korvus ' + item.cliKind + ' --delete --dry-run';
+function shellArg(raw) {
+  const cleaned = String(raw == null ? '' : raw).replace(/[\r\n\x00-\x1f\x7f]/g, '');
+  if (/^[a-zA-Z0-9._:/-]+$/.test(cleaned)) {
+    return cleaned;
   }
-  return 'korvus ' + item.cliKind + ' -n ' + item.namespace + ' --delete --dry-run';
+  return "'" + cleaned.replace(/'/g, "'\"'\"'") + "'";
+}
+
+function buildDryRunCommand(item) {
+  const kindArg = shellArg(item.cliKind);
+  if (item.clusterScoped || !item.namespace) {
+    return 'korvus ' + kindArg + ' --delete --dry-run';
+  }
+  return 'korvus ' + kindArg + ' -n ' + shellArg(item.namespace) + ' --delete --dry-run';
 }
 
 function buildLabelCommand(item) {
+  const kindArg = shellArg(item.kubectlKind);
+  const nameArg = shellArg(item.name);
   if (item.clusterScoped || !item.namespace) {
-    return 'kubectl label ' + item.kubectlKind + ' ' + item.name + ' korvus/used=true';
+    return 'kubectl label ' + kindArg + ' ' + nameArg + ' korvus/used=true';
   }
-  return 'kubectl label ' + item.kubectlKind + ' ' + item.name + ' -n ' + item.namespace + ' korvus/used=true';
+  return 'kubectl label ' + kindArg + ' ' + nameArg + ' -n ' + shellArg(item.namespace) + ' korvus/used=true';
 }
 
 function setParseStatus(text, isError) {
@@ -930,7 +941,10 @@ function exportFilteredCsv() {
   const csvLines = [header.join(',')];
 
   function csvCell(val) {
-    const s = String(val == null ? '' : val);
+    let s = String(val == null ? '' : val);
+    if (typeof val !== 'number' && /^[=+\-@\t\r]/.test(s)) {
+      s = "'" + s;
+    }
     return '"' + s.replace(/"/g, '""') + '"';
   }
 

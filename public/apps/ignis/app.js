@@ -1,4 +1,4 @@
-import { initShell, escapeHtml, copyText } from '/shared/shell.js?v=20261227b';
+import { initShell, escapeHtml, copyText } from '/shared/shell.js?v=20261228a';
 import {
   IGNIS_THEMES,
   DEFAULT_THEME_ID,
@@ -284,12 +284,25 @@ function loadState() {
   }
 }
 
+function isSafeHttpUrl(urlStr) {
+  if (typeof urlStr !== 'string' || !urlStr.trim()) {
+    return false;
+  }
+  try {
+    const parsed = new URL(urlStr);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch (_err) {
+    return false;
+  }
+}
+
 function isValidAppRecord(item) {
   return Boolean(
     item &&
     typeof item.id === 'string' &&
     typeof item.name === 'string' &&
     typeof item.url === 'string' &&
+    isSafeHttpUrl(item.url) &&
     typeof item.category === 'string'
   );
 }
@@ -713,12 +726,13 @@ function renderApplications() {
 
 function buildAppTileHtml(app) {
   const iconSvg = ICON_SVG[app.icon] || ICON_SVG.server;
+  const safeHref = isSafeHttpUrl(app.url) ? app.url : 'https://ignis.fnxlabs.net.ar/';
   const removeBtn = app.custom
     ? '<button type="button" class="tile-remove-btn" data-remove-app="' + escapeHtml(app.id) + '" aria-label="Remove ' + escapeHtml(app.name) + '" title="Remove custom app">x</button>'
     : '';
   return (
     '<article class="app-tile">' +
-    '<a class="app-tile-link" href="' + escapeHtml(app.url) + '" target="_blank" rel="noopener noreferrer">' +
+    '<a class="app-tile-link" href="' + escapeHtml(safeHref) + '" target="_blank" rel="noopener noreferrer">' +
     '<div class="app-tile-top">' +
     '<span class="app-tile-icon">' + iconSvg + '</span>' +
     '<div class="app-tile-heading">' +

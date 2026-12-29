@@ -221,8 +221,8 @@ export function analyzeManifest(content: string, kindHint?: string): PrecheckRes
 
     // 5. Missing cap_drop: ALL
     const hasCapDropAll =
-      /^\s*cap_drop\s*:\s*\[[^\]]*\bALL\b[^\]]*\]/im.test(activeText) ||
-      /^\s*cap_drop\s*:\s*\n(?:\s*-\s*\S+\n)*\s*-\s*['"]?ALL['"]?\s*$/im.test(activeText);
+      /^[ \t]*cap_drop[ \t]*:[ \t]*\[[^\]]*\bALL\b[^\]]*\]/im.test(activeText) ||
+      /^[ \t]*cap_drop[ \t]*:[ \t]*\n(?:[ \t]*-[ \t]*[^\s\n]+[ \t]*\n)*[ \t]*-[ \t]*['"]?ALL['"]?[ \t]*$/im.test(activeText);
     if (!hasCapDropAll) {
       findings.push({
         id: "missing-cap-drop",
@@ -390,6 +390,10 @@ function cleanText(raw: unknown): string {
   return raw.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g, "").trim();
 }
 
+function cleanSingleLine(raw: unknown): string {
+  return cleanText(raw).replace(/[\r\n]+/g, " ").replace(/\s{2,}/g, " ").trim();
+}
+
 export async function handleAuditPrecheck(request: Request, env: Env): Promise<Response> {
   if (request.method !== "POST") {
     return jsonResponse({ error: "Method not allowed." }, { status: 405 });
@@ -474,13 +478,20 @@ export async function handleAuditSubmit(request: Request, env: Env): Promise<Res
     return jsonResponse({ error: "Submission rejected." }, { status: 400 });
   }
 
-  const name = cleanText(body.data.name);
-  const email = cleanText(body.data.email);
-  const company = cleanText(body.data.company);
-  const scope = cleanText(body.data.scope);
-  const targetDomainRaw = cleanText(body.data.target_domain);
+  const name = cleanSingleLine(body.data.name);
+  const email = cleanSingleLine(body.data.email);
+  const company = cleanSingleLine(body.data.company);
+  const scope = cleanSingleLine(body.data.scope);
+  const targetDomainRaw = cleanSingleLine(body.data.target_domain);
   const stackSummary = cleanText(body.data.stack_summary ?? body.data.summary);
   const manifestRaw = cleanText(body.data.manifest ?? body.data.content ?? body.data.snippet);
+
+  if (manifestRaw.length > 48000) {
+    return jsonResponse(
+      { error: "Attached manifest exceeds maximum length of 48,000 characters." },
+      { status: 413 }
+    );
+  }
 
   if (name.length < 2 || name.length > 120) {
     return jsonResponse({ error: "Name must be between 2 and 120 characters." }, { status: 400 });

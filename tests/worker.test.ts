@@ -5,11 +5,14 @@ import {
   computeCheckReport,
   evaluateEmailAndDns,
   evaluateSecurityHeaders,
-  scoreToGrade
+  hasBlockedDnsAnswers,
+  scoreToGrade,
+  validateRedirectTarget
 } from "../src/api/check";
 import { STATUS_TARGETS } from "../src/api/status";
 import {
   hashClientIp,
+  isBlockedIpAddress,
   isSafeTargetHostname,
   limitReadText,
   validateDomain
@@ -90,14 +93,20 @@ function createMockEnv() {
 
     if (sql.includes("INSERT OR IGNORE INTO roadmap_votes")) {
       const key = String(params[0]) + ":" + String(params[1]);
+      if (roadmapVotes.has(key)) {
+        return { results: [], success: true };
+      }
       roadmapVotes.add(key);
-      return { results: [], success: true };
+      return { results: [{ item_id: Number(params[0]) }], success: true };
     }
 
     if (sql.includes("DELETE FROM roadmap_votes")) {
       const key = String(params[0]) + ":" + String(params[1]);
+      if (!roadmapVotes.has(key)) {
+        return { results: [], success: true };
+      }
       roadmapVotes.delete(key);
-      return { results: [], success: true };
+      return { results: [{ item_id: Number(params[0]) }], success: true };
     }
 
     if (sql.includes("SET votes = votes + 1")) {
@@ -274,6 +283,7 @@ describe("SSRF domain validator", () => {
       "nas.home",
       "1.0.0.127.in-addr.arpa",
       "node.tail1234.ts.net",
+      "kubernetes.default.svc",
       "hidden.onion",
       "https://fnxlabs.net.ar/path",
       "fnxlabs.net.ar:443",
@@ -284,6 +294,96 @@ describe("SSRF domain validator", () => {
     for (const candidate of blockedHosts) {
       expect(validateDomain(candidate).ok).toBe(false);
     }
+  });
+
+  it("blocks private, loopback, CGNAT, metadata, ULA, link-local, and mapped IP addresses", () => {
+    const blocked = [
+      "0.0.0.0",
+      "10.0.0.1",
+      "100.64.0.1",
+      "100.127.255.254",
+      "127.0.0.1",
+      "169.254.169.254",
+      "172.16.0.1",
+      "172.31.255.254",
+      "192.168.1.1",
+      "192.0.2.1",
+      "198.18.0.1",
+      "224.0.0.1",
+      "240.0.0.1",
+      "::",
+      "::1",
+      "::ffff:127.0.0.1",
+      "::ffff:169.254.169.254",
+      "::ffff:7f00:1",
+      "64:ff9b::10.0.0.1",
+      "64:ff9b:1::1",
+      "2002:7f00:0001::1",
+      "fc00::1",
+      "fd7a:115c:a1e0::1",
+      "fe80::1",
+      "ff02::1",
+      "2001:db8::1",
+      "not-an-ip"
+    ];
+    for (const ip of blocked) {
+      expect(isBlockedIpAddress(ip)).toBe(true);
+    }
+
+    const allowed = [
+      "1.1.1.1",
+      "8.8.8.8",
+      "100.63.255.255",
+      "100.128.0.1",
+      "104.21.10.20",
+      "172.15.255.255",
+      "172.32.0.1",
+      "172.67.150.10",
+      "2606:4700:4700::1111",
+      "2001:4860:4860::8888"
+    ];
+    for (const ip of allowed) {
+      expect(isBlockedIpAddress(ip)).toBe(false);
+    }
+  });
+
+  it("detects private IP and internal CNAME answers in DoH responses and blocks unsafe redirects", () => {
+    expect(
+      hasBlockedDnsAnswers(
+        { Answer: [{ type: 1, data: "169.254.169.254" }] },
+        null
+      )
+    ).toBe(true);
+    expect(
+      hasBlockedDnsAnswers(
+        null,
+        { Answer: [{ type: 28, data: "fd7a:115c:a1e0::42" }] }
+      )
+    ).toBe(true);
+    expect(
+      hasBlockedDnsAnswers(
+        { Answer: [{ type: 5, data: "metadata.google.internal." }] },
+        null
+      )
+    ).toBe(true);
+    expect(
+      hasBlockedDnsAnswers(
+        {
+          Answer: [
+            { type: 5, data: "fnxlabs.net.ar." },
+            { type: 1, data: "104.21.10.20" }
+          ]
+        },
+        { Answer: [{ type: 28, data: "2606:4700:3030::ac43:960a" }] }
+      )
+    ).toBe(false);
+
+    expect(validateRedirectTarget("https://www.fnxlabs.net.ar/", "https://fnxlabs.net.ar/").ok).toBe(true);
+    expect(validateRedirectTarget("https://example.org:8443/admin", "https://example.org/").ok).toBe(false);
+    expect(validateRedirectTarget("http://example.org:6379/", "https://example.org/").ok).toBe(false);
+    expect(validateRedirectTarget("https://user:pass@example.org/", "https://example.org/").ok).toBe(false);
+    expect(validateRedirectTarget("https://127.0.0.1/", "https://example.org/").ok).toBe(false);
+    expect(validateRedirectTarget("gopher://example.org/", "https://example.org/").ok).toBe(false);
   });
 });
 
@@ -514,6 +614,39 @@ describe("Security headers, DNSSEC, and email scoring math", () => {
     const weakCspCheck = weakScriptCsp.find((h) => h.id === "csp");
     expect(weakCspCheck?.status).toBe("warn");
     expect(weakCspCheck?.points).toBe(5);
+
+    const wildcardFrameCsp = evaluateSecurityHeaders(
+      {
+        "content-security-policy": "default-src 'self'; frame-ancestors *"
+      },
+      true
+    );
+    expect(wildcardFrameCsp.find((h) => h.id === "xfo")?.status).toBe("fail");
+
+    const unreachableReport = computeCheckReport(
+      "unreachable.example",
+      {
+        reachable: false,
+        finalUrl: "https://unreachable.example/",
+        httpStatus: 0,
+        redirects: 0,
+        latencyMs: 120,
+        headers: {},
+        error: "Connection refused"
+      },
+      {
+        dnssecValidated: false,
+        dnssecStatus: "unsigned",
+        hasAddress: false,
+        spf: "",
+        dmarc: "",
+        mx: [],
+        caa: [],
+        dkimFound: []
+      }
+    );
+    expect(unreachableReport.categories.transport.score).toBe(0);
+    expect(unreachableReport.transport.https_ok).toBe(false);
   });
 
   it("monitors only FNX Labs, Daniel Cosenza, and OCI registry targets", () => {
@@ -743,5 +876,133 @@ describe("Worker fetch integration with mock D1 and ASSETS", () => {
     expect(await res.text()).toContain("/shared/theme-init.js");
     expect(res.headers.get("Cache-Control")).toContain("max-age=86400");
     expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff");
+  });
+
+  it("prevents concurrent vote race inflation, rejects /shared/ traversal, and enforces HSTS on APIs", async () => {
+    const { env, ctx } = createMockEnv();
+    const ipHeaders = {
+      "Content-Type": "application/json",
+      "cf-connecting-ip": "198.51.100.77"
+    };
+
+    // Deterministic barrier to force all 6 concurrent requests to observe the same SELECT state
+    const origPrepare = env.DB.prepare.bind(env.DB);
+    let barrierTarget = 6;
+    let barrierArrived = 0;
+    let releaseBarrier: (() => void) | null = null;
+    let barrierPromise = new Promise<void>((resolve) => {
+      releaseBarrier = resolve;
+    });
+    const resetBarrier = (n: number) => {
+      barrierTarget = n;
+      barrierArrived = 0;
+      barrierPromise = new Promise<void>((resolve) => {
+        releaseBarrier = resolve;
+      });
+    };
+
+    env.DB.prepare = ((sql: string) => {
+      const stmt = origPrepare(sql);
+      if (!sql.includes("SELECT item_id FROM roadmap_votes WHERE item_id = ?1")) {
+        return stmt;
+      }
+      const wrapStmt = (inner: D1PreparedStatement): D1PreparedStatement =>
+        ({
+          ...inner,
+          bind: (...args: unknown[]) => wrapStmt(inner.bind(...args)),
+          first: async <T = unknown>() => {
+            const res = await inner.first<T>();
+            barrierArrived += 1;
+            if (barrierArrived >= barrierTarget && releaseBarrier) {
+              releaseBarrier();
+            } else {
+              await barrierPromise;
+            }
+            return res;
+          }
+        }) as unknown as D1PreparedStatement;
+      return wrapStmt(stmt);
+    }) as D1Database["prepare"];
+
+    resetBarrier(6);
+    const burstUp = await Promise.all(
+      Array.from({ length: 6 }, () =>
+        worker.fetch(
+          new Request("https://roadmap.fnxlabs.net.ar/api/roadmap/vote", {
+            method: "POST",
+            headers: ipHeaders,
+            body: JSON.stringify({ item_id: 1 })
+          }),
+          env,
+          ctx
+        )
+      )
+    );
+    for (const r of burstUp) {
+      expect(r.status).toBe(200);
+    }
+
+    const afterUp = (await (
+      await worker.fetch(new Request("https://roadmap.fnxlabs.net.ar/api/roadmap", { headers: ipHeaders }), env, ctx)
+    ).json()) as { items: Array<{ id: number; votes: number }> };
+    expect(afterUp.items[0]?.votes).toBe(15);
+
+    resetBarrier(6);
+    const burstDown = await Promise.all(
+      Array.from({ length: 6 }, () =>
+        worker.fetch(
+          new Request("https://roadmap.fnxlabs.net.ar/api/roadmap/vote", {
+            method: "POST",
+            headers: ipHeaders,
+            body: JSON.stringify({ item_id: 1 })
+          }),
+          env,
+          ctx
+        )
+      )
+    );
+    for (const r of burstDown) {
+      expect(r.status).toBe(200);
+    }
+
+    const afterDown = (await (
+      await worker.fetch(new Request("https://roadmap.fnxlabs.net.ar/api/roadmap", { headers: ipHeaders }), env, ctx)
+    ).json()) as { items: Array<{ id: number; votes: number }> };
+    expect(afterDown.items[0]?.votes).toBe(14);
+
+    const traversal = await worker.fetch(
+      new Request("https://check.fnxlabs.net.ar/shared/..%2fapps/audit/index.html"),
+      env,
+      ctx
+    );
+    expect(traversal.status).toBe(400);
+
+    const health = await worker.fetch(new Request("https://check.fnxlabs.net.ar/api/health"), env, ctx);
+    expect(health.status).toBe(200);
+    expect(health.headers.get("strict-transport-security")).toContain("max-age=63072000");
+    expect(health.headers.get("cross-origin-resource-policy")).toBe("same-origin");
+
+    const crlfAudit = await worker.fetch(
+      new Request("https://audit.fnxlabs.net.ar/api/audit/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "cf-connecting-ip": "198.51.100.88"
+        },
+        body: JSON.stringify({
+          name: "Alex\r\nBcc: evil@example.com",
+          email: "alex@example.org",
+          scope: "Container\r\nHardening",
+          stack_summary: "Debian 13 hardened containers behind Cloudflare edge.",
+          website: ""
+        })
+      }),
+      env,
+      ctx
+    );
+    expect(crlfAudit.status).toBe(201);
+    const crlfData = (await crlfAudit.json()) as { mailto_url: string };
+    expect(crlfData.mailto_url).not.toContain("%0D");
+    expect(crlfData.mailto_url).toContain("Container%20Hardening");
   });
 });

@@ -27,12 +27,174 @@ const BLOCKED_SUFFIXES = [
   ".intranet",
   ".corp",
   ".private",
-  ".invalid"
+  ".invalid",
+  ".svc"
 ];
 
 const LABEL_RE = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 const TLD_RE = /^(?:[a-z]{2,63}|xn--[a-z0-9-]{2,59})$/;
 const IPV4_OR_NUMERIC_SEGMENT_RE = /^(?:0x[0-9a-f]+|0[0-7]+|\d+)$/i;
+
+export function isBlockedHostname(rawHost: string): boolean {
+  const host = rawHost.trim().toLowerCase().replace(/\.$/, "");
+  if (!host) return true;
+  if (BLOCKED_EXACT_HOSTS.has(host)) return true;
+  for (const suffix of BLOCKED_SUFFIXES) {
+    if (host.endsWith(suffix)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function parseIpv4Octets(ip: string): [number, number, number, number] | null {
+  const parts = ip.split(".");
+  if (parts.length !== 4) return null;
+  const nums: number[] = [];
+  for (const part of parts) {
+    if (!/^\d{1,3}$/.test(part)) return null;
+    if (part.length > 1 && part.startsWith("0")) return null;
+    const n = Number.parseInt(part, 10);
+    if (!Number.isInteger(n) || n < 0 || n > 255) return null;
+    nums.push(n);
+  }
+  return [nums[0] ?? 0, nums[1] ?? 0, nums[2] ?? 0, nums[3] ?? 0];
+}
+
+function isBlockedIpv4Octets(octets: [number, number, number, number]): boolean {
+  const [a, b, c] = octets;
+  if (a === 0) return true; // 0.0.0.0/8
+  if (a === 10) return true; // 10.0.0.0/8 RFC 1918
+  if (a === 100 && b >= 64 && b <= 127) return true; // 100.64.0.0/10 CGNAT & Tailscale
+  if (a === 127) return true; // 127.0.0.0/8 Loopback
+  if (a === 169 && b === 254) return true; // 169.254.0.0/16 Link-local & Cloud Metadata
+  if (a === 172 && b >= 16 && b <= 31) return true; // 172.16.0.0/12 RFC 1918
+  if (a === 192 && b === 0 && (c === 0 || c === 2)) return true; // 192.0.0.0/24 & TEST-NET-1
+  if (a === 192 && b === 168) return true; // 192.168.0.0/16 RFC 1918
+  if (a === 198 && (b === 18 || b === 19)) return true; // 198.18.0.0/15 Benchmarking
+  if (a === 198 && b === 51 && c === 100) return true; // 198.51.100.0/24 TEST-NET-2
+  if (a === 203 && b === 0 && c === 113) return true; // 203.0.113.0/24 TEST-NET-3
+  if (a >= 224) return true; // 224.0.0.0/4 Multicast & 240.0.0.0/4 Reserved/Broadcast
+  return false;
+}
+
+function parseIpv6Groups(raw: string): number[] | null {
+  let addr = raw.toLowerCase();
+  const zoneIdx = addr.indexOf("%");
+  if (zoneIdx !== -1) {
+    addr = addr.slice(0, zoneIdx);
+  }
+  if (!addr.includes(":")) return null;
+
+  // Handle embedded IPv4 suffix (for example ::ffff:127.0.0.1)
+  const lastColon = addr.lastIndexOf(":");
+  const tail = addr.slice(lastColon + 1);
+  if (tail.includes(".")) {
+    const octets = parseIpv4Octets(tail);
+    if (!octets) return null;
+    const hi = ((octets[0] << 8) | octets[1]).toString(16);
+    const lo = ((octets[2] << 8) | octets[3]).toString(16);
+    addr = addr.slice(0, lastColon + 1) + hi + ":" + lo;
+  }
+
+  const halves = addr.split("::");
+  if (halves.length > 2) return null;
+
+  const parseHalf = (segment: string): number[] | null => {
+    if (!segment) return [];
+    const tokens = segment.split(":");
+    const out: number[] = [];
+    for (const tok of tokens) {
+      if (!/^[0-9a-f]{1,4}$/.test(tok)) return null;
+      out.push(Number.parseInt(tok, 16));
+    }
+    return out;
+  };
+
+  if (halves.length === 1) {
+    const groups = parseHalf(halves[0] ?? "");
+    return groups && groups.length === 8 ? groups : null;
+  }
+
+  const left = parseHalf(halves[0] ?? "");
+  const right = parseHalf(halves[1] ?? "");
+  if (!left || !right) return null;
+  const missing = 8 - (left.length + right.length);
+  if (missing < 1) return null;
+  return left.concat(new Array<number>(missing).fill(0), right);
+}
+
+export function isBlockedIpAddress(rawIp: string): boolean {
+  if (typeof rawIp !== "string") return true;
+  let trimmed = rawIp.trim().toLowerCase();
+  if (trimmed.startsWith("[") && trimmed.endsWith("]")) {
+    trimmed = trimmed.slice(1, -1);
+  }
+  if (!trimmed) return true;
+
+  const ipv4 = parseIpv4Octets(trimmed);
+  if (ipv4) {
+    return isBlockedIpv4Octets(ipv4);
+  }
+
+  const g = parseIpv6Groups(trimmed);
+  if (!g) {
+    // Fail closed on malformed IP values
+    return true;
+  }
+
+  const g0 = g[0] ?? 0;
+  const g1 = g[1] ?? 0;
+  const g2 = g[2] ?? 0;
+  const g3 = g[3] ?? 0;
+  const g4 = g[4] ?? 0;
+  const g5 = g[5] ?? 0;
+  const g6 = g[6] ?? 0;
+  const g7 = g[7] ?? 0;
+
+  // ::/96 (includes :: unspecified, ::1 loopback, and deprecated IPv4-compatible)
+  if (g0 === 0 && g1 === 0 && g2 === 0 && g3 === 0 && g4 === 0 && g5 === 0) {
+    return true;
+  }
+  // ::ffff:0:0/96 IPv4-mapped IPv6
+  if (g0 === 0 && g1 === 0 && g2 === 0 && g3 === 0 && g4 === 0 && g5 === 0xffff) {
+    return true;
+  }
+  // 64:ff9b::/96 NAT64 well-known prefix (check embedded IPv4)
+  if (g0 === 0x0064 && g1 === 0xff9b && g2 === 0 && g3 === 0 && g4 === 0 && g5 === 0) {
+    return isBlockedIpv4Octets([(g6 >> 8) & 0xff, g6 & 0xff, (g7 >> 8) & 0xff, g7 & 0xff]);
+  }
+  // 64:ff9b:1::/48 NAT64 local-use
+  if (g0 === 0x0064 && g1 === 0xff9b && g2 === 0x0001) {
+    return true;
+  }
+  // 100::/64 Discard-Only
+  if (g0 === 0x0100 && g1 === 0 && g2 === 0 && g3 === 0) {
+    return true;
+  }
+  // 2001:db8::/32 Documentation & 2001:2::/48 Benchmarking
+  if (g0 === 0x2001 && (g1 === 0x0db8 || (g1 === 0x0002 && g2 === 0))) {
+    return true;
+  }
+  // 2002::/16 6to4 (check embedded IPv4)
+  if (g0 === 0x2002) {
+    return isBlockedIpv4Octets([(g1 >> 8) & 0xff, g1 & 0xff, (g2 >> 8) & 0xff, g2 & 0xff]);
+  }
+  // fc00::/7 Unique Local Address (includes Tailscale IPv6)
+  if ((g0 & 0xfe00) === 0xfc00) {
+    return true;
+  }
+  // fe80::/10 Link-Local & fec0::/10 Deprecated Site-Local
+  if ((g0 & 0xffc0) === 0xfe80 || (g0 & 0xffc0) === 0xfec0) {
+    return true;
+  }
+  // ff00::/8 Multicast
+  if ((g0 & 0xff00) === 0xff00) {
+    return true;
+  }
+
+  return false;
+}
 
 export type DomainValidationResult =
   | { ok: true; domain: string }
@@ -269,7 +431,9 @@ export function jsonResponse(
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": options?.cacheControl ?? "no-store",
     "X-Content-Type-Options": "nosniff",
-    "Referrer-Policy": "strict-origin-when-cross-origin"
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
+    "Cross-Origin-Resource-Policy": "same-origin"
   });
 
   if (options?.headers) {

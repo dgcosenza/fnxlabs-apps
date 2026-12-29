@@ -292,11 +292,14 @@ export async function handleStatus(request: Request, env: Env): Promise<Response
     return jsonResponse({ error: "Method not allowed." }, { status: 405 });
   }
 
+  const targetPlaceholders = STATUS_TARGETS.map((_, i) => "?" + String(i + 1)).join(", ");
   const distinctRow = await env.DB.prepare(
     "SELECT COUNT(DISTINCT target_id) AS cnt FROM status_checks WHERE target_id IN (" +
-      STATUS_TARGETS.map((t) => "'" + t.id + "'").join(", ") +
+      targetPlaceholders +
       ")"
-  ).first<{ cnt: number }>();
+  )
+    .bind(...STATUS_TARGETS.map((t) => t.id))
+    .first<{ cnt: number }>();
 
   if (!distinctRow || Number(distinctRow.cnt) < STATUS_TARGETS.length) {
     await runStatusSweep(env);

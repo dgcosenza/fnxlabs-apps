@@ -1,4 +1,4 @@
-import { initShell, escapeHtml, copyText, apiJson } from '/shared/shell.js?v=20261227b';
+import { initShell, escapeHtml, copyText, apiJson } from '/shared/shell.js?v=20261228a';
 
 const PRESETS = {
   'self-hosted': ['ignis', 'nginx', 'syncthing', 'pihole'],
@@ -521,6 +521,18 @@ function buildComposeYaml(selectedImages) {
   return lines.join('\n').replace(/\n+$/, '\n');
 }
 
+function isSafeHttpUrl(urlStr) {
+  if (typeof urlStr !== 'string' || !urlStr.trim()) {
+    return false;
+  }
+  try {
+    const parsed = new URL(urlStr);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch (_err) {
+    return false;
+  }
+}
+
 function buildCosignScript(selectedImages) {
   if (selectedImages.length === 0) {
     return '# Select at least one image to generate keyless Cosign verification commands.';
@@ -533,8 +545,10 @@ function buildCosignScript(selectedImages) {
 
   for (let i = 0; i < selectedImages.length; i += 1) {
     const img = selectedImages[i];
-    const ref = resolveImageRef(img, state.registry, true);
-    const repoName = img.repo_name || img.repo || (img.name + '-docker');
+    const ref = String(resolveImageRef(img, state.registry, true)).replace(/[^a-zA-Z0-9._/@:+-]/g, '');
+    const rawRepo = img.repo_name || img.repo || (img.name + '-docker');
+    const repoName = String(rawRepo).replace(/[^a-zA-Z0-9._-]/g, '');
+    if (!ref || !repoName) continue;
     lines.push(
       'cosign verify \\',
       '  --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \\',
@@ -825,19 +839,19 @@ function renderOutput() {
 
   const linkRows = selectedImages.map(function (img) {
     const links = [];
-    if (img.repo_url) {
+    if (isSafeHttpUrl(img.repo_url)) {
       links.push('<a href="' + escapeHtml(img.repo_url) + '" target="_blank" rel="noopener noreferrer">GitHub Repo</a>');
     }
-    if (img.hub_url) {
+    if (isSafeHttpUrl(img.hub_url)) {
       links.push('<a href="' + escapeHtml(img.hub_url) + '" target="_blank" rel="noopener noreferrer">Docker Hub</a>');
     }
-    if (img.ghcr_url) {
+    if (isSafeHttpUrl(img.ghcr_url)) {
       links.push('<a href="' + escapeHtml(img.ghcr_url) + '" target="_blank" rel="noopener noreferrer">GHCR</a>');
     }
-    if (img.gitlab_url) {
+    if (isSafeHttpUrl(img.gitlab_url)) {
       links.push('<a href="' + escapeHtml(img.gitlab_url) + '" target="_blank" rel="noopener noreferrer">GitLab</a>');
     }
-    if (img.bestpractices_url) {
+    if (isSafeHttpUrl(img.bestpractices_url)) {
       links.push('<a href="' + escapeHtml(img.bestpractices_url) + '" target="_blank" rel="noopener noreferrer">OpenSSF #' + escapeHtml(String(img.bestpractices_id || '')) + '</a>');
     }
     return (
