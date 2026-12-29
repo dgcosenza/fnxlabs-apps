@@ -93,6 +93,9 @@ export async function handleCatalog(
       const cloned = new Response(hit.body, hit);
       cloned.headers.set("Cache-Control", "public, max-age=300");
       cloned.headers.set("X-Content-Type-Options", "nosniff");
+      cloned.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+      cloned.headers.set("Strict-Transport-Security", "max-age=63072000; includeSubDomains; preload");
+      cloned.headers.set("Cross-Origin-Resource-Policy", "same-origin");
       cloned.headers.set("X-FNX-Cache", "HIT");
       return cloned;
     }
@@ -144,6 +147,9 @@ export async function handleCatalog(
         "Content-Type": "application/json; charset=utf-8",
         "Cache-Control": "public, max-age=300",
         "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
+        "Cross-Origin-Resource-Policy": "same-origin",
         "X-FNX-Cache": "MISS"
       }
     });
@@ -340,6 +346,9 @@ export async function handleReleases(
       const cloned = new Response(hit.body, hit);
       cloned.headers.set("Cache-Control", "public, max-age=300");
       cloned.headers.set("X-Content-Type-Options", "nosniff");
+      cloned.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+      cloned.headers.set("Strict-Transport-Security", "max-age=63072000; includeSubDomains; preload");
+      cloned.headers.set("Cross-Origin-Resource-Policy", "same-origin");
       cloned.headers.set("X-FNX-Cache", "HIT");
       return cloned;
     }
@@ -381,6 +390,9 @@ export async function handleReleases(
       "Content-Type": "application/json; charset=utf-8",
       "Cache-Control": "public, max-age=300",
       "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "strict-origin-when-cross-origin",
+      "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
+      "Cross-Origin-Resource-Policy": "same-origin",
       "X-FNX-Cache": "MISS"
     }
   });

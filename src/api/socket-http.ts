@@ -3,6 +3,8 @@
  * Attribution: Daniel G. Cosenza from FNX Labs.
  */
 
+import { isSafeTargetHostname } from "./security";
+
 export interface SocketHttpResponse {
   status: number;
   headers: Record<string, string>;
@@ -95,12 +97,17 @@ export async function socketHttpsRequest(
     return null;
   }
   if (parsed.protocol !== "https:") return null;
+  if (parsed.username || parsed.password) return null;
 
   const hostname = parsed.hostname;
+  if (!isSafeTargetHostname(hostname)) return null;
   const port = parsed.port ? Number.parseInt(parsed.port, 10) : 443;
-  if (!Number.isFinite(port) || port <= 0 || port > 65535) return null;
+  if (port !== 443) return null;
 
   const pathWithQuery = (parsed.pathname || "/") + (parsed.search || "");
+  if (/[\r\n\s\x00-\x1f\x7f]/.test(pathWithQuery) || /[\r\n\s\x00-\x1f\x7f]/.test(parsed.host)) {
+    return null;
+  }
   const headerLines = [
     method + " " + pathWithQuery + " HTTP/1.1",
     "Host: " + parsed.host,

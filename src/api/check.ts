@@ -6,6 +6,8 @@ import {
   checkRateLimit,
   getIpSalt,
   hashClientIp,
+  isBlockedHostname,
+  isBlockedIpAddress,
   isSafeTargetHostname,
   jsonResponse,
   limitReadText,
@@ -318,7 +320,9 @@ export function evaluateSecurityHeaders(
 
   // 4. X-Frame-Options / CSP frame-ancestors (6 pts)
   const xfo = (headers["x-frame-options"] ?? "").trim();
-  const hasFrameAncestors = /\bframe-ancestors\b/i.test(csp);
+  const cspDirectives = csp ? parseCspDirectives(csp) : new Map<string, string[]>();
+  const frameAncestorsTokens = cspDirectives.get("frame-ancestors") ?? [];
+  const hasFrameAncestors = frameAncestorsTokens.length > 0 && !frameAncestorsTokens.includes("*");
   const xfoUpper = xfo.toUpperCase();
   if (xfoUpper === "DENY" || xfoUpper === "SAMEORIGIN" || hasFrameAncestors) {
     checks.push({
@@ -726,7 +730,7 @@ export function computeCheckReport(
 
   const transportChecks: CheckItem[] = [];
   const httpsReachable = probe.reachable && probe.httpStatus > 0;
-  const finalIsHttps = probe.finalUrl.startsWith("https://");
+  const finalIsHttps = httpsReachable && probe.finalUrl.startsWith("https://");
 
   transportChecks.push({
     id: "https-reachable",
@@ -783,6 +787,66 @@ export function computeCheckReport(
   };
 }
 
+export type RedirectValidationResult =
+  | { ok: true; url: URL }
+  | { ok: false; error: string };
+
+export function validateRedirectTarget(
+  location: string,
+  currentUrl: string
+): RedirectValidationResult {
+  let nextUrl: URL;
+  try {
+    nextUrl = new URL(location, currentUrl);
+  } catch {
+    return { ok: false, error: "Redirect pointed to a malformed URL." };
+  }
+  if (nextUrl.protocol !== "https:" && nextUrl.protocol !== "http:") {
+    return { ok: false, error: "Redirect pointed to non-HTTP protocol." };
+  }
+  if (nextUrl.username || nextUrl.password) {
+    return { ok: false, error: "Redirect destination with embedded credentials is not permitted." };
+  }
+  if (nextUrl.port) {
+    const allowedPort = nextUrl.protocol === "https:" ? "443" : "80";
+    if (nextUrl.port !== allowedPort) {
+      return { ok: false, error: "Redirect destination non-standard port is blocked by SSRF protection." };
+    }
+  }
+  if (!isSafeTargetHostname(nextUrl.hostname)) {
+    return { ok: false, error: "Redirect destination hostname is blocked by SSRF protection." };
+  }
+  return { ok: true, url: nextUrl };
+}
+
+export function hasBlockedDnsAnswers(
+  aRes: DnsJsonResponse | null,
+  aaaaRes: DnsJsonResponse | null
+): boolean {
+  const answers = (aRes?.Answer ?? []).concat(aaaaRes?.Answer ?? []);
+  for (const ans of answers) {
+    if (typeof ans.data !== "string") continue;
+    if (ans.type === 1 || ans.type === 28) {
+      if (isBlockedIpAddress(ans.data)) {
+        return true;
+      }
+    } else if (ans.type === 5) {
+      if (isBlockedHostname(ans.data)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+async function resolveAndCheckPublicDns(hostname: string): Promise<boolean> {
+  const [aRes, aaaaRes] = await Promise.all([
+    queryDoh(hostname, "A", false),
+    queryDoh(hostname, "AAAA", false)
+  ]);
+  return !hasBlockedDnsAnswers(aRes, aaaaRes);
+}
+
 async function probeHttpsTarget(
   domain: string,
   selfProbe?: (domain: string) => Promise<HttpProbeResult | null>
@@ -796,6 +860,7 @@ async function probeHttpsTarget(
 
   const start = Date.now();
   let currentUrl = "https://" + domain + "/";
+  let currentHost = domain.toLowerCase();
   let redirects = 0;
   const reqHeaders = {
     "User-Agent": "fnxlabs-security-check/1.0 (+https://check.fnxlabs.net.ar/)"
@@ -846,9 +911,12 @@ async function probeHttpsTarget(
       const location = headerMap["location"] ?? null;
       const isRedirect = status >= 300 && status < 400 && Boolean(location);
 
-      if (isRedirect && location && hop < MAX_REDIRECT_HOPS) {
-        const nextUrl = new URL(location, currentUrl);
-        if (nextUrl.protocol !== "https:" && nextUrl.protocol !== "http:") {
+      if (isRedirect && location) {
+        if (hop >= MAX_REDIRECT_HOPS) {
+          break;
+        }
+        const redirectCheck = validateRedirectTarget(location, currentUrl);
+        if (!redirectCheck.ok) {
           return {
             reachable: false,
             finalUrl: currentUrl,
@@ -856,19 +924,25 @@ async function probeHttpsTarget(
             redirects,
             latencyMs: Date.now() - start,
             headers: {},
-            error: "Redirect pointed to non-HTTP protocol."
+            error: redirectCheck.error
           };
         }
-        if (!isSafeTargetHostname(nextUrl.hostname)) {
-          return {
-            reachable: false,
-            finalUrl: currentUrl,
-            httpStatus: status,
-            redirects,
-            latencyMs: Date.now() - start,
-            headers: {},
-            error: "Redirect destination hostname is blocked by SSRF protection."
-          };
+        const nextUrl = redirectCheck.url;
+        const nextHost = nextUrl.hostname.toLowerCase();
+        if (nextHost !== currentHost) {
+          const isPublic = await resolveAndCheckPublicDns(nextHost);
+          if (!isPublic) {
+            return {
+              reachable: false,
+              finalUrl: currentUrl,
+              httpStatus: status,
+              redirects,
+              latencyMs: Date.now() - start,
+              headers: {},
+              error: "Redirect destination resolves to a private or reserved IP address and is blocked by SSRF protection."
+            };
+          }
+          currentHost = nextHost;
         }
         currentUrl = nextUrl.toString();
         redirects += 1;
@@ -934,10 +1008,13 @@ async function queryDoh(name: string, type: string, doFlag: boolean): Promise<Dn
   }
 }
 
-async function probeEmailAndDns(domain: string): Promise<EmailDnsSnapshot> {
+async function probeEmailAndDns(
+  domain: string,
+  prefetched?: { aRes: DnsJsonResponse | null; aaaaRes: DnsJsonResponse | null }
+): Promise<EmailDnsSnapshot> {
   const baseQueries = [
-    queryDoh(domain, "A", true),
-    queryDoh(domain, "AAAA", true),
+    prefetched ? Promise.resolve(prefetched.aRes) : queryDoh(domain, "A", true),
+    prefetched ? Promise.resolve(prefetched.aaaaRes) : queryDoh(domain, "AAAA", true),
     queryDoh(domain, "TXT", true),
     queryDoh("_dmarc." + domain, "TXT", true),
     queryDoh(domain, "MX", true),
@@ -1057,9 +1134,21 @@ export async function handleCheck(
   }
 
   const domain = validation.domain;
+  const [aRes, aaaaRes] = await Promise.all([
+    queryDoh(domain, "A", true),
+    queryDoh(domain, "AAAA", true)
+  ]);
+
+  if (hasBlockedDnsAnswers(aRes, aaaaRes)) {
+    return jsonResponse(
+      { error: "Target domain resolves to a private or reserved IP address and is blocked by SSRF protection." },
+      { status: 400 }
+    );
+  }
+
   const [probeResult, dnsResult] = await Promise.allSettled([
     probeHttpsTarget(domain, selfProbe),
-    probeEmailAndDns(domain)
+    probeEmailAndDns(domain, { aRes, aaaaRes })
   ]);
 
   const probe: HttpProbeResult =

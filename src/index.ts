@@ -222,6 +222,15 @@ export default {
       const isSharedOrIcon =
         pathname.startsWith("/shared/") || DIRECT_ASSET_EXACT.has(pathname);
       if (isSharedOrIcon || pathname.startsWith("/apps/")) {
+        let decodedPath: string;
+        try {
+          decodedPath = decodeURIComponent(pathname);
+        } catch {
+          return jsonResponse({ error: "Invalid asset path." }, { status: 400, cacheControl: "no-store" });
+        }
+        if (decodedPath.includes("..") || decodedPath.includes("\\") || decodedPath.includes("\0")) {
+          return jsonResponse({ error: "Invalid asset path." }, { status: 400, cacheControl: "no-store" });
+        }
         let assetReq = request;
         if (url.search) {
           const cleanUrl = new URL(url.toString());

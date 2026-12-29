@@ -1,4 +1,4 @@
-import { initShell, copyText, apiJson, getLang, onLangChange } from '/shared/shell.js?v=20261227b';
+import { initShell, copyText, apiJson, getLang, onLangChange } from '/shared/shell.js?v=20261228a';
 
 const BEP20_ADDRESS = '0x4B8b80F6718B3Fdf7a20B3F7884701877093EC51';
 const CONTACT_EMAIL = 'contacto@fnxlabs.net.ar';
