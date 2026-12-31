@@ -10,7 +10,7 @@ const BEP20_WALLET = "0x4B8b80F6718B3Fdf7a20B3F7884701877093EC51";
 export const FNX_APPS = [
   { id: "check", label: "Check", host: "check.fnxlabs.net.ar" },
   { id: "status", label: "Status", host: "status.fnxlabs.net.ar" },
-  { id: "ignis", label: "Ignis", host: "ignis.fnxlabs.net.ar" },
+  { id: "ignis", label: "Ignis", host: "ignis-demo.fnxlabs.net.ar" },
   { id: "audit", label: "Audit", host: "audit.fnxlabs.net.ar" },
   { id: "compose", label: "Compose", host: "compose.fnxlabs.net.ar" },
   { id: "korvus", label: "Korvus", host: "korvus.fnxlabs.net.ar" },

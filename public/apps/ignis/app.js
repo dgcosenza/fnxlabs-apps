@@ -1,4 +1,4 @@
-import { initShell, escapeHtml, copyText } from '/shared/shell.js?v=20261228a';
+import { initShell, escapeHtml, copyText } from '/shared/shell.js?v=20261231a';
 import {
   IGNIS_THEMES,
   DEFAULT_THEME_ID,
@@ -726,7 +726,7 @@ function renderApplications() {
 
 function buildAppTileHtml(app) {
   const iconSvg = ICON_SVG[app.icon] || ICON_SVG.server;
-  const safeHref = isSafeHttpUrl(app.url) ? app.url : 'https://ignis.fnxlabs.net.ar/';
+  const safeHref = isSafeHttpUrl(app.url) ? app.url : 'https://ignis-demo.fnxlabs.net.ar/';
   const removeBtn = app.custom
     ? '<button type="button" class="tile-remove-btn" data-remove-app="' + escapeHtml(app.id) + '" aria-label="Remove ' + escapeHtml(app.name) + '" title="Remove custom app">x</button>'
     : '';

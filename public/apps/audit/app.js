@@ -5,7 +5,7 @@ import {
   apiJson,
   getLang,
   onLangChange
-} from '/shared/shell.js?v=20261228a';
+} from '/shared/shell.js?v=20261231a';
 
 const MAX_PRECHECK_CHARS = 48000;
 const CONTACT_EMAIL = 'contacto@fnxlabs.net.ar';
