@@ -650,11 +650,15 @@ describe("Security headers, DNSSEC, and email scoring math", () => {
   });
 
   it("monitors only FNX Labs, Daniel Cosenza, and OCI registry targets", () => {
-    expect(STATUS_TARGETS).toHaveLength(9);
+    expect(STATUS_TARGETS).toHaveLength(13);
     const allowedHosts = new Set([
       "www.fnxlabs.net.ar",
       "danielcosenza.com",
-      "dgcosenza.github.io",
+      "catalog.fnxlabs.net.ar",
+      "ignis-demo.fnxlabs.net.ar",
+      "portal.fnxlabs.net.ar",
+      "forum.fnxlabs.net.ar",
+      "bbs.fnxlabs.net.ar",
       "www.silviaotaka.net.ar",
       "dgcosenza.wordpress.com",
       "hub.docker.com",
@@ -662,7 +666,11 @@ describe("Security headers, DNSSEC, and email scoring math", () => {
       "gitlab.com"
     ]);
     for (const target of STATUS_TARGETS) {
-      expect(allowedHosts.has(new URL(target.url).hostname)).toBe(true);
+      const host = new URL(target.url).hostname;
+      expect(allowedHosts.has(host)).toBe(true);
+      expect(host).not.toBe("dgcosenza.github.io");
+      expect(host).not.toBe("ignis.fnxlabs.net.ar");
+      expect(host.endsWith("fnxlabs-server.net.ar")).toBe(false);
     }
   });
 });

@@ -10,6 +10,7 @@ export interface MonitorTarget {
   name: string;
   url: string;
   probeUrl?: string;
+  selfAssetPath?: string;
   acceptStatuses?: readonly number[];
   githubStatusComponent?: string;
   category: "websites" | "registries";
@@ -30,8 +31,34 @@ export const STATUS_TARGETS: readonly MonitorTarget[] = [
   },
   {
     id: "catalog",
-    name: "dgcosenza.github.io",
-    url: "https://dgcosenza.github.io/",
+    name: "catalog.fnxlabs.net.ar",
+    url: "https://catalog.fnxlabs.net.ar/",
+    category: "websites"
+  },
+  {
+    id: "ignis-demo",
+    name: "ignis-demo.fnxlabs.net.ar",
+    url: "https://ignis-demo.fnxlabs.net.ar/",
+    selfAssetPath: "/apps/ignis/index.html",
+    category: "websites"
+  },
+  {
+    id: "portal",
+    name: "portal.fnxlabs.net.ar",
+    url: "https://portal.fnxlabs.net.ar/",
+    probeUrl: "https://portal.fnxlabs.net.ar/login",
+    category: "websites"
+  },
+  {
+    id: "forum",
+    name: "forum.fnxlabs.net.ar",
+    url: "https://forum.fnxlabs.net.ar/",
+    category: "websites"
+  },
+  {
+    id: "bbs",
+    name: "bbs.fnxlabs.net.ar",
+    url: "https://bbs.fnxlabs.net.ar/",
     category: "websites"
   },
   {
@@ -49,7 +76,7 @@ export const STATUS_TARGETS: readonly MonitorTarget[] = [
   {
     id: "catalog-feed",
     name: "Container Catalog API",
-    url: "https://dgcosenza.github.io/catalog.json",
+    url: "https://catalog.fnxlabs.net.ar/catalog.json",
     category: "registries"
   },
   {
@@ -145,12 +172,31 @@ async function probeGithubStatusFallback(
   }
 }
 
-async function probeTarget(target: MonitorTarget): Promise<ProbeSample> {
+async function probeTarget(target: MonitorTarget, env: Env): Promise<ProbeSample> {
   const started = Date.now();
   const checkedAt = new Date().toISOString();
   const targetProbeUrl = target.probeUrl ?? target.url;
 
   try {
+    if (target.selfAssetPath && env.ASSETS) {
+      const origin = new URL(target.url).origin;
+      const assetRes = await env.ASSETS.fetch(
+        new Request(origin + target.selfAssetPath, { method: "HEAD" })
+      );
+      const httpStatus = assetRes.status;
+      await assetRes.body?.cancel();
+      const latencyMs = Math.max(1, Date.now() - started);
+      const ok = isAcceptableStatus(target, httpStatus);
+      return {
+        target,
+        ok,
+        httpStatus,
+        latencyMs,
+        checkedAt,
+        error: ok ? null : "HTTP " + String(httpStatus)
+      };
+    }
+
     const headers: Record<string, string> = {
       "User-Agent": "fnxlabs-status-monitor/1.0 (+https://status.fnxlabs.net.ar/)"
     };
@@ -229,7 +275,7 @@ export async function runStatusSweep(env: Env): Promise<{
   checked_at: string;
 }> {
   const checkedAt = new Date().toISOString();
-  const settled = await Promise.allSettled(STATUS_TARGETS.map((target) => probeTarget(target)));
+  const settled = await Promise.allSettled(STATUS_TARGETS.map((target) => probeTarget(target, env)));
 
   const samples: ProbeSample[] = [];
   for (let i = 0; i < STATUS_TARGETS.length; i += 1) {

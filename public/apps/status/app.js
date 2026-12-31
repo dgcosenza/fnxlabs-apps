@@ -1,4 +1,4 @@
-import { initShell, escapeHtml, copyText, apiJson, getLang, onLangChange } from '/shared/shell.js?v=20261231a';
+import { initShell, escapeHtml, copyText, apiJson, getLang, onLangChange } from '/shared/shell.js?v=20261231b';
 
 const SLOT_COUNT = 48;
 

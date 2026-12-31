@@ -1,11 +1,11 @@
-import { initShell, escapeHtml, copyText } from '/shared/shell.js?v=20261231a';
+import { initShell, escapeHtml, copyText } from '/shared/shell.js?v=20261231b';
 import {
   IGNIS_THEMES,
   DEFAULT_THEME_ID,
   deriveThemeTokens,
   findThemeById,
   formatCssTokenSnippet
-} from './themes.js?v=20261227b';
+} from './themes.js?v=20261231b';
 
 const STORAGE_KEY = 'fnxlabs_ignis_sandbox_v104';
 const DEFAULT_LIGHT_THEME_ID = 'paper-light';
@@ -113,8 +113,8 @@ const DEFAULT_APPS = [
     id: 'app-catalog',
     category: 'devsecops',
     name: 'FNX Container Catalog',
-    host: 'dgcosenza.github.io',
-    url: 'https://dgcosenza.github.io/',
+    host: 'catalog.fnxlabs.net.ar',
+    url: 'https://catalog.fnxlabs.net.ar/',
     description: 'Hardened Debian 13 container catalog, 0 fixable CVEs, Cosign OIDC, SLSA L3.',
     icon: 'shield',
     latency: '16 ms',
@@ -190,7 +190,7 @@ const DEFAULT_APPS = [
   {
     id: 'app-ignis-docs',
     category: 'homelab',
-    name: 'Ignis v1.3.0 Source',
+    name: 'Ignis v1.3.2 Source',
     host: 'github.com/dgcosenza/ignis',
     url: 'https://github.com/dgcosenza/ignis',
     description: 'Drop-in Flame upgrade with native OpenSSL Argon2id + SQLite auth, live online/offline ping, and native categories.',
@@ -940,7 +940,7 @@ function resetDemo() {
   applyActiveTheme({ syncShell: false });
   renderCategoryFilterChips();
   renderApplications();
-  showToast('Sandbox restored to Ignis v1.3.0 defaults');
+  showToast('Sandbox restored to Ignis v1.3.2 defaults');
 }
 
 function bindEvents() {
@@ -1183,7 +1183,7 @@ function boot() {
     if (typeof initShell === 'function') {
       shellApi = initShell({
         appId: 'ignis',
-        title: 'Ignis v1.3.0',
+        title: 'Ignis v1.3.2',
         bilingual: false
       });
     }

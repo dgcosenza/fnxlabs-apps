@@ -5,7 +5,7 @@ import {
   apiJson,
   getLang,
   onLangChange
-} from '/shared/shell.js?v=20261231a';
+} from '/shared/shell.js?v=20261231b';
 
 const MAX_PRECHECK_CHARS = 48000;
 const CONTACT_EMAIL = 'contacto@fnxlabs.net.ar';
@@ -68,7 +68,7 @@ const SAMPLE_HARDENED_COMPOSE = [
 
 const I18N = {
   en: {
-    pageTitle: 'FNX Labs Async Mini-Audit Portal - Written Report by Email, Zero Calls',
+    pageTitle: 'FNX Labs Async Mini-Audit Portal - 100% Written Report by Email',
     placeholderPrecheck: 'Paste a Dockerfile or docker-compose.yml here, or click a sample template above',
     placeholderStack: 'Describe your stack (Debian/Docker/Cloudflare/GitHub Actions), primary trigger (CVE cleanup, SOC 2 prep, PQC TLS, zero-drift IaC), and desired timeline',
     lines: 'lines',
@@ -111,7 +111,7 @@ const I18N = {
     }
   },
   es: {
-    pageTitle: 'Portal de Mini-Auditoria Asincrona FNX Labs - Informe Escrito por Email, Cero Llamadas',
+    pageTitle: 'Portal de Mini-Auditoria Asincrona FNX Labs - Informe Escrito 100% por Email',
     placeholderPrecheck: 'Pega aqui un Dockerfile o docker-compose.yml, o usa una plantilla de ejemplo arriba',
     placeholderStack: 'Describe tu stack (Debian/Docker/Cloudflare/GitHub Actions), objetivo principal (limpieza CVE, SOC 2, TLS PQC, IaC sin drift) y plazo deseado',
     lines: 'lineas',
@@ -509,14 +509,14 @@ function formatPrecheckTextReport(result) {
 
 function buildAuditBriefText(sub) {
   const lines = [
-    'FNX Labs Asynchronous Mini-Audit Brief (Zero Calls)',
+    'FNX Labs Asynchronous Mini-Audit Brief (Email Only)',
     'Reference ID: ' + sub.id,
     'Name: ' + sub.name,
     'Email: ' + sub.email,
     'Company / Team: ' + (sub.company || 'N/A'),
     'Audit Scope: ' + sub.scope,
     'Target Domain / Repo: ' + (sub.target_domain || 'N/A'),
-    'Delivery SLA: Written report by email within 48 business hours (zero calls)',
+    'Delivery SLA: Written report by email within 48 business hours (100% async email)',
     ''
   ];
   if (sub.precheck && typeof sub.precheck.score === 'number') {

@@ -275,7 +275,7 @@ export const PROVIDERS = [
     category: 'LLM APIs',
     mode: 'Template / Manual',
     tags: ['Token Usage', 'Spend Tracking'],
-    windows: 'Monthly trial calls, Command A tokens, and embed budgets',
+    windows: 'Monthly trial requests, Command A tokens, and embed budgets',
     source: 'Monthly quota calendar with customizable warning levels',
     keywords: ['command', 'rerank', 'embed', 'enterprise']
   },

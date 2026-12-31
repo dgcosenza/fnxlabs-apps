@@ -30,7 +30,7 @@ const SHELL_STRINGS = {
     langToggleAria: "Switch language between English and Spanish",
     catalog: "Catalog",
     attribution: "MIT License. Built by Daniel G. Cosenza from FNX Labs.",
-    supportLabel: "Voluntary open-source support (no calls):",
+    supportLabel: "Voluntary open-source support (async email only):",
     copyWallet: "Copy BEP20",
     copiedWallet: "BEP20 Copied",
     copied: "Copied",
@@ -47,7 +47,7 @@ const SHELL_STRINGS = {
     langToggleAria: "Cambiar idioma entre ingles y espanol",
     catalog: "Catalogo",
     attribution: "Licencia MIT. Creado por Daniel G. Cosenza de FNX Labs.",
-    supportLabel: "Apoyo voluntario open-source (sin llamadas):",
+    supportLabel: "Apoyo voluntario open-source (solo correo asincrono):",
     copyWallet: "Copiar BEP20",
     copiedWallet: "BEP20 Copiado",
     copied: "Copiado",
@@ -609,7 +609,7 @@ export function initShell(options) {
 
     catalogNavLink = document.createElement("a");
     catalogNavLink.className = "fnx-nav-link fnx-nav-ext";
-    catalogNavLink.href = "https://dgcosenza.github.io/";
+    catalogNavLink.href = "https://catalog.fnxlabs.net.ar/";
     catalogNavLink.rel = "noopener noreferrer";
     catalogNavLink.textContent = SHELL_STRINGS[currentLang].catalog;
     navInner.appendChild(catalogNavLink);
@@ -649,7 +649,7 @@ export function initShell(options) {
   const staticFooterLinks = [
     { href: "https://www.fnxlabs.net.ar/", text: "fnxlabs.net.ar" },
     { href: "https://danielcosenza.com/", text: "danielcosenza.com" },
-    { href: "https://dgcosenza.github.io/", text: "dgcosenza.github.io" },
+    { href: "https://catalog.fnxlabs.net.ar/", text: "catalog.fnxlabs.net.ar" },
     { href: "https://github.com/dgcosenza/fnxlabs-apps", key: "source" },
     { href: "mailto:contacto@fnxlabs.net.ar", key: "contact" }
   ];

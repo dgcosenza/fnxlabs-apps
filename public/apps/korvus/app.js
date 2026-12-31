@@ -1,4 +1,4 @@
-import { initShell, escapeHtml, copyText } from '/shared/shell.js?v=20261231a';
+import { initShell, escapeHtml, copyText } from '/shared/shell.js?v=20261231b';
 
 const CLUSTER_SCOPE_LABEL = '(cluster-scoped)';
 

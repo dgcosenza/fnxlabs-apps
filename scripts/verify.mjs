@@ -32,6 +32,14 @@ const TEXT_EXTENSIONS = new Set([
 const EM_DASH_RE = new RegExp("\\u2014|&" + "mdash;|&#8212;|&#x2014;", "i");
 const UNICODE_ELLIPSIS_RE = new RegExp("\\u2026|&" + "hellip;|&#8230;|&#x2026;", "i");
 const THREE_DOTS_RE = /\.{3}/;
+const POLICY_FORBIDDEN_PATTERNS = [
+  { re: /\bgrappiolo\b|estudiograppiolo/i, msg: "forbidden Estudio Grappiolo reference detected" },
+  { re: /fnxlabs-server\.net\.ar/i, msg: "retired fnxlabs-server.net.ar host detected" },
+  { re: /\bignis\.fnxlabs\.net\.ar\b/i, msg: "private ignis.fnxlabs.net.ar host detected (use ignis-demo.fnxlabs.net.ar)" },
+  { re: /dgcosenza\.github\.io/i, msg: "stale dgcosenza.github.io catalog URL detected (use catalog.fnxlabs.net.ar)" },
+  { re: /cal\.com|calendly|discovery\s+call/i, msg: "forbidden call/scheduling reference detected" },
+  { re: /polar\.sh\/dgcosenza/i, msg: "dead polar.sh/dgcosenza link detected" }
+];
 
 // Inline <script> without src attribute (excluding application/ld+json)
 const SCRIPT_TAG_RE = /<script\b([^>]*)>/gi;
@@ -104,6 +112,11 @@ for (const file of files) {
     }
     if (UNICODE_ELLIPSIS_RE.test(line)) {
       violations.push(rel + ":" + String(i + 1) + ": forbidden ellipsis entity or character detected");
+    }
+    for (const rule of POLICY_FORBIDDEN_PATTERNS) {
+      if (rule.re.test(line)) {
+        violations.push(rel + ":" + String(i + 1) + ": " + rule.msg);
+      }
     }
     // Check literal three-dot sequences directly in HTML, CSS, SVG, JSON, TXT, MD
     if (ext !== ".js" && ext !== ".mjs" && ext !== ".cjs" && ext !== ".ts") {

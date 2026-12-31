@@ -5,9 +5,9 @@
 import { jsonResponse, limitReadText } from "./security";
 import { socketHttpsRequest } from "./socket-http";
 
-const CATALOG_UPSTREAM_URL = "https://dgcosenza.github.io/catalog.json";
-const CATALOG_CACHE_KEY = "https://cache.fnxlabs.internal/api/catalog-v1";
-const RELEASES_CACHE_KEY = "https://cache.fnxlabs.internal/api/releases-v3";
+const CATALOG_UPSTREAM_URL = "https://catalog.fnxlabs.net.ar/catalog.json";
+const CATALOG_CACHE_KEY = "https://cache.fnxlabs.internal/api/catalog-v2";
+const RELEASES_CACHE_KEY = "https://cache.fnxlabs.internal/api/releases-v4";
 
 interface ProjectReleaseInfo {
   repo: string;
@@ -39,16 +39,16 @@ const FALLBACK_PROJECTS: Record<"cupo" | "ignis" | "korvus", ProjectReleaseInfo>
   },
   ignis: {
     repo: "dgcosenza/ignis",
-    version: "v1.3.0",
-    tag: "v1.3.0",
-    name: "Ignis v1.3.0",
-    description: "Hardened zero-CVE homelab startpage with native OpenSSL Argon2id + persistent SQLite login, live online/offline ping, and 10 Midnight themes.",
-    published_at: "2026-12-27T07:06:24Z",
+    version: "v1.3.2",
+    tag: "v1.3.2",
+    name: "Ignis v1.3.2",
+    description: "Hardened zero-CVE homelab startpage with native OpenSSL Argon2id + persistent SQLite login, SSRF guard, live online/offline ping, and 10 Midnight themes.",
+    published_at: "2026-12-29T03:32:14Z",
     stars: 0,
     forks: 0,
     license: "MIT",
     url: "https://github.com/dgcosenza/ignis",
-    release_url: "https://github.com/dgcosenza/ignis/releases/tag/v1.3.0"
+    release_url: "https://github.com/dgcosenza/ignis/releases/tag/v1.3.2"
   },
   korvus: {
     repo: "dgcosenza/korvus",

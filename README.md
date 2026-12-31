@@ -9,9 +9,9 @@ Every application is served on its dedicated custom domain with zero `workers.de
 | Custom Domain | App Slug | Purpose |
 | --- | --- | --- |
 | `check.fnxlabs.net.ar` | `check` | Live HTTP security headers, HTTPS transport, DNSSEC, SPF, DMARC, DKIM, MX, and CAA auditor |
-| `status.fnxlabs.net.ar` | `status` | Out-of-band 15-minute Cloudflare Cron uptime monitor for 9 FNX Labs websites and registries |
+| `status.fnxlabs.net.ar` | `status` | Out-of-band 15-minute Cloudflare Cron uptime monitor for 13 FNX Labs websites, community platforms, and registries |
 | `ignis-demo.fnxlabs.net.ar` | `ignis` | Ignis homelab startpage showcase and interactive Midnight theme preview |
-| `audit.fnxlabs.net.ar` | `audit` | Static Dockerfile and Docker Compose hardening precheck plus written audit intake (zero calls) |
+| `audit.fnxlabs.net.ar` | `audit` | Static Dockerfile and Docker Compose hardening precheck plus async written email audit intake |
 | `compose.fnxlabs.net.ar` | `compose` | Hardened digest-pinned Docker Compose generator backed by the live FNX Labs container catalog |
 | `korvus.fnxlabs.net.ar` | `korvus` | Korvus read-only Kubernetes orphan detector showcase and report explorer |
 | `cupo.fnxlabs.net.ar` | `cupo` | Cupo free MIT open-source AI quota monitor directory across 46+ providers |
@@ -24,7 +24,7 @@ Every application is served on its dedicated custom domain with zero `workers.de
 - `GET /api/health` - Service liveness check
 - `GET /api/check?domain=<host>` - Live HTTPS headers, DNSSEC (DoH `do=1`), and email auth audit (rate-limited `30/min`)
 - `GET /api/status` - Latest 48 edge probes per target from D1 (`status_checks`), updated every 15 minutes by Cron
-- `GET /api/catalog` - Cached proxy for `https://dgcosenza.github.io/catalog.json` (15-min edge TTL)
+- `GET /api/catalog` - Cached proxy for `https://catalog.fnxlabs.net.ar/catalog.json` (15-min edge TTL)
 - `GET /api/releases` - Cached GitHub metadata for `cupo`, `ignis`, and `korvus` with static fallback on rate limits
 - `POST /api/audit/precheck` - Static security analyzer for `Dockerfile` and `docker-compose.yml`
 - `POST /api/audit/submit` - Written audit intake persisted to D1 `audit_requests` (honeypot + `5/hour` rate limit)
