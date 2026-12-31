@@ -1,4 +1,4 @@
-import { initShell, escapeHtml, copyText, apiJson } from '/shared/shell.js?v=20261231b';
+import { initShell, escapeHtml, copyText, apiJson } from '/shared/shell.js?v=20261231c';
 
 const PRESETS = {
   'self-hosted': ['ignis', 'nginx', 'syncthing', 'pihole'],

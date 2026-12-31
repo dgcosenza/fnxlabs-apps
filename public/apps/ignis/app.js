@@ -1,4 +1,4 @@
-import { initShell, escapeHtml, copyText } from '/shared/shell.js?v=20261231b';
+import { initShell, escapeHtml, copyText } from '/shared/shell.js?v=20261231c';
 import {
   IGNIS_THEMES,
   DEFAULT_THEME_ID,

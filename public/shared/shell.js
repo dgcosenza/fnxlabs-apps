@@ -35,7 +35,8 @@ const SHELL_STRINGS = {
     copiedWallet: "BEP20 Copied",
     copied: "Copied",
     source: "Source",
-    contact: "Email"
+    contact: "Email",
+    backToTop: "Back to top"
   },
   es: {
     skip: "Ir al contenido principal",
@@ -52,7 +53,8 @@ const SHELL_STRINGS = {
     copiedWallet: "BEP20 Copiado",
     copied: "Copiado",
     source: "Codigo",
-    contact: "Correo"
+    contact: "Correo",
+    backToTop: "Volver arriba"
   }
 };
 
@@ -465,6 +467,159 @@ function createThemeIcon(kind) {
   return svg;
 }
 
+function createChevronUpIcon() {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("width", "20");
+  svg.setAttribute("height", "20");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "2.25");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+
+  const poly = document.createElementNS(ns, "polyline");
+  poly.setAttribute("points", "18 15 12 9 6 15");
+  svg.appendChild(poly);
+  return svg;
+}
+
+function initBackToTop(headerEl) {
+  const existing = document.querySelector(".fnx-back-to-top");
+  if (existing) {
+    return existing;
+  }
+
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "fnx-back-to-top";
+  const initialLabel = (SHELL_STRINGS[currentLang] || SHELL_STRINGS.en).backToTop;
+  btn.setAttribute("aria-label", initialLabel);
+  btn.setAttribute("title", initialLabel);
+  btn.setAttribute("aria-hidden", "true");
+  btn.setAttribute("tabindex", "-1");
+  btn.appendChild(createChevronUpIcon());
+  document.body.appendChild(btn);
+
+  function focusTopLandmark() {
+    const target = headerEl || document.querySelector("header, main, #main-content") || document.body;
+    if (!target || typeof target.focus !== "function") {
+      return;
+    }
+    const addedTabindex = !target.hasAttribute("tabindex");
+    if (addedTabindex) {
+      target.setAttribute("tabindex", "-1");
+      target.addEventListener("blur", () => {
+        target.removeAttribute("tabindex");
+      }, { once: true });
+    }
+    try {
+      target.focus({ preventScroll: true });
+    } catch {
+      target.focus();
+    }
+  }
+
+  const THRESHOLD = 160;
+  let scrollOpId = 0;
+  let isProgrammaticScroll = false;
+
+  function syncVisibility() {
+    const visible = window.scrollY > THRESHOLD;
+    if (!visible && document.activeElement === btn) {
+      focusTopLandmark();
+    }
+    btn.classList.toggle("is-visible", visible);
+    btn.setAttribute("aria-hidden", visible ? "false" : "true");
+    btn.setAttribute("tabindex", visible ? "0" : "-1");
+  }
+
+  function stopScroll() {
+    if (!isProgrammaticScroll) {
+      return;
+    }
+    scrollOpId += 1;
+    isProgrammaticScroll = false;
+    window.scrollTo({ top: window.scrollY, behavior: "instant" });
+  }
+
+  function scrollToTopAsync() {
+    const result = window.scrollTo({ top: 0, behavior: "smooth" });
+    if (result instanceof Promise) {
+      return result;
+    }
+    return new Promise((resolve) => {
+      let timerId = 0;
+      const finish = () => {
+        window.clearTimeout(timerId);
+        window.removeEventListener("scrollend", finish);
+        window.removeEventListener("scroll", onScroll);
+        resolve();
+      };
+      const onScroll = () => {
+        window.clearTimeout(timerId);
+        if (window.scrollY <= 0) {
+          finish();
+          return;
+        }
+        timerId = window.setTimeout(finish, 120);
+      };
+      window.addEventListener("scrollend", finish, { once: true });
+      window.addEventListener("scroll", onScroll, { passive: true });
+      timerId = window.setTimeout(finish, 120);
+    });
+  }
+
+  ["wheel", "touchstart", "keydown"].forEach((evtName) => {
+    window.addEventListener(evtName, stopScroll, { passive: true });
+  });
+
+  window.addEventListener("scroll", syncVisibility, { passive: true });
+  window.addEventListener("pageshow", () => {
+    window.requestAnimationFrame(syncVisibility);
+  }, { passive: true });
+
+  btn.addEventListener("focusout", (ev) => {
+    if (btn.getAttribute("aria-hidden") === "true" && !ev.relatedTarget) {
+      focusTopLandmark();
+    }
+  });
+
+  btn.addEventListener("click", async (ev) => {
+    const viaKeyboard = ev.detail === 0;
+    const opId = ++scrollOpId;
+    const reduced = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+    if (reduced || window.scrollY <= 0) {
+      isProgrammaticScroll = false;
+      window.scrollTo({ top: 0, behavior: "instant" });
+      if (viaKeyboard) {
+        focusTopLandmark();
+      }
+      return;
+    }
+
+    isProgrammaticScroll = true;
+    try {
+      await scrollToTopAsync();
+    } finally {
+      if (opId === scrollOpId) {
+        isProgrammaticScroll = false;
+      }
+    }
+
+    if (opId === scrollOpId && viaKeyboard) {
+      focusTopLandmark();
+    }
+  });
+
+  window.requestAnimationFrame(syncVisibility);
+  return btn;
+}
+
 export function initShell(options) {
   const opts = options ? Object.assign({}, options) : {};
   const appId = opts.appId || opts.app || "";
@@ -719,6 +874,8 @@ export function initShell(options) {
     document.body.appendChild(footer);
   }
 
+  const backToTopBtn = initBackToTop(header);
+
   function syncShellStrings(lang) {
     const dict = SHELL_STRINGS[lang] || SHELL_STRINGS.en;
     const skipEl = document.querySelector(".fnx-skip-link");
@@ -742,6 +899,10 @@ export function initShell(options) {
     dynamicFooterLinks.forEach((entry) => {
       entry.el.textContent = dict[entry.key];
     });
+    if (backToTopBtn) {
+      backToTopBtn.setAttribute("aria-label", dict.backToTop);
+      backToTopBtn.setAttribute("title", dict.backToTop);
+    }
     syncThemeButton();
   }
 
