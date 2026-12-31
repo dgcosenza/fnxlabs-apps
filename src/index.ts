@@ -13,7 +13,7 @@ import { handleStatus, runStatusSweep } from "./api/status";
 export const HOST_TO_APP: Readonly<Record<string, string>> = Object.freeze({
   "check.fnxlabs.net.ar": "check",
   "status.fnxlabs.net.ar": "status",
-  "ignis.fnxlabs.net.ar": "ignis",
+  "ignis-demo.fnxlabs.net.ar": "ignis",
   "audit.fnxlabs.net.ar": "audit",
   "compose.fnxlabs.net.ar": "compose",
   "korvus.fnxlabs.net.ar": "korvus",

@@ -10,7 +10,7 @@ Every application is served on its dedicated custom domain with zero `workers.de
 | --- | --- | --- |
 | `check.fnxlabs.net.ar` | `check` | Live HTTP security headers, HTTPS transport, DNSSEC, SPF, DMARC, DKIM, MX, and CAA auditor |
 | `status.fnxlabs.net.ar` | `status` | Out-of-band 15-minute Cloudflare Cron uptime monitor for 9 FNX Labs websites and registries |
-| `ignis.fnxlabs.net.ar` | `ignis` | Ignis homelab startpage showcase and interactive Midnight theme preview |
+| `ignis-demo.fnxlabs.net.ar` | `ignis` | Ignis homelab startpage showcase and interactive Midnight theme preview |
 | `audit.fnxlabs.net.ar` | `audit` | Static Dockerfile and Docker Compose hardening precheck plus written audit intake (zero calls) |
 | `compose.fnxlabs.net.ar` | `compose` | Hardened digest-pinned Docker Compose generator backed by the live FNX Labs container catalog |
 | `korvus.fnxlabs.net.ar` | `korvus` | Korvus read-only Kubernetes orphan detector showcase and report explorer |

@@ -672,7 +672,7 @@ describe("Host routing map for all 10 subdomains", () => {
     const expected: Array<[string, string]> = [
       ["check.fnxlabs.net.ar", "check"],
       ["status.fnxlabs.net.ar", "status"],
-      ["ignis.fnxlabs.net.ar", "ignis"],
+      ["ignis-demo.fnxlabs.net.ar", "ignis"],
       ["audit.fnxlabs.net.ar", "audit"],
       ["compose.fnxlabs.net.ar", "compose"],
       ["korvus.fnxlabs.net.ar", "korvus"],
@@ -696,6 +696,7 @@ describe("Host routing map for all 10 subdomains", () => {
       resolveAppSlug(new URL("http://127.0.0.1:8787/app.js"), "http://127.0.0.1:8787/?app=cupo")
     ).toBe("cupo");
     expect(resolveAppSlug(new URL("https://unknown.example.com/"))).toBeNull();
+    expect(resolveAppSlug(new URL("https://ignis.fnxlabs.net.ar/"))).toBeNull();
     expect(buildAssetPath("check", "/../../etc/passwd")).toBeNull();
   });
 });

@@ -35,7 +35,7 @@
   "routes": [
     { "pattern": "check.fnxlabs.net.ar", "custom_domain": true },
     { "pattern": "status.fnxlabs.net.ar", "custom_domain": true },
-    { "pattern": "ignis.fnxlabs.net.ar", "custom_domain": true },
+    { "pattern": "ignis-demo.fnxlabs.net.ar", "custom_domain": true },
     { "pattern": "audit.fnxlabs.net.ar", "custom_domain": true },
     { "pattern": "compose.fnxlabs.net.ar", "custom_domain": true },
     { "pattern": "korvus.fnxlabs.net.ar", "custom_domain": true },
