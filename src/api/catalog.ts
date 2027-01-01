@@ -23,7 +23,7 @@ interface ProjectReleaseInfo {
   release_url: string;
 }
 
-const FALLBACK_PROJECTS: Record<"cupo" | "ignis" | "korvus", ProjectReleaseInfo> = {
+export const FALLBACK_PROJECTS: Record<"cupo" | "ignis" | "korvus", ProjectReleaseInfo> = {
   cupo: {
     repo: "dgcosenza/cupo",
     version: "v1.0.0",
@@ -39,16 +39,16 @@ const FALLBACK_PROJECTS: Record<"cupo" | "ignis" | "korvus", ProjectReleaseInfo>
   },
   ignis: {
     repo: "dgcosenza/ignis",
-    version: "v1.3.2",
-    tag: "v1.3.2",
-    name: "Ignis v1.3.2",
-    description: "Hardened zero-CVE homelab startpage with native OpenSSL Argon2id + persistent SQLite login, SSRF guard, live online/offline ping, and 10 Midnight themes.",
-    published_at: "2026-12-29T03:32:14Z",
+    version: "v1.4.1",
+    tag: "v1.4.1",
+    name: "Ignis v1.4.1",
+    description: "Hardened zero-CVE homelab startpage with native OpenSSL Argon2id + SQLite login, optional Passkeys and 2FA TOTP, configurable login branding, SSRF guard, live ping, and 10 Midnight themes.",
+    published_at: "2026-12-31T22:33:44Z",
     stars: 0,
     forks: 0,
     license: "MIT",
     url: "https://github.com/dgcosenza/ignis",
-    release_url: "https://github.com/dgcosenza/ignis/releases/tag/v1.3.2"
+    release_url: "https://github.com/dgcosenza/ignis/releases/tag/v1.4.1"
   },
   korvus: {
     repo: "dgcosenza/korvus",

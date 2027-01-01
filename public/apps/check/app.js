@@ -1,4 +1,4 @@
-import { initShell, escapeHtml, copyText, apiJson, getLang, onLangChange } from '/shared/shell.js?v=20261231c';
+import { initShell, escapeHtml, copyText, apiJson, getLang, onLangChange } from '/shared/shell.js?v=20270101a';
 
 const RING_CIRCUMFERENCE = 364.42;
 

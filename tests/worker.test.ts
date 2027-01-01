@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import worker, { HOST_TO_APP, buildAssetPath, resolveAppSlug } from "../src/index";
+import { FALLBACK_PROJECTS } from "../src/api/catalog";
 import { analyzeManifest } from "../src/api/audit";
 import {
   computeCheckReport,
@@ -1013,5 +1014,12 @@ describe("Worker fetch integration with mock D1 and ASSETS", () => {
     const crlfData = (await crlfAudit.json()) as { mailto_url: string };
     expect(crlfData.mailto_url).not.toContain("%0D");
     expect(crlfData.mailto_url).toContain("Container%20Hardening");
+  });
+
+  it("keeps Ignis fallback release metadata pinned to v1.4.1", () => {
+    expect(FALLBACK_PROJECTS.ignis.version).toBe("v1.4.1");
+    expect(FALLBACK_PROJECTS.ignis.tag).toBe("v1.4.1");
+    expect(FALLBACK_PROJECTS.ignis.name).toBe("Ignis v1.4.1");
+    expect(FALLBACK_PROJECTS.ignis.release_url).toBe("https://github.com/dgcosenza/ignis/releases/tag/v1.4.1");
   });
 });

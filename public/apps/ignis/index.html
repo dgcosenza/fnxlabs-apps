@@ -3,18 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ignis v1.3.2 Interactive Sandbox Demo - FNX Labs</title>
-  <meta name="description" content="Live interactive sandbox demo of Ignis v1.3.2, the categorized self-hosted dashboard by FNX Labs featuring native OpenSSL Argon2id + SQLite login, SSRF protection, live online/offline ping, 10 Midnight Collection themes, and HSL + WCAG token engine.">
+  <title>Ignis v1.4.1 Interactive Sandbox Demo - FNX Labs</title>
+  <meta name="description" content="Live interactive sandbox demo of Ignis v1.4.1, the categorized self-hosted dashboard by FNX Labs featuring native OpenSSL Argon2id + SQLite login, optional Passkeys and 2FA TOTP, configurable login branding, SSRF protection, live online/offline ping, 10 Midnight Collection themes, and HSL + WCAG token engine.">
   <meta name="theme-color" content="#0B1020" id="meta-theme-color">
   <meta name="color-scheme" content="dark light">
   <link rel="canonical" href="https://ignis-demo.fnxlabs.net.ar/">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="icon" href="/favicon.ico">
   <script src="/shared/theme-init.js?v=20261227b"></script>
-  <link rel="stylesheet" href="/shared/fnx.css?v=20261231c">
-  <link rel="stylesheet" href="./style.css?v=20261227c">
+  <link rel="stylesheet" href="/shared/fnx.css?v=20270101a">
+  <link rel="stylesheet" href="./style.css?v=20270101a">
 </head>
 <body class="ignis-body">
+  <div id="top" class="fnx-top-anchor" tabindex="-1"></div>
   <div id="fnx-header"></div>
 
   <section class="sandbox-banner" aria-label="Ignis sandbox toolbar">
@@ -26,7 +27,7 @@
           </svg>
         </span>
         <div class="sandbox-title-wrap">
-          <span class="sandbox-title">Ignis v1.3.2</span>
+          <span class="sandbox-title">Ignis v1.4.1</span>
           <span class="sandbox-badge">Interactive Sandbox Demo</span>
         </div>
       </div>
@@ -202,7 +203,7 @@
     </section>
     <section class="ignis-oss-strip" aria-label="Ignis open source project links">
       <div class="oss-strip-left">
-        <span class="footer-brand">Ignis v1.3.2</span>
+        <span class="footer-brand">Ignis v1.4.1</span>
         <span class="footer-sep" aria-hidden="true">/</span>
         <span>MIT free open-source self-hosted dashboard with native OpenSSL Argon2id + SQLite auth and live online/offline ping (voluntary donations only, zero telemetry)</span>
       </div>
@@ -276,6 +277,12 @@
 
   <div class="ignis-toast" id="ignis-toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="./app.js?v=20261231c"></script>
+  <button type="button" id="ignis-back-to-top" class="fnx-back-to-top ignis-back-to-top" aria-label="Back to top" title="Back to top" aria-hidden="true" tabindex="-1">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <polyline points="18 15 12 9 6 15"></polyline>
+    </svg>
+  </button>
+
+  <script type="module" src="./app.js?v=20270101a"></script>
 </body>
 </html>

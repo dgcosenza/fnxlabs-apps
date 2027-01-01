@@ -101,6 +101,7 @@ html[data-theme="light"] {
 }
 
 body {
+  position: relative;
   margin: 0;
   min-height: 100vh;
   display: flex;
@@ -902,7 +903,7 @@ pre.fnx-code {
   margin-top: auto;
   background: var(--surface);
   border-top: 1px solid var(--border);
-  padding: 1.5rem 0 4.75rem;
+  padding: 1.5rem 0 calc(4.75rem + env(safe-area-inset-bottom, 0px));
   font-size: 0.82rem;
   color: var(--muted);
 }
@@ -1000,6 +1001,24 @@ pre.fnx-code {
 }
 
 /* Scroll-position-aware Back to Top control */
+.fnx-top-anchor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+}
+
+.fnx-scroll-sentinel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 160px;
+  pointer-events: none;
+  visibility: hidden;
+}
+
 .fnx-back-to-top {
   position: fixed;
   right: 20px;
