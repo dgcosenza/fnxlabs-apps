@@ -1,6 +1,166 @@
-import { initShell, escapeHtml, copyText } from '/shared/shell.js?v=20270101a';
+import { initShell, escapeHtml, copyText, getLang, onLangChange } from '/shared/shell.js?v=20270101b';
 
 const CLUSTER_SCOPE_LABEL = '(cluster-scoped)';
+
+const I18N = {
+  en: {
+    pageTitle: 'Korvus Playground - Kubernetes Orphaned Resource Visualizer & FinOps',
+    metaDesc: '100% client-side Kubernetes orphaned resource visualizer and FinOps waste estimator for Korvus v1.0.0. Inspect korvus all -o json reports with zero data leaving your browser.',
+    clusterScopeLabel: '(cluster-scoped)',
+    emptyReportMode: 'Empty report',
+    invalidJsonPrefix: 'Invalid JSON syntax: ',
+    unableToParse: 'Unable to parse input.',
+    expectedJsonObject: 'Expected a JSON object produced by korvus all -o json (keyed by namespace or resource kind).',
+    modeGrouped: 'Korvus --group-by resource',
+    modeDefault: 'Korvus JSON',
+    modeWithReasons: ' (--show-reason)',
+    modePlain: ' (plain format)',
+    allNamespacesOption: 'All namespaces ({count})',
+    allKindsOption: 'All kinds ({count})',
+    kpiFinalizers: '{count} stuck waiting on finalizers',
+    kpiClusterScoped: '{count} cluster-scoped',
+    kpiPlusCluster: 'Plus {count} cluster-scoped objects',
+    kpiNamespacedOnly: 'Namespaced workloads and configs',
+    kpiKindsSub: 'Of 24 resource types supported',
+    kpiWasteAnnual: '{usd} annualized estimate',
+    chartEmpty: 'No orphaned resources loaded. Paste Korvus JSON or load the sample cluster.',
+    chartAria: 'Horizontal bar chart breakdown',
+    chartBarAria: 'Filter by {label}: {count} resources',
+    perMonth: '/mo',
+    kindSingular: 'kind',
+    kindPlural: 'kinds',
+    scopeSingular: 'scope',
+    scopePlural: 'scopes',
+    tableCount: '{shown} of {total} resources',
+    emptyNoReport: 'No orphaned resources in the current report. Load the realistic sample or paste korvus all -o json output.',
+    emptyNoMatch: 'No resources match the active search or dropdown filters.',
+    copyDryRun: 'Copy Dry-Run',
+    markUsed: 'Mark Used',
+    copyDryRunAria: 'Copy dry-run command for {name}',
+    markUsedAria: 'Copy korvus/used=true label command for {name}',
+    hideJsonEditor: 'Hide JSON Editor',
+    clearPasteOwn: 'Clear / Paste Your Own',
+    statusLoadedRealistic: 'Loaded realistic sample cluster (--show-reason): {count} resources across {scopes} scopes',
+    statusLoadedPlain: 'Loaded plain Korvus JSON sample: {count} resources across {scopes} scopes',
+    statusLoadedFile: 'Loaded file {file}: {count} resources across {scopes} scopes',
+    statusParsed: 'Parsed {mode}: {count} resources across {scopes} scopes',
+    statusEditorCleared: 'Editor cleared. Paste JSON from korvus all -o json and click Analyze JSON.',
+    statusClearedJson: 'Cleared JSON editor.',
+    statusReadFileError: 'Failed to read selected JSON file.',
+    copiedCli: 'Copied CLI',
+    copied: 'Copied',
+    announceExportCsv: 'Exported {count} rows to CSV',
+    announceCopiedCapture: 'Copied Korvus JSON capture command',
+    announceResetCosts: 'Reset FinOps unit costs to default values',
+    announceResetFilters: 'Reset all resource table filters',
+    announceCopiedCmd: 'Copied command: {cmd}',
+    announceCopiedQuickstart: 'Copied quickstart command',
+    defaultReasonUnknown: 'Reported unused by Korvus'
+  },
+  es: {
+    pageTitle: 'Laboratorio Korvus - Visualizador de Recursos Huérfanos de Kubernetes y FinOps',
+    metaDesc: 'Visualizador de recursos huérfanos de Kubernetes y estimador FinOps 100% en el navegador para Korvus v1.0.0. Inspecciona reportes de korvus all -o json sin enviar ningún dato fuera de tu navegador.',
+    clusterScopeLabel: '(nivel de clúster)',
+    emptyReportMode: 'Reporte vacío',
+    invalidJsonPrefix: 'Sintaxis JSON inválida: ',
+    unableToParse: 'No se pudo analizar la entrada.',
+    expectedJsonObject: 'Se esperaba un objeto JSON generado por korvus all -o json (agrupado por namespace o tipo de recurso).',
+    modeGrouped: 'Korvus --group-by resource',
+    modeDefault: 'JSON de Korvus',
+    modeWithReasons: ' (--show-reason)',
+    modePlain: ' (formato simple)',
+    allNamespacesOption: 'Todos los namespaces ({count})',
+    allKindsOption: 'Todos los tipos ({count})',
+    kpiFinalizers: '{count} bloqueados esperando finalizers',
+    kpiClusterScoped: '{count} a nivel de clúster',
+    kpiPlusCluster: 'Más {count} objetos a nivel de clúster',
+    kpiNamespacedOnly: 'Cargas y configuraciones en namespaces',
+    kpiKindsSub: 'De 24 tipos de recursos soportados',
+    kpiWasteAnnual: '{usd} estimado anualizado',
+    chartEmpty: 'No hay recursos huérfanos cargados. Pega JSON de Korvus o carga el clúster de ejemplo.',
+    chartAria: 'Gráfico horizontal de barras por desglose',
+    chartBarAria: 'Filtrar por {label}: {count} recursos',
+    perMonth: '/mes',
+    kindSingular: 'tipo',
+    kindPlural: 'tipos',
+    scopeSingular: 'ámbito',
+    scopePlural: 'ámbitos',
+    tableCount: '{shown} de {total} recursos',
+    emptyNoReport: 'No hay recursos huérfanos en el reporte actual. Carga el ejemplo realista o pega la salida de korvus all -o json.',
+    emptyNoMatch: 'Ningún recurso coincide con la búsqueda o los filtros activos.',
+    copyDryRun: 'Copiar Dry-Run',
+    markUsed: 'Marcar Usado',
+    copyDryRunAria: 'Copiar comando dry-run para {name}',
+    markUsedAria: 'Copiar comando de etiqueta korvus/used=true para {name}',
+    hideJsonEditor: 'Ocultar Editor JSON',
+    clearPasteOwn: 'Limpiar / Pegar Propio',
+    statusLoadedRealistic: 'Clúster de ejemplo realista cargado (--show-reason): {count} recursos en {scopes} ámbitos',
+    statusLoadedPlain: 'Ejemplo JSON simple de Korvus cargado: {count} recursos en {scopes} ámbitos',
+    statusLoadedFile: 'Archivo {file} cargado: {count} recursos en {scopes} ámbitos',
+    statusParsed: 'Analizado {mode}: {count} recursos en {scopes} ámbitos',
+    statusEditorCleared: 'Editor limpio. Pega JSON de korvus all -o json y haz clic en Analizar JSON.',
+    statusClearedJson: 'Editor JSON limpiado.',
+    statusReadFileError: 'No se pudo leer el archivo JSON seleccionado.',
+    copiedCli: 'CLI Copiado',
+    copied: 'Copiado',
+    announceExportCsv: 'Se exportaron {count} filas a CSV',
+    announceCopiedCapture: 'Comando de captura JSON de Korvus copiado',
+    announceResetCosts: 'Costos unitarios FinOps restablecidos a valores predeterminados',
+    announceResetFilters: 'Todos los filtros de la tabla de recursos fueron restablecidos',
+    announceCopiedCmd: 'Comando copiado: {cmd}',
+    announceCopiedQuickstart: 'Comando de inicio rápido copiado',
+    defaultReasonUnknown: 'Reportado sin uso por Korvus'
+  }
+};
+
+const DEFAULT_REASONS_ES = {
+  configmap: 'ConfigMap no está referenciado por ningún Pod, volumen ni envFrom',
+  secret: 'Secret no está referenciado por ningún Pod, ServiceAccount, Ingress TLS ni PV',
+  service: 'Service no tiene endpoints listos',
+  serviceaccount: 'ServiceAccount no es usado por Pods, RoleBindings ni ClusterRoleBindings',
+  deployment: 'Deployment tiene 0 réplicas',
+  statefulset: 'StatefulSet tiene 0 réplicas',
+  daemonset: 'DaemonSet tiene 0 pods programados',
+  replicaset: 'ReplicaSet tiene 0 réplicas',
+  pod: 'Pod está en estado Evicted, Failed o CrashLoopBackOff',
+  job: 'Job finalizado, suspendido o superó el límite de reintentos',
+  hpa: 'HPA referencia un Deployment o StatefulSet inexistente',
+  pdb: 'PDB no coincide con ningún Deployment, StatefulSet ni Pod activo',
+  ingress: 'El Service backend del Ingress no existe',
+  networkpolicy: 'El podSelector de NetworkPolicy no coincide con ningún Pod',
+  pvc: 'PVC no está montado en ningún Pod',
+  pv: 'PersistentVolume está en estado Released o Available sin enlazar',
+  storageclass: 'StorageClass no es usado por ningún PV ni PVC',
+  volumeattachment: 'VolumeAttachment referencia un Node, PV o CSIDriver inexistente',
+  priorityclass: 'PriorityClass no está referenciado por ningún Pod',
+  role: 'Role no está referenciado por ningún RoleBinding',
+  rolebinding: 'RoleBinding referencia un Role, ClusterRole o ServiceAccount inexistente',
+  clusterrole: 'ClusterRole no es usado por ningún enlace ni regla de agregación',
+  clusterrolebinding: 'ClusterRoleBinding referencia un ClusterRole o ServiceAccount inexistente',
+  crd: 'CustomResourceDefinition tiene cero instancias de recursos personalizados'
+};
+
+function t(key, vars) {
+  const dict = I18N[state.lang] || I18N.en;
+  let str = dict[key] !== undefined ? dict[key] : (I18N.en[key] || key);
+  if (vars) {
+    Object.keys(vars).forEach(function (k) {
+      str = str.split('{' + k + '}').join(String(vars[k]));
+    });
+  }
+  return str;
+}
+
+function formatScopeLabel(nsDisplay) {
+  return nsDisplay === CLUSTER_SCOPE_LABEL ? t('clusterScopeLabel') : nsDisplay;
+}
+
+function getItemReason(item) {
+  if (!item.hasExplicitReason && state.lang === 'es') {
+    return DEFAULT_REASONS_ES[item.kindKey] || t('defaultReasonUnknown');
+  }
+  return item.reason;
+}
 
 const DEFAULT_COSTS = {
   storage: 18,
@@ -402,6 +562,7 @@ const PLAIN_SAMPLE = {
 };
 
 const state = {
+  lang: 'en',
   items: [],
   costs: Object.assign({}, DEFAULT_COSTS),
   filters: {
@@ -410,7 +571,8 @@ const state = {
     kind: '',
     sort: 'cost-desc'
   },
-  inputVisible: false
+  inputVisible: false,
+  lastStatus: null
 };
 
 const els = {
@@ -501,7 +663,7 @@ function normalizeNamespace(rawNs, kindInfo) {
 function parseKorvusJson(rawText) {
   const trimmed = String(rawText || '').trim();
   if (!trimmed) {
-    return { ok: true, items: [], mode: 'Empty report' };
+    return { ok: true, items: [], groupedByResource: false, sawReasonObjects: false, empty: true };
   }
 
   let parsed;
@@ -510,14 +672,14 @@ function parseKorvusJson(rawText) {
   } catch (err) {
     return {
       ok: false,
-      error: 'Invalid JSON syntax: ' + (err && err.message ? err.message : 'Unable to parse input.')
+      error: t('invalidJsonPrefix') + (err && err.message ? err.message : t('unableToParse'))
     };
   }
 
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
     return {
       ok: false,
-      error: 'Expected a JSON object produced by korvus all -o json (keyed by namespace or resource kind).'
+      error: t('expectedJsonObject')
     };
   }
 
@@ -596,9 +758,7 @@ function parseKorvusJson(rawText) {
     }
   }
 
-  const modeLabel = (groupedByResource ? 'Korvus --group-by resource' : 'Korvus JSON') +
-    (sawReasonObjects ? ' (--show-reason)' : ' (plain format)');
-  return { ok: true, items: items, mode: modeLabel };
+  return { ok: true, items: items, groupedByResource: groupedByResource, sawReasonObjects: sawReasonObjects, empty: false };
 }
 
 function getItemMonthlyCost(item) {
@@ -668,15 +828,15 @@ function populateFilterDropdowns() {
     state.filters.kind = '';
   }
 
-  const nsOptions = ['<option value="">All namespaces (' + namespaces.length + ')</option>'];
+  const nsOptions = ['<option value="">' + escapeHtml(t('allNamespacesOption', { count: namespaces.length })) + '</option>'];
   for (let i = 0; i < namespaces.length; i += 1) {
     const ns = namespaces[i];
     const sel = state.filters.namespace === ns ? ' selected' : '';
-    nsOptions.push('<option value="' + escapeHtml(ns) + '"' + sel + '>' + escapeHtml(ns) + '</option>');
+    nsOptions.push('<option value="' + escapeHtml(ns) + '"' + sel + '>' + escapeHtml(formatScopeLabel(ns)) + '</option>');
   }
   els.filterNamespace.innerHTML = nsOptions.join('');
 
-  const kindOptions = ['<option value="">All kinds (' + kinds.length + ')</option>'];
+  const kindOptions = ['<option value="">' + escapeHtml(t('allKindsOption', { count: kinds.length })) + '</option>'];
   for (let i = 0; i < kinds.length; i += 1) {
     const entry = kinds[i];
     const sel = state.filters.kind === entry[0] ? ' selected' : '';
@@ -709,24 +869,24 @@ function renderKpis() {
 
   els.kpiTotal.textContent = String(total);
   els.kpiTotalSub.textContent = finalizerCount > 0
-    ? (finalizerCount + ' stuck waiting on finalizers')
-    : (clusterCount + ' cluster-scoped');
+    ? t('kpiFinalizers', { count: finalizerCount })
+    : t('kpiClusterScoped', { count: clusterCount });
 
   els.kpiNamespaces.textContent = String(nsSet.size);
   els.kpiNamespacesSub.textContent = clusterCount > 0
-    ? ('Plus ' + clusterCount + ' cluster-scoped objects')
-    : 'Namespaced workloads and configs';
+    ? t('kpiPlusCluster', { count: clusterCount })
+    : t('kpiNamespacedOnly');
 
   els.kpiKinds.textContent = String(kindSet.size);
-  els.kpiKindsSub.textContent = 'Of 24 resource types supported';
+  els.kpiKindsSub.textContent = t('kpiKindsSub');
 
   els.kpiWaste.textContent = formatUsd(monthlyWaste);
-  els.kpiWasteSub.textContent = formatUsd(monthlyWaste * 12) + ' annualized estimate';
+  els.kpiWasteSub.textContent = t('kpiWasteAnnual', { usd: formatUsd(monthlyWaste * 12) });
 }
 
 function renderHorizontalSvgChart(container, rows, barClass, activeKey, dataAttrName) {
   if (rows.length === 0) {
-    container.innerHTML = '<div class="chart-empty">No orphaned resources loaded. Paste Korvus JSON or load the sample cluster.</div>';
+    container.innerHTML = '<div class="chart-empty">' + escapeHtml(t('chartEmpty')) + '</div>';
     return;
   }
 
@@ -743,7 +903,7 @@ function renderHorizontalSvgChart(container, rows, barClass, activeKey, dataAttr
   const totalHeight = topPad + rows.length * rowHeight + 8;
 
   const svgParts = [
-    '<svg class="korvus-svg-chart" viewBox="0 0 ' + totalWidth + ' ' + totalHeight + '" role="img" aria-label="Horizontal bar chart breakdown">'
+    '<svg class="korvus-svg-chart" viewBox="0 0 ' + totalWidth + ' ' + totalHeight + '" role="img" aria-label="' + escapeHtml(t('chartAria')) + '">'
   ];
 
   for (let i = 0; i < rows.length; i += 1) {
@@ -753,10 +913,10 @@ function renderHorizontalSvgChart(container, rows, barClass, activeKey, dataAttr
     const isActive = activeKey && activeKey === row.key;
     const fillClass = isActive ? 'chart-bar-active' : barClass;
     const shortLabel = row.label.length > 18 ? (row.label.slice(0, 16) + '+') : row.label;
-    const valueText = row.count + ' (' + formatUsd(row.cost) + '/mo)';
+    const valueText = row.count + ' (' + formatUsd(row.cost) + t('perMonth') + ')';
 
     svgParts.push(
-      '<g class="chart-row-group" tabindex="0" role="button" aria-label="Filter by ' + escapeHtml(row.label) + ': ' + row.count + ' resources" ' + dataAttrName + '="' + escapeHtml(row.key) + '">' +
+      '<g class="chart-row-group" tabindex="0" role="button" aria-label="' + escapeHtml(t('chartBarAria', { label: row.label, count: row.count })) + '" ' + dataAttrName + '="' + escapeHtml(row.key) + '">' +
         '<text x="0" y="' + (y + 16) + '" class="chart-label">' + escapeHtml(shortLabel) + '</text>' +
         '<rect x="' + labelWidth + '" y="' + (y + 4) + '" width="' + barMaxWidth + '" height="18" rx="4" class="chart-bar-bg"></rect>' +
         '<rect x="' + labelWidth + '" y="' + (y + 4) + '" width="' + barW + '" height="18" rx="4" class="' + fillClass + '"></rect>' +
@@ -782,7 +942,7 @@ function renderCharts() {
     kPrev.cost += cost;
     kindTotals.set(item.kindKey, kPrev);
 
-    const nPrev = nsTotals.get(item.namespaceDisplay) || { key: item.namespaceDisplay, label: item.namespaceDisplay, count: 0, cost: 0 };
+    const nPrev = nsTotals.get(item.namespaceDisplay) || { key: item.namespaceDisplay, label: formatScopeLabel(item.namespaceDisplay), count: 0, cost: 0 };
     nPrev.count += 1;
     nPrev.cost += cost;
     nsTotals.set(item.namespaceDisplay, nPrev);
@@ -798,8 +958,8 @@ function renderCharts() {
     return b.cost - a.cost;
   });
 
-  els.chartKindMeta.textContent = kindRows.length + (kindRows.length === 1 ? ' kind' : ' kinds');
-  els.chartNsMeta.textContent = nsRows.length + (nsRows.length === 1 ? ' scope' : ' scopes');
+  els.chartKindMeta.textContent = kindRows.length + ' ' + (kindRows.length === 1 ? t('kindSingular') : t('kindPlural'));
+  els.chartNsMeta.textContent = nsRows.length + ' ' + (nsRows.length === 1 ? t('scopeSingular') : t('scopePlural'));
 
   renderHorizontalSvgChart(els.chartByKind, kindRows, 'chart-bar-kind', state.filters.kind, 'data-chart-kind');
   renderHorizontalSvgChart(els.chartByNamespace, nsRows, 'chart-bar-ns', state.filters.namespace, 'data-chart-ns');
@@ -818,8 +978,10 @@ function getFilteredItems() {
       item.kindDisplay,
       item.cliKind,
       item.namespaceDisplay,
+      formatScopeLabel(item.namespaceDisplay),
       item.name,
-      item.reason
+      item.reason,
+      getItemReason(item)
     ].join(' ').toLowerCase();
     return hay.indexOf(q) !== -1;
   });
@@ -845,12 +1007,10 @@ function getFilteredItems() {
 
 function renderTable() {
   const filtered = getFilteredItems();
-  els.tableCountPill.textContent = filtered.length + ' of ' + state.items.length + ' resources';
+  els.tableCountPill.textContent = t('tableCount', { shown: filtered.length, total: state.items.length });
 
   if (filtered.length === 0) {
-    const emptyMsg = state.items.length === 0
-      ? 'No orphaned resources in the current report. Load the realistic sample or paste korvus all -o json output.'
-      : 'No resources match the active search or dropdown filters.';
+    const emptyMsg = state.items.length === 0 ? t('emptyNoReport') : t('emptyNoMatch');
     els.resourceTbody.innerHTML = '<tr><td colspan="6" class="empty-cell">' + escapeHtml(emptyMsg) + '</td></tr>';
     return;
   }
@@ -861,18 +1021,20 @@ function renderTable() {
     const labelCmd = buildLabelCommand(item);
     const nsBadgeClass = item.clusterScoped ? 'fnx-badge fnx-badge-accent' : 'fnx-badge fnx-badge-muted';
     const reasonClass = item.isTerminating ? 'cell-reason cell-reason-warn' : 'cell-reason';
+    const shownReason = getItemReason(item);
+    const shownScope = formatScopeLabel(item.namespaceDisplay);
 
     return (
       '<tr>' +
         '<td><span class="fnx-badge ' + escapeHtml(item.badgeClass) + '">' + escapeHtml(item.kindDisplay) + '</span></td>' +
-        '<td><span class="' + nsBadgeClass + ' cell-mono">' + escapeHtml(item.namespaceDisplay) + '</span></td>' +
+        '<td><span class="' + nsBadgeClass + ' cell-mono">' + escapeHtml(shownScope) + '</span></td>' +
         '<td class="cell-mono cell-name">' + escapeHtml(item.name) + '</td>' +
-        '<td class="' + reasonClass + '">' + escapeHtml(item.reason) + '</td>' +
+        '<td class="' + reasonClass + '">' + escapeHtml(shownReason) + '</td>' +
         '<td class="col-num cell-cost">' + escapeHtml(formatUsd(cost)) + '</td>' +
         '<td>' +
           '<div class="action-group">' +
-            '<button type="button" class="fnx-btn fnx-btn-sm" data-copy-cmd="' + escapeHtml(dryRunCmd) + '" title="' + escapeHtml(dryRunCmd) + '" aria-label="Copy dry-run command for ' + escapeHtml(item.name) + '">Copy Dry-Run</button>' +
-            '<button type="button" class="fnx-btn fnx-btn-sm" data-copy-cmd="' + escapeHtml(labelCmd) + '" title="' + escapeHtml(labelCmd) + '" aria-label="Copy korvus/used=true label command for ' + escapeHtml(item.name) + '">Mark Used</button>' +
+            '<button type="button" class="fnx-btn fnx-btn-sm" data-copy-cmd="' + escapeHtml(dryRunCmd) + '" title="' + escapeHtml(dryRunCmd) + '" aria-label="' + escapeHtml(t('copyDryRunAria', { name: item.name })) + '">' + escapeHtml(t('copyDryRun')) + '</button>' +
+            '<button type="button" class="fnx-btn fnx-btn-sm" data-copy-cmd="' + escapeHtml(labelCmd) + '" title="' + escapeHtml(labelCmd) + '" aria-label="' + escapeHtml(t('markUsedAria', { name: item.name })) + '">' + escapeHtml(t('markUsed')) + '</button>' +
           '</div>' +
         '</td>' +
       '</tr>'
@@ -882,29 +1044,82 @@ function renderTable() {
   els.resourceTbody.innerHTML = rowsHtml.join('');
 }
 
+function renderStatusFromState() {
+  const st = state.lastStatus;
+  if (!st) return;
+  if (st.type === 'error') {
+    setParseStatus(st.message, true);
+    return;
+  }
+  if (st.type === 'read-error') {
+    setParseStatus(t('statusReadFileError'), true);
+    return;
+  }
+  if (st.type === 'editor-cleared') {
+    setParseStatus(t('statusEditorCleared'), false);
+    return;
+  }
+  if (st.type === 'cleared') {
+    setParseStatus(t('statusClearedJson'), false);
+    return;
+  }
+  if (st.type === 'sample-realistic') {
+    setParseStatus(t('statusLoadedRealistic', { count: st.count, scopes: st.scopes }), false);
+    return;
+  }
+  if (st.type === 'sample-plain') {
+    setParseStatus(t('statusLoadedPlain', { count: st.count, scopes: st.scopes }), false);
+    return;
+  }
+  if (st.type === 'file') {
+    setParseStatus(t('statusLoadedFile', { file: st.file, count: st.count, scopes: st.scopes }), false);
+    return;
+  }
+  if (st.type === 'parsed') {
+    const modeStr = st.empty
+      ? t('emptyReportMode')
+      : ((st.groupedByResource ? t('modeGrouped') : t('modeDefault')) + (st.sawReasonObjects ? t('modeWithReasons') : t('modePlain')));
+    setParseStatus(t('statusParsed', { mode: modeStr, count: st.count, scopes: st.scopes }), false);
+  }
+}
+
 function renderAll() {
   populateFilterDropdowns();
   renderKpis();
   renderCharts();
   renderTable();
+  renderStatusFromState();
 }
 
-function loadFromJsonText(rawText, sourceLabel) {
+function loadFromJsonText(rawText, sourceMeta) {
   const result = parseKorvusJson(rawText);
   if (!result.ok) {
-    setParseStatus(result.error, true);
+    state.lastStatus = { type: 'error', message: result.error };
+    renderStatusFromState();
     announce(result.error);
     return false;
   }
 
   state.items = result.items;
   const scopeCount = new Set(result.items.map(function (i) { return i.namespaceDisplay; })).size;
-  const label = sourceLabel
-    ? (sourceLabel + ': ' + result.items.length + ' resources across ' + scopeCount + ' scopes')
-    : ('Parsed ' + result.mode + ': ' + result.items.length + ' resources across ' + scopeCount + ' scopes');
-  setParseStatus(label, false);
+  if (sourceMeta && sourceMeta.type === 'sample-realistic') {
+    state.lastStatus = { type: 'sample-realistic', count: result.items.length, scopes: scopeCount };
+  } else if (sourceMeta && sourceMeta.type === 'sample-plain') {
+    state.lastStatus = { type: 'sample-plain', count: result.items.length, scopes: scopeCount };
+  } else if (sourceMeta && sourceMeta.type === 'file') {
+    state.lastStatus = { type: 'file', file: sourceMeta.file, count: result.items.length, scopes: scopeCount };
+  } else {
+    state.lastStatus = {
+      type: 'parsed',
+      empty: result.empty,
+      groupedByResource: result.groupedByResource,
+      sawReasonObjects: result.sawReasonObjects,
+      count: result.items.length,
+      scopes: scopeCount
+    };
+  }
   renderAll();
-  announce(label);
+  announce(els.parseStatus.textContent);
   return true;
 }
 
@@ -912,7 +1127,7 @@ function setInputPanelOpen(open) {
   state.inputVisible = open;
   els.inputPanel.classList.toggle('is-collapsed', !open);
   els.btnTogglePaste.setAttribute('aria-expanded', open ? 'true' : 'false');
-  els.btnTogglePaste.textContent = open ? 'Hide JSON Editor' : 'Clear / Paste Your Own';
+  els.btnTogglePaste.textContent = open ? t('hideJsonEditor') : t('clearPasteOwn');
 }
 
 function loadRealisticSample() {
@@ -922,7 +1137,7 @@ function loadRealisticSample() {
   state.filters.namespace = '';
   state.filters.kind = '';
   els.filterSearch.value = '';
-  loadFromJsonText(formatted, 'Loaded realistic sample cluster (--show-reason)');
+  loadFromJsonText(formatted, { type: 'sample-realistic' });
 }
 
 function loadPlainSample() {
@@ -932,7 +1147,7 @@ function loadPlainSample() {
   state.filters.namespace = '';
   state.filters.kind = '';
   els.filterSearch.value = '';
-  loadFromJsonText(formatted, 'Loaded plain Korvus JSON sample');
+  loadFromJsonText(formatted, { type: 'sample-plain' });
 }
 
 function exportFilteredCsv() {
@@ -970,7 +1185,7 @@ function exportFilteredCsv() {
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
-  announce('Exported ' + rows.length + ' rows to CSV');
+  announce(t('announceExportCsv', { count: rows.length }));
 }
 
 function syncCostInputs() {
@@ -991,7 +1206,7 @@ function bindEvents() {
       setInputPanelOpen(true);
       els.jsonInput.value = '';
       state.items = [];
-      setParseStatus('Editor cleared. Paste JSON from korvus all -o json and click Analyze JSON.', false);
+      state.lastStatus = { type: 'editor-cleared' };
       renderAll();
       els.jsonInput.focus();
     } else {
@@ -1000,13 +1215,13 @@ function bindEvents() {
   });
 
   els.btnParseJson.addEventListener('click', function () {
-    loadFromJsonText(els.jsonInput.value, '');
+    loadFromJsonText(els.jsonInput.value, null);
   });
 
   els.jsonInput.addEventListener('keydown', function (ev) {
     if ((ev.metaKey || ev.ctrlKey) && ev.key === 'Enter') {
       ev.preventDefault();
-      loadFromJsonText(els.jsonInput.value, '');
+      loadFromJsonText(els.jsonInput.value, null);
     }
   });
 
@@ -1021,14 +1236,14 @@ function bindEvents() {
   els.btnClearJson.addEventListener('click', function () {
     els.jsonInput.value = '';
     state.items = [];
-    setParseStatus('Cleared JSON editor.', false);
+    state.lastStatus = { type: 'cleared' };
     renderAll();
     els.jsonInput.focus();
   });
 
   els.btnCopyCapture.addEventListener('click', function () {
-    copyText(els.captureCmd.textContent, els.btnCopyCapture, 'Copied CLI');
-    announce('Copied Korvus JSON capture command');
+    copyText(els.captureCmd.textContent, els.btnCopyCapture, t('copiedCli'));
+    announce(t('announceCopiedCapture'));
   });
 
   els.jsonFileInput.addEventListener('change', function () {
@@ -1039,10 +1254,11 @@ function bindEvents() {
       const content = String(reader.result || '');
       els.jsonInput.value = content;
       setInputPanelOpen(true);
-      loadFromJsonText(content, 'Loaded file ' + file.name);
+      loadFromJsonText(content, { type: 'file', file: file.name });
     };
     reader.onerror = function () {
-      setParseStatus('Failed to read selected JSON file.', true);
+      state.lastStatus = { type: 'read-error' };
+      renderStatusFromState();
     };
     reader.readAsText(file);
     els.jsonFileInput.value = '';
@@ -1074,7 +1290,7 @@ function bindEvents() {
     renderKpis();
     renderCharts();
     renderTable();
-    announce('Reset FinOps unit costs to default values');
+    announce(t('announceResetCosts'));
   });
 
   els.filterSearch.addEventListener('input', function () {
@@ -1110,7 +1326,7 @@ function bindEvents() {
     els.filterSort.value = 'cost-desc';
     renderCharts();
     renderTable();
-    announce('Reset all resource table filters');
+    announce(t('announceResetFilters'));
   });
 
   els.btnExportCsv.addEventListener('click', exportFilteredCsv);
@@ -1145,31 +1361,50 @@ function bindEvents() {
     const btn = ev.target.closest('[data-copy-cmd]');
     if (!btn) return;
     const cmd = btn.getAttribute('data-copy-cmd') || '';
-    copyText(cmd, btn, 'Copied');
+    copyText(cmd, btn, t('copied'));
     if (els.cmdPreviewBar && els.cmdPreviewCode) {
       els.cmdPreviewCode.textContent = cmd;
       els.cmdPreviewBar.classList.remove('is-hidden');
     }
-    announce('Copied command: ' + cmd);
+    announce(t('announceCopiedCmd', { cmd: cmd }));
   });
 
   document.querySelectorAll('[data-copy-snippet]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       const snippet = btn.getAttribute('data-copy-snippet') || '';
-      copyText(snippet, btn, 'Copied');
-      announce('Copied quickstart command');
+      copyText(snippet, btn, t('copied'));
+      announce(t('announceCopiedQuickstart'));
     });
   });
+}
+
+function applyLanguage(lang) {
+  state.lang = lang === 'es' ? 'es' : 'en';
+  document.documentElement.lang = state.lang;
+  document.title = t('pageTitle');
+  const metaDesc = document.querySelector('meta[name="description"]');
+  if (metaDesc) {
+    metaDesc.setAttribute('content', t('metaDesc'));
+  }
+  els.btnTogglePaste.textContent = state.inputVisible ? t('hideJsonEditor') : t('clearPasteOwn');
+  renderAll();
 }
 
 function init() {
   initShell({
     appId: 'korvus',
-    bilingual: false
+    title: 'Korvus',
+    bilingual: true,
+    defaultLang: 'en'
   });
+  state.lang = typeof getLang === 'function' ? (getLang() === 'es' ? 'es' : 'en') : 'en';
+  if (typeof onLangChange === 'function') {
+    onLangChange(applyLanguage);
+  }
   syncCostInputs();
   bindEvents();
   loadRealisticSample();
+  applyLanguage(state.lang);
 }
 
 init();

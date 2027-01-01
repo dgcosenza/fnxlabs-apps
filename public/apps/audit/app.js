@@ -5,7 +5,7 @@ import {
   apiJson,
   getLang,
   onLangChange
-} from '/shared/shell.js?v=20270101a';
+} from '/shared/shell.js?v=20270101b';
 
 const MAX_PRECHECK_CHARS = 48000;
 const CONTACT_EMAIL = 'contacto@fnxlabs.net.ar';
@@ -69,6 +69,7 @@ const SAMPLE_HARDENED_COMPOSE = [
 const I18N = {
   en: {
     pageTitle: 'FNX Labs Async Mini-Audit Portal - 100% Written Report by Email',
+    metaDesc: 'FNX Labs 100% asynchronous email-only infrastructure and container security mini-audit portal. Instant free Dockerfile and Compose pre-check plus written engineering review within 48 business hours.',
     placeholderPrecheck: 'Paste a Dockerfile or docker-compose.yml here, or click a sample template above',
     placeholderStack: 'Describe your stack (Debian/Docker/Cloudflare/GitHub Actions), primary trigger (CVE cleanup, SOC 2 prep, PQC TLS, zero-drift IaC), and desired timeline',
     lines: 'lines',
@@ -111,7 +112,8 @@ const I18N = {
     }
   },
   es: {
-    pageTitle: 'Portal de Mini-Auditoria Asincrona FNX Labs - Informe Escrito 100% por Email',
+    pageTitle: 'Portal de Mini-Auditoría Asíncrona FNX Labs - Informe Escrito 100% por Email',
+    metaDesc: 'Portal de mini-auditoría de infraestructura y contenedores 100% asíncrona por email de FNX Labs. Pre-chequeo instantáneo gratuito de Dockerfile y Compose más revisión técnica escrita en 48 horas hábiles.',
     placeholderPrecheck: 'Pega aqui un Dockerfile o docker-compose.yml, o usa una plantilla de ejemplo arriba',
     placeholderStack: 'Describe tu stack (Debian/Docker/Cloudflare/GitHub Actions), objetivo principal (limpieza CVE, SOC 2, TLS PQC, IaC sin drift) y plazo deseado',
     lines: 'lineas',
@@ -755,6 +757,10 @@ function resetRequestForm() {
 function syncDynamicLanguage(lang) {
   state.lang = lang === 'es' ? 'es' : 'en';
   document.title = t('pageTitle');
+  const metaDesc = document.querySelector('meta[name="description"]');
+  if (metaDesc) {
+    metaDesc.setAttribute('content', t('metaDesc'));
+  }
 
   const precheckTextarea = document.getElementById('precheck-content');
   if (precheckTextarea) {

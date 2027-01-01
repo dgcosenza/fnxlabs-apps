@@ -14,6 +14,30 @@ export const PROVIDER_TAGS = [
   'Local/CLI'
 ];
 
+export const CATEGORY_LABELS_ES = {
+  'All': 'Todos',
+  'Coding Agents': 'Agentes de Código',
+  'LLM APIs': 'APIs de LLM',
+  'Web Subscriptions': 'Suscripciones Web',
+  'Local & Routers': 'Locales y Routers',
+  'Cloud AI': 'IA en la Nube'
+};
+
+export const TAG_LABELS_ES = {
+  'Session Quota': 'Cuota de Sesión',
+  'Token Usage': 'Uso de Tokens',
+  'Spend Tracking': 'Control de Gasto',
+  'Local/CLI': 'Local/CLI'
+};
+
+export const MODE_LABELS_ES = {
+  'Automatic': 'Automático',
+  'Automatic + Template': 'Automático + Plantilla',
+  'Declarative API': 'API Declarativa',
+  'Template / Manual': 'Plantilla / Manual',
+  'Local / CLI': 'Local / CLI'
+};
+
 export const PROVIDERS = [
   {
     id: 'claude-code',
@@ -23,7 +47,9 @@ export const PROVIDERS = [
     mode: 'Automatic',
     tags: ['Session Quota', 'Token Usage', 'Local/CLI'],
     windows: '5-hour window, weekly, Opus & Sonnet limits, local session token counts',
+    windowsEs: 'Ventana de 5 horas, semanal, límites Opus y Sonnet y conteo local de tokens',
     source: 'Keychain or ~/.claude/.credentials.json and ~/.claude/projects logs',
+    sourceEs: 'Llavero o ~/.claude/.credentials.json y registros en ~/.claude/projects',
     keywords: ['anthropic', 'claude', 'sonnet', 'opus', 'cli', 'pro', 'max']
   },
   {
@@ -34,7 +60,9 @@ export const PROVIDERS = [
     mode: 'Automatic',
     tags: ['Session Quota', 'Token Usage', 'Local/CLI'],
     windows: '5-hour, weekly & daily Codex limits, ChatGPT 3-hour window, local token ledger',
+    windowsEs: 'Límites de Codex de 5 horas, diarios y semanales, ventana ChatGPT de 3 horas y registro local de tokens',
     source: '~/.codex/auth.json, Codex session logs, and ChatGPT app detection',
+    sourceEs: '~/.codex/auth.json, registros de sesión de Codex y detección de la app ChatGPT',
     keywords: ['openai', 'chatgpt', 'codex', 'plus', 'pro', 'gpt']
   },
   {
@@ -45,7 +73,9 @@ export const PROVIDERS = [
     mode: 'Automatic + Template',
     tags: ['Session Quota', 'Local/CLI'],
     windows: 'Gemini CLI per-model daily quota buckets and Gemini App 5-hour/weekly windows',
+    windowsEs: 'Cupos diarios por modelo de Gemini CLI y ventanas de 5 horas/semanales de Gemini App',
     source: '~/.gemini/oauth_creds.json with in-memory OAuth refresh and manual app tracker',
+    sourceEs: '~/.gemini/oauth_creds.json con refresco OAuth en memoria y rastreador manual de la app',
     keywords: ['google', 'gemini cli', 'gemini app', 'cloudcode']
   },
   {
@@ -56,7 +86,9 @@ export const PROVIDERS = [
     mode: 'Automatic',
     tags: ['Session Quota', 'Local/CLI'],
     windows: 'Grok Build billing period shares and Grok Bot weekly local cache',
+    windowsEs: 'Cuotas del período de facturación de Grok Build y caché semanal local de Grok Bot',
     source: '~/.grok/auth.json and local Grok Bot Application Support cache',
+    sourceEs: '~/.grok/auth.json y caché local de Grok Bot en Application Support',
     keywords: ['xai', 'supergrok', 'grok build', 'grok bot']
   },
   {
@@ -67,7 +99,9 @@ export const PROVIDERS = [
     mode: 'Automatic',
     tags: ['Session Quota', 'Local/CLI'],
     windows: 'Per-model-group quota buckets and synchronized reset countdowns',
+    windowsEs: 'Cupos por grupo de modelos y cuentas regresivas de reinicio sincronizadas',
     source: 'Official agy -p /usage --output-format json CLI (zero token file reads)',
+    sourceEs: 'CLI oficial agy -p /usage --output-format json (sin leer archivos de tokens)',
     keywords: ['google', 'agy', 'antigravity', 'ide']
   },
   {
@@ -78,7 +112,9 @@ export const PROVIDERS = [
     mode: 'Automatic',
     tags: ['Session Quota', 'Local/CLI'],
     windows: 'Monthly premium requests, chat messages, and code completion allowances',
+    windowsEs: 'Solicitudes premium mensuales, mensajes de chat y cuotas de autocompletado de código',
     source: 'In-memory gh auth token lookup against api.github.com',
+    sourceEs: 'Consulta en memoria del token de gh auth contra api.github.com',
     keywords: ['github', 'gh', 'copilot', 'microsoft']
   },
   {
@@ -89,7 +125,9 @@ export const PROVIDERS = [
     mode: 'Automatic',
     tags: ['Token Usage', 'Spend Tracking', 'Local/CLI'],
     windows: '5-hour, daily & weekly token budgets plus OpenRouter free-model allowance',
+    windowsEs: 'Presupuestos de tokens de 5 horas, diarios y semanales más cuota gratuita en OpenRouter',
     source: 'Read-only SQLite inspection of ~/.local/share/opencode/opencode.db and log tail',
+    sourceEs: 'Lectura SQLite de solo lectura sobre ~/.local/share/opencode/opencode.db y logs',
     keywords: ['opencode', 'sqlite', 'openrouter', 'terminal', 'tui']
   },
   {
@@ -100,7 +138,9 @@ export const PROVIDERS = [
     mode: 'Automatic',
     tags: ['Spend Tracking', 'Token Usage'],
     windows: 'API key spending limit window, cumulative usage, and remaining credits',
+    windowsEs: 'Límite de gasto de clave API, consumo acumulado y créditos restantes',
     source: 'Keychain or Secret Service API key checked against openrouter.ai in memory',
+    sourceEs: 'Clave API del Llavero o Secret Service consultada contra openrouter.ai en memoria',
     keywords: ['router', 'aggregator', 'credits', 'api']
   },
   {
@@ -111,7 +151,9 @@ export const PROVIDERS = [
     mode: 'Automatic',
     tags: ['Spend Tracking', 'Token Usage'],
     windows: 'Account credit balance, granted credits, and topped-up balance facts',
+    windowsEs: 'Saldo de créditos de la cuenta, créditos otorgados y saldo recargado',
     source: 'Keychain or Secret Service API key checked against api.deepseek.com',
+    sourceEs: 'Clave API del Llavero o Secret Service consultada contra api.deepseek.com',
     keywords: ['deepseek', 'r1', 'v3', 'balance']
   },
   {
@@ -122,7 +164,9 @@ export const PROVIDERS = [
     mode: 'Automatic + Template',
     tags: ['Session Quota', 'Spend Tracking', 'Local/CLI'],
     windows: 'Moonshot API balance facts and Kimi daily request windows',
+    windowsEs: 'Saldo de la API de Moonshot y ventanas diarias de solicitudes de Kimi',
     source: 'Keychain API key via api.moonshot.ai plus Kimi CLI/app detection',
+    sourceEs: 'Clave API del Llavero vía api.moonshot.ai más detección de Kimi CLI/app',
     keywords: ['moonshot', 'kimi', 'k2', 'balance']
   },
   {
@@ -133,7 +177,9 @@ export const PROVIDERS = [
     mode: 'Declarative API',
     tags: ['Session Quota', 'Token Usage'],
     windows: '5-hour GLM Coding Plan token-usage window and reset countdown',
+    windowsEs: 'Ventana de consumo de tokens de 5 horas del GLM Coding Plan y cuenta regresiva',
     source: 'Schema-1 declarative provider using Keychain Z.AI API key via api.z.ai',
+    sourceEs: 'Proveedor declarativo Schema-1 con clave API Z.AI del Llavero vía api.z.ai',
     keywords: ['z.ai', 'zhipu', 'glm', 'coding plan']
   },
   {
@@ -144,7 +190,9 @@ export const PROVIDERS = [
     mode: 'Declarative API',
     tags: ['Spend Tracking'],
     windows: 'Prepaid team credit balance remaining in USD',
+    windowsEs: 'Saldo restante de créditos prepagos del equipo en USD',
     source: 'Schema-1 declarative provider via management-api.x.ai with team ID',
+    sourceEs: 'Proveedor declarativo Schema-1 vía management-api.x.ai con ID de equipo',
     keywords: ['xai', 'grok api', 'prepaid', 'credits']
   },
   {
@@ -155,7 +203,9 @@ export const PROVIDERS = [
     mode: 'Template / Manual',
     tags: ['Session Quota', 'Spend Tracking', 'Local/CLI'],
     windows: 'Monthly included usage and billing-day reset calendar',
+    windowsEs: 'Uso mensual incluido y calendario de reinicio por día de facturación',
     source: 'Auto-detected via Cursor.app, cursor-agent CLI, or ~/.cursor',
+    sourceEs: 'Detección automática mediante Cursor.app, cursor-agent CLI o ~/.cursor',
     keywords: ['anysphere', 'ide', 'editor', 'fast requests']
   },
   {
@@ -166,7 +216,9 @@ export const PROVIDERS = [
     mode: 'Template / Manual',
     tags: ['Session Quota', 'Local/CLI'],
     windows: 'Monthly prompt credits on billing day with depletion forecast',
+    windowsEs: 'Créditos mensuales de prompts en día de facturación con proyección de consumo',
     source: 'Auto-detected via Windsurf.app or ~/.codeium/windsurf',
+    sourceEs: 'Detección automática mediante Windsurf.app o ~/.codeium/windsurf',
     keywords: ['codeium', 'cascade', 'ide', 'credits']
   },
   {
@@ -177,7 +229,9 @@ export const PROVIDERS = [
     mode: 'Template / Manual',
     tags: ['Session Quota', 'Token Usage', 'Local/CLI'],
     windows: 'Session quota and monthly coding agent token allowance',
+    windowsEs: 'Cuota de sesión y asignación mensual de tokens para agente de código',
     source: 'Local workspace detection with configurable rolling reset windows',
+    sourceEs: 'Detección en espacio de trabajo local con ventanas móviles configurables',
     keywords: ['muse', 'agent', 'coding']
   },
   {
@@ -188,7 +242,9 @@ export const PROVIDERS = [
     mode: 'Template / Manual',
     tags: ['Session Quota', 'Local/CLI'],
     windows: 'Monthly vibe and spec credits reset on billing day',
+    windowsEs: 'Créditos mensuales vibe y spec reiniciados el día de facturación',
     source: 'Auto-detected via Kiro.app, kiro-cli, or ~/.kiro',
+    sourceEs: 'Detección automática mediante Kiro.app, kiro-cli o ~/.kiro',
     keywords: ['aws', 'amazon', 'spec', 'ide']
   },
   {
@@ -199,7 +255,9 @@ export const PROVIDERS = [
     mode: 'Template / Manual',
     tags: ['Session Quota', 'Local/CLI'],
     windows: 'Monthly agent credits reset on billing day',
+    windowsEs: 'Créditos mensuales de agente reiniciados el día de facturación',
     source: 'Auto-detected via auggie CLI or ~/.augment',
+    sourceEs: 'Detección automática mediante auggie CLI o ~/.augment',
     keywords: ['augment code', 'auggie', 'ide']
   },
   {
@@ -210,7 +268,9 @@ export const PROVIDERS = [
     mode: 'Template / Manual',
     tags: ['Session Quota', 'Token Usage', 'Local/CLI'],
     windows: 'Qwen Code daily requests and DashScope token allowance',
+    windowsEs: 'Solicitudes diarias de Qwen Code y asignación de tokens de DashScope',
     source: 'Auto-detected via qwen CLI or ~/.qwen folder',
+    sourceEs: 'Detección automática mediante qwen CLI o carpeta ~/.qwen',
     keywords: ['alibaba', 'qwen code', 'dashscope', 'coder']
   },
   {
@@ -221,7 +281,9 @@ export const PROVIDERS = [
     mode: 'Template / Manual',
     tags: ['Session Quota'],
     windows: 'Daily Pro searches and Deep Research quota reset',
+    windowsEs: 'Búsquedas Pro diarias y reinicio de cuota de Deep Research',
     source: 'Auto-detected via Perplexity.app with daily rolling schedule',
+    sourceEs: 'Detección automática mediante Perplexity.app con reinicio diario móvil',
     keywords: ['search', 'sonar', 'research', 'pro']
   },
   {
@@ -232,7 +294,9 @@ export const PROVIDERS = [
     mode: 'Template / Manual',
     tags: ['Token Usage', 'Spend Tracking'],
     windows: 'Monthly La Plateforme token budget and Le Chat Pro usage',
+    windowsEs: 'Presupuesto mensual de tokens en La Plateforme y uso de Le Chat Pro',
     source: 'Monthly billing-day template with pace and depletion alerts',
+    sourceEs: 'Plantilla mensual por día de facturación con alertas de ritmo y agotamiento',
     keywords: ['codestral', 'devstral', 'le chat', 'plateforme']
   },
   {
@@ -243,7 +307,9 @@ export const PROVIDERS = [
     mode: 'Template / Manual',
     tags: ['Session Quota', 'Token Usage'],
     windows: 'Daily request and token-per-day inference quota windows',
+    windowsEs: 'Ventanas diarias de solicitudes y tokens por día de inferencia',
     source: 'Daily UTC quota template for free and developer tiers',
+    sourceEs: 'Plantilla diaria UTC para planes gratuitos y de desarrollador',
     keywords: ['lpu', 'llama', 'fast inference', 'rpd', 'tpd']
   },
   {
@@ -254,7 +320,9 @@ export const PROVIDERS = [
     mode: 'Declarative API',
     tags: ['Token Usage', 'Spend Tracking'],
     windows: 'Serverless token spend ceiling and prepaid account balance',
+    windowsEs: 'Tope de gasto en tokens serverless y saldo prepago de la cuenta',
     source: 'Keychain API key and declarative billing-cycle tracking',
+    sourceEs: 'Clave API en Llavero y seguimiento declarativo del ciclo de facturación',
     keywords: ['fireworks ai', 'serverless', 'inference']
   },
   {
@@ -265,7 +333,9 @@ export const PROVIDERS = [
     mode: 'Declarative API',
     tags: ['Token Usage', 'Spend Tracking'],
     windows: 'Prepaid credit pool and monthly API spend ceiling',
+    windowsEs: 'Fondo de créditos prepagos y tope mensual de gasto de API',
     source: 'Keychain API key and declarative credit balance tracking',
+    sourceEs: 'Clave API en Llavero y seguimiento declarativo del saldo de créditos',
     keywords: ['together ai', 'open weights', 'credits']
   },
   {
@@ -276,7 +346,9 @@ export const PROVIDERS = [
     mode: 'Template / Manual',
     tags: ['Token Usage', 'Spend Tracking'],
     windows: 'Monthly trial requests, Command A tokens, and embed budgets',
+    windowsEs: 'Solicitudes mensuales de prueba, tokens Command A y presupuestos de embeddings',
     source: 'Monthly quota calendar with customizable warning levels',
+    sourceEs: 'Calendario mensual de cuotas con umbrales de aviso configurables',
     keywords: ['command', 'rerank', 'embed', 'enterprise']
   },
   {
@@ -287,7 +359,9 @@ export const PROVIDERS = [
     mode: 'Declarative API',
     tags: ['Token Usage', 'Spend Tracking'],
     windows: 'Workspace monthly spend limit and tier token budgets',
+    windowsEs: 'Límite mensual de gasto del workspace y presupuestos de tokens por nivel',
     source: 'Keychain API key held in memory only plus monthly spend tracking',
+    sourceEs: 'Clave API del Llavero retenida solo en memoria más control de gasto mensual',
     keywords: ['console', 'claude api', 'tokens', 'spend']
   },
   {
@@ -298,7 +372,9 @@ export const PROVIDERS = [
     mode: 'Declarative API',
     tags: ['Token Usage', 'Spend Tracking'],
     windows: 'Organization monthly spend limit and project token budgets',
+    windowsEs: 'Límite mensual de gasto de la organización y presupuestos por proyecto',
     source: 'Keychain API key held in memory only plus usage thresholds',
+    sourceEs: 'Clave API del Llavero retenida solo en memoria más umbrales de uso',
     keywords: ['platform', 'gpt api', 'o3', 'organization']
   },
   {
@@ -309,7 +385,9 @@ export const PROVIDERS = [
     mode: 'Template / Manual',
     tags: ['Session Quota', 'Token Usage'],
     windows: 'Daily free-tier RPD/TPM caps and paid project spend limits',
+    windowsEs: 'Topes diarios RPD/TPM del nivel gratuito y límites de gasto en proyectos pagos',
     source: 'Daily Pacific-midnight reset schedule and token budget template',
+    sourceEs: 'Reinicio diario a medianoche del Pacífico y plantilla de presupuesto de tokens',
     keywords: ['aistudio', 'gemini api', 'rpd', 'tpm']
   },
   {
@@ -320,7 +398,9 @@ export const PROVIDERS = [
     mode: 'Template / Manual',
     tags: ['Token Usage', 'Spend Tracking'],
     windows: 'GCP project monthly AI budget and provisioned throughput quota',
+    windowsEs: 'Presupuesto mensual de IA en proyecto GCP y cuota de rendimiento aprovisionado',
     source: 'Cloud billing-cycle budget template with zero cloud credential storage',
+    sourceEs: 'Plantilla de ciclo de facturación cloud sin almacenar credenciales en disco',
     keywords: ['gcp', 'google cloud', 'gemini vertex', 'enterprise']
   },
   {
@@ -331,7 +411,9 @@ export const PROVIDERS = [
     mode: 'Template / Manual',
     tags: ['Token Usage', 'Spend Tracking'],
     windows: 'AWS account monthly Bedrock spend cap and cross-region token limits',
+    windowsEs: 'Tope mensual de gasto Bedrock en cuenta AWS y límites de tokens entre regiones',
     source: 'Monthly billing-period tracker with pace and threshold alerts',
+    sourceEs: 'Rastreador de período de facturación mensual con alertas de ritmo y umbral',
     keywords: ['amazon', 'aws', 'bedrock', 'cloud']
   },
   {
@@ -342,7 +424,9 @@ export const PROVIDERS = [
     mode: 'Template / Manual',
     tags: ['Token Usage', 'Spend Tracking'],
     windows: 'Subscription monthly spend cap and PTU/TPM deployment quotas',
+    windowsEs: 'Tope mensual de gasto de suscripción y cuotas PTU/TPM por despliegue',
     source: 'Azure subscription billing-cycle budget and forecast tracker',
+    sourceEs: 'Presupuesto de ciclo de facturación de Azure y proyecciones de consumo',
     keywords: ['microsoft', 'azure', 'foundry', 'ptu']
   },
   {
@@ -353,7 +437,9 @@ export const PROVIDERS = [
     mode: 'Local / CLI',
     tags: ['Token Usage', 'Local/CLI'],
     windows: 'Local inference token counters and daily self-hosted compute budget',
+    windowsEs: 'Contadores de tokens de inferencia local y presupuesto diario autoalojado',
     source: 'Offline local Ollama CLI and ~/.ollama metadata inspection',
+    sourceEs: 'Inspección sin conexión del CLI local de Ollama y metadatos de ~/.ollama',
     keywords: ['local llm', 'gguf', 'self-hosted', 'offline']
   },
   {
@@ -364,7 +450,9 @@ export const PROVIDERS = [
     mode: 'Local / CLI',
     tags: ['Token Usage', 'Local/CLI'],
     windows: 'Local server session tokens and offline workload history',
+    windowsEs: 'Tokens de sesión del servidor local e historial de cargas sin conexión',
     source: 'Offline local LM Studio workspace and server log tracking',
+    sourceEs: 'Seguimiento local sin conexión del workspace y logs del servidor LM Studio',
     keywords: ['local llm', 'mlx', 'gguf', 'lms']
   },
   {
@@ -375,7 +463,9 @@ export const PROVIDERS = [
     mode: 'Declarative API',
     tags: ['Spend Tracking'],
     windows: 'Monthly GPU-second spend limit and prediction budget alerts',
+    windowsEs: 'Límite mensual de gasto por segundos de GPU y alertas de predicciones',
     source: 'Keychain API token and monthly billing-limit tracker',
+    sourceEs: 'Token API en Llavero y seguimiento del límite mensual de facturación',
     keywords: ['predictions', 'gpu', 'image', 'audio', 'hosted']
   },
   {
@@ -386,7 +476,9 @@ export const PROVIDERS = [
     mode: 'Declarative API',
     tags: ['Session Quota', 'Spend Tracking'],
     windows: 'PRO monthly Inference Providers credits and ZeroGPU daily quota',
+    windowsEs: 'Créditos mensuales PRO de Inference Providers y cuota diaria de ZeroGPU',
     source: 'Keychain HF token and monthly credit cycle tracker',
+    sourceEs: 'Token HF en Llavero y rastreador mensual del ciclo de créditos',
     keywords: ['hf', 'zerogpu', 'inference providers', 'spaces']
   },
   {
@@ -397,7 +489,9 @@ export const PROVIDERS = [
     mode: 'Template / Manual',
     tags: ['Session Quota', 'Token Usage'],
     windows: 'Hourly and daily high-speed inference token limits',
+    windowsEs: 'Límites por hora y diarios de tokens en inferencia de alta velocidad',
     source: 'Rolling daily token quota schedule with pace projection',
+    sourceEs: 'Ventana diaria móvil de cuota de tokens con proyección de ritmo',
     keywords: ['wafer-scale', 'fast inference', 'tokens per day']
   },
   {
@@ -408,7 +502,9 @@ export const PROVIDERS = [
     mode: 'Template / Manual',
     tags: ['Session Quota', 'Token Usage'],
     windows: 'Daily API request limits and token quota windows',
+    windowsEs: 'Límites diarios de solicitudes API y ventanas de cuota de tokens',
     source: 'Daily reset template for SambaNova Cloud tiers',
+    sourceEs: 'Plantilla de reinicio diario para los planes de SambaNova Cloud',
     keywords: ['rdu', 'cloud', 'llama', 'inference']
   },
   {
@@ -419,7 +515,9 @@ export const PROVIDERS = [
     mode: 'Template / Manual',
     tags: ['Session Quota', 'Token Usage'],
     windows: 'Daily and monthly compute-points budget with burn-rate forecast',
+    windowsEs: 'Presupuesto diario y mensual de puntos de cómputo con pronóstico de gasto',
     source: 'Compute-points subscription window tracker',
+    sourceEs: 'Rastreador de ventanas de suscripción por puntos de cómputo',
     keywords: ['quora', 'compute points', 'multi-model']
   },
   {
@@ -430,7 +528,9 @@ export const PROVIDERS = [
     mode: 'Template / Manual',
     tags: ['Session Quota', 'Spend Tracking', 'Local/CLI'],
     windows: 'Daily grant window and team credit pool burn-rate',
+    windowsEs: 'Ventana de concesión diaria y ritmo de consumo del fondo de créditos del equipo',
     source: 'Local Amp CLI detection and configurable credit windows',
+    sourceEs: 'Detección local de Amp CLI y ventanas de créditos configurables',
     keywords: ['sourcegraph', 'ampcode', 'agent']
   },
   {
@@ -441,7 +541,9 @@ export const PROVIDERS = [
     mode: 'Template / Manual',
     tags: ['Token Usage', 'Spend Tracking', 'Local/CLI'],
     windows: 'Per-project token allowance and API credit spend limit',
+    windowsEs: 'Asignación de tokens por proyecto y límite de gasto de créditos API',
     source: 'VS Code extension quota template with local cost tracking',
+    sourceEs: 'Plantilla de cuota para extensión de VS Code con control de costos local',
     keywords: ['vscode', 'autonomous', 'extension']
   },
   {
@@ -452,7 +554,9 @@ export const PROVIDERS = [
     mode: 'Template / Manual',
     tags: ['Token Usage', 'Spend Tracking', 'Local/CLI'],
     windows: 'Multi-mode token budget and monthly provider spend cap',
+    windowsEs: 'Presupuesto multimodo de tokens y tope mensual de gasto por proveedor',
     source: 'IDE extension profile and custom rolling quota tracker',
+    sourceEs: 'Perfil de extensión IDE y rastreador de cuota móvil personalizada',
     keywords: ['roocode', 'vscode', 'architect', 'coder']
   },
   {
@@ -463,7 +567,9 @@ export const PROVIDERS = [
     mode: 'Template / Manual',
     tags: ['Token Usage', 'Local/CLI'],
     windows: 'Autocomplete and chat token allowance across configured models',
+    windowsEs: 'Asignación de tokens de autocompletado y chat entre modelos configurados',
     source: 'Auto-detected ~/.continue config with local budget windows',
+    sourceEs: 'Configuración ~/.continue autodetectada con ventanas de presupuesto locales',
     keywords: ['continue.dev', 'autocomplete', 'ide', 'open source']
   },
   {
@@ -474,7 +580,9 @@ export const PROVIDERS = [
     mode: 'Template / Manual',
     tags: ['Session Quota', 'Spend Tracking', 'Local/CLI'],
     windows: 'Monthly included prompts and overage spend limit',
+    windowsEs: 'Prompts mensuales incluidos y límite de gasto excedente',
     source: 'Zed editor detection and monthly billing-day schedule',
+    sourceEs: 'Detección del editor Zed y calendario mensual de facturación',
     keywords: ['zed', 'editor', 'rust', 'prompts']
   },
   {
@@ -485,7 +593,9 @@ export const PROVIDERS = [
     mode: 'Template / Manual',
     tags: ['Session Quota', 'Spend Tracking'],
     windows: 'Monthly Agent Compute Units (ACU) pool and pace alerts',
+    windowsEs: 'Fondo mensual de unidades de cómputo de agente (ACU) y alertas de ritmo',
     source: 'Billing-cycle ACU quota template with depletion forecast',
+    sourceEs: 'Plantilla de cuota ACU por ciclo de facturación con pronóstico de agotamiento',
     keywords: ['cognition', 'acu', 'autonomous engineer']
   },
   {
@@ -496,7 +606,9 @@ export const PROVIDERS = [
     mode: 'Template / Manual',
     tags: ['Session Quota'],
     windows: 'Monthly AI Assistant and Junie cloud credit allowance',
+    windowsEs: 'Asignación mensual de créditos en la nube de AI Assistant y Junie',
     source: 'JetBrains IDE quota schedule with threshold warnings',
+    sourceEs: 'Calendario de cuotas de IDE JetBrains con avisos de umbral',
     keywords: ['intellij', 'pycharm', 'webstorm', 'junie']
   },
   {
@@ -507,7 +619,9 @@ export const PROVIDERS = [
     mode: 'Template / Manual',
     tags: ['Session Quota', 'Local/CLI'],
     windows: 'Monthly code generation and chat seat allowances',
+    windowsEs: 'Cuotas mensuales de generación de código y chat por licencia',
     source: 'IDE plugin detection and monthly billing reset tracker',
+    sourceEs: 'Detección de plugin IDE y seguimiento mensual de reinicio de facturación',
     keywords: ['autocomplete', 'enterprise', 'ide']
   },
   {
@@ -518,7 +632,9 @@ export const PROVIDERS = [
     mode: 'Template / Manual',
     tags: ['Session Quota', 'Local/CLI'],
     windows: 'Monthly chat messages, commands, and autocomplete allowances',
+    windowsEs: 'Cuotas mensuales de mensajes de chat, comandos y autocompletado',
     source: 'Cody CLI / IDE detection and billing-day reset calendar',
+    sourceEs: 'Detección de Cody CLI / IDE y calendario de reinicio por día de facturación',
     keywords: ['sourcegraph', 'cody', 'code search', 'ide']
   }
 ];

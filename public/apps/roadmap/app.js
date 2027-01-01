@@ -1,4 +1,4 @@
-import { initShell, escapeHtml, apiJson, getLang, onLangChange } from '/shared/shell.js?v=20270101a';
+import { initShell, escapeHtml, apiJson, getLang, onLangChange } from '/shared/shell.js?v=20270101b';
 
 const PROJECTS = ['All', 'Catalog', 'Cupo', 'Ignis', 'Korvus', 'Other'];
 const STATUSES = ['All', 'In Progress', 'Planned', 'Considering', 'Shipped'];
@@ -6,6 +6,7 @@ const STATUSES = ['All', 'In Progress', 'Planned', 'Considering', 'Shipped'];
 const STRINGS = {
   en: {
     pageTitle: 'FNX Labs Roadmap | Community Feature & Zero-CVE Container Voting Board',
+    metaDesc: 'Vote on upcoming FNX Labs features and Zero-CVE container images across Catalog, Cupo, Ignis, and Korvus, or suggest new open-source requests.',
     searchPlaceholder: 'Search requests by keyword or project',
     titlePlaceholder: 'e.g. Zero-CVE PostgreSQL 18 distroless image',
     descPlaceholder: 'Describe the problem, target platform or base runtime, and why it matters.',
@@ -55,6 +56,7 @@ const STRINGS = {
   },
   es: {
     pageTitle: 'Hoja de Ruta FNX Labs | Votación Comunitaria de Funciones e Imágenes Zero-CVE',
+    metaDesc: 'Vota próximas funciones e imágenes de contenedores Zero-CVE de FNX Labs en Catalog, Cupo, Ignis y Korvus, o sugiere nuevas propuestas open-source.',
     searchPlaceholder: 'Buscar propuestas por palabra clave o proyecto',
     titlePlaceholder: 'ej. Imagen distroless Zero-CVE de PostgreSQL 18',
     descPlaceholder: 'Describí el problema, la plataforma o runtime objetivo y por qué importa.',
@@ -273,6 +275,10 @@ function getFilteredSortedItems() {
 function syncStaticLocalizedControls() {
   const dict = t();
   document.title = dict.pageTitle;
+  const metaDesc = document.querySelector('meta[name="description"]');
+  if (metaDesc && dict.metaDesc) {
+    metaDesc.setAttribute('content', dict.metaDesc);
+  }
 
   const searchInput = document.getElementById('rm-search');
   if (searchInput) {

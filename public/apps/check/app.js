@@ -1,10 +1,11 @@
-import { initShell, escapeHtml, copyText, apiJson, getLang, onLangChange } from '/shared/shell.js?v=20270101a';
+import { initShell, escapeHtml, copyText, apiJson, getLang, onLangChange } from '/shared/shell.js?v=20270101b';
 
 const RING_CIRCUMFERENCE = 364.42;
 
 const I18N = {
   en: {
     pageTitle: 'Security Headers, DNSSEC & Email Auth Auditor | FNX Labs',
+    metaDesc: 'Audit live HTTP security headers, HTTPS transport, DNSSEC validation, and SPF, DMARC, DKIM, MX, and CAA records with copyable hardening fixes.',
     eyebrow: 'Edge Security Auditor',
     title: 'Security Headers, DNSSEC & Email Auth Auditor',
     lead: 'Inspect live HTTP security headers, HTTPS transport, DNSSEC validation, and SPF, DMARC, DKIM, MX, and CAA DNS records in seconds.',
@@ -112,6 +113,7 @@ const I18N = {
   },
   es: {
     pageTitle: 'Auditor de Cabeceras, DNSSEC y Correo | FNX Labs',
+    metaDesc: 'Audita en vivo cabeceras HTTP de seguridad, transporte HTTPS, validación DNSSEC y registros SPF, DMARC, DKIM, MX y CAA con correcciones listas para copiar.',
     eyebrow: 'Auditor de Seguridad Perimetral',
     title: 'Auditor de Cabeceras, DNSSEC y Autenticación de Correo',
     lead: 'Inspecciona en vivo cabeceras de seguridad HTTP, transporte HTTPS, validación DNSSEC y registros SPF, DMARC, DKIM, MX y CAA en segundos.',
@@ -1306,6 +1308,10 @@ async function runAudit(rawDomain, shouldUpdateUrl) {
 function applyTranslations() {
   document.documentElement.lang = state.lang;
   document.title = t('pageTitle');
+  const metaDesc = document.querySelector('meta[name="description"]');
+  if (metaDesc) {
+    metaDesc.setAttribute('content', t('metaDesc'));
+  }
 
   const nodes = document.querySelectorAll('[data-i18n]');
   for (let i = 0; i < nodes.length; i += 1) {

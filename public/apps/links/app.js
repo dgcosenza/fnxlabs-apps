@@ -1,4 +1,4 @@
-import { initShell, copyText, apiJson, getLang, onLangChange } from '/shared/shell.js?v=20270101a';
+import { initShell, copyText, apiJson, getLang, onLangChange } from '/shared/shell.js?v=20270101b';
 
 const BEP20_ADDRESS = '0x4B8b80F6718B3Fdf7a20B3F7884701877093EC51';
 const CONTACT_EMAIL = 'contacto@fnxlabs.net.ar';
@@ -24,6 +24,8 @@ const state = {
 
 const I18N = {
   en: {
+    pageTitle: 'Daniel G. Cosenza | Links, Live OSS Impact & Media Kit | FNX Labs',
+    metaDesc: 'Official evergreen link hub, live open-source impact metrics, media kit, verified profiles, and voluntary sponsorship wall for Daniel G. Cosenza, founder of FNX Labs.',
     skip: 'Skip to main content',
     heroBadge: 'Official Link Hub & Media Kit',
     asyncBadge: '100% Async Email Only',
@@ -111,6 +113,8 @@ const I18N = {
     releaseFallback: 'Open Source',
   },
   es: {
+    pageTitle: 'Daniel G. Cosenza | Enlaces, Impacto Open-Source y Media Kit | FNX Labs',
+    metaDesc: 'Hub oficial de enlaces, métricas en vivo de impacto open-source, media kit, perfiles verificados y muro de apoyo voluntario de Daniel G. Cosenza, fundador de FNX Labs.',
     skip: 'Ir al contenido principal',
     heroBadge: 'Hub Oficial de Enlaces y Media Kit',
     asyncBadge: '100% Email Asincrono',
@@ -386,6 +390,11 @@ function renderReleases() {
 function applyLanguage(lang) {
   state.lang = lang === 'es' ? 'es' : 'en';
   document.documentElement.lang = state.lang;
+  document.title = t('pageTitle');
+  const metaDesc = document.querySelector('meta[name="description"]');
+  if (metaDesc) {
+    metaDesc.setAttribute('content', t('metaDesc'));
+  }
   const nodes = document.querySelectorAll('[data-i18n]');
   Array.from(nodes).forEach(function translateNode(el) {
     const key = el.getAttribute('data-i18n');
