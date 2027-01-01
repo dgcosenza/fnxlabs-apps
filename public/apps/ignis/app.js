@@ -1,4 +1,4 @@
-import { initShell, escapeHtml, copyText } from '/shared/shell.js?v=20270101a';
+import { initShell, escapeHtml, copyText, getLang, onLangChange } from '/shared/shell.js?v=20270101b';
 import {
   IGNIS_THEMES,
   DEFAULT_THEME_ID,
@@ -9,6 +9,137 @@ import {
 
 const STORAGE_KEY = 'fnxlabs_ignis_sandbox_v104';
 const DEFAULT_LIGHT_THEME_ID = 'paper-light';
+
+const I18N = {
+  en: {
+    pageTitle: 'Ignis v1.4.1 Interactive Sandbox Demo - FNX Labs',
+    metaDesc: 'Live interactive sandbox demo of Ignis v1.4.1, the categorized self-hosted dashboard by FNX Labs featuring native OpenSSL Argon2id + SQLite login, optional Passkeys and 2FA TOTP, configurable login branding, SSRF protection, live online/offline ping, 10 Midnight Collection themes, and HSL + WCAG token engine.',
+    customSandboxName: 'Custom Sandbox',
+    greetingMorning: 'Good morning!',
+    greetingAfternoon: 'Good afternoon!',
+    greetingEvening: 'Good evening!',
+    metricPolarityLabel: 'Polarity & Mode',
+    metricPolarityLight: 'Light Surface Adaptation',
+    metricPolarityDark: 'Midnight Dark Elevation',
+    metricTextLabel: 'Text vs Surface',
+    metricMutedLabel: 'Muted Ink vs Surface',
+    metricAccentLabel: 'Accent vs Surface',
+    metricSurfaceLabel: 'Derived Surface',
+    metricHslLabel: 'Base HSL',
+    allCategory: 'All',
+    categories: {
+      infrastructure: 'Infrastructure',
+      observability: 'Observability',
+      devsecops: 'DevSecOps',
+      homelab: 'Homelab'
+    },
+    appSingular: 'application',
+    appPlural: 'applications',
+    catSingular: 'category',
+    catPlural: 'categories',
+    acrossWord: 'across',
+    expand: 'Expand',
+    collapse: 'Collapse',
+    online: 'Online',
+    removeAria: 'Remove',
+    removeTitle: 'Remove custom app',
+    uniformTilesPrefix: 'Uniform tiles: ',
+    uniformTilesAuto: 'auto',
+    toastThemeApplied: 'Theme applied: ',
+    toastAppAddedPrefix: 'Added "',
+    toastAppAddedSuffix: '" to local sandbox',
+    toastReset: 'Sandbox restored to Ignis v1.4.1 defaults',
+    toastCopiedTokens: 'Copied derived CSS tokens for ',
+    toastClipboardUnavailable: 'Clipboard permission unavailable',
+    toastRemovedCustom: 'Removed custom tile',
+    errNameShort: 'Enter an application name (at least 2 characters).',
+    errUrlInvalid: 'Enter a valid URL starting with https:// or http://.',
+    errUrlProto: 'Only http:// and https:// URLs are permitted.',
+    errDescShort: 'Enter a brief description for the tile.'
+  },
+  es: {
+    pageTitle: 'Ignis v1.4.1 Demo Interactiva en Sandbox - FNX Labs',
+    metaDesc: 'Demo interactiva en vivo de Ignis v1.4.1, el panel self-hosted categorizado de FNX Labs con inicio de sesión nativo OpenSSL Argon2id + SQLite, Passkeys y 2FA TOTP opcionales, marca configurable, protección SSRF, ping en vivo, 10 temas Midnight y motor de tokens HSL + WCAG.',
+    customSandboxName: 'Sandbox Personalizado',
+    greetingMorning: '¡Buenos días!',
+    greetingAfternoon: '¡Buenas tardes!',
+    greetingEvening: '¡Buenas noches!',
+    metricPolarityLabel: 'Polaridad y Modo',
+    metricPolarityLight: 'Adaptación de Superficie Clara',
+    metricPolarityDark: 'Elevación Oscura Midnight',
+    metricTextLabel: 'Texto vs Superficie',
+    metricMutedLabel: 'Texto Secundario vs Superficie',
+    metricAccentLabel: 'Acento vs Superficie',
+    metricSurfaceLabel: 'Superficie Derivada',
+    metricHslLabel: 'HSL Base',
+    allCategory: 'Todas',
+    categories: {
+      infrastructure: 'Infraestructura',
+      observability: 'Observabilidad',
+      devsecops: 'DevSecOps',
+      homelab: 'Homelab'
+    },
+    appSingular: 'aplicación',
+    appPlural: 'aplicaciones',
+    catSingular: 'categoría',
+    catPlural: 'categorías',
+    acrossWord: 'en',
+    expand: 'Expandir',
+    collapse: 'Contraer',
+    online: 'En línea',
+    removeAria: 'Quitar',
+    removeTitle: 'Quitar aplicación personalizada',
+    uniformTilesPrefix: 'Tarjetas uniformes: ',
+    uniformTilesAuto: 'automático',
+    toastThemeApplied: 'Tema aplicado: ',
+    toastAppAddedPrefix: 'Se agregó "',
+    toastAppAddedSuffix: '" al sandbox local',
+    toastReset: 'Sandbox restablecido a los valores predeterminados de Ignis v1.4.1',
+    toastCopiedTokens: 'Tokens CSS derivados copiados para ',
+    toastClipboardUnavailable: 'Permiso del portapapeles no disponible',
+    toastRemovedCustom: 'Tarjeta personalizada eliminada',
+    errNameShort: 'Ingresa un nombre de aplicación (al menos 2 caracteres).',
+    errUrlInvalid: 'Ingresa una URL válida que comience con https:// o http://.',
+    errUrlProto: 'Solo se permiten URLs con http:// y https://.',
+    errDescShort: 'Ingresa una descripción breve para la tarjeta.'
+  }
+};
+
+const DEFAULT_APP_DESC_ES = {
+  'app-proxmox': 'Clúster de hipervisor, pools de almacenamiento ZFS y control del ciclo de vida de VMs.',
+  'app-traefik': 'Proxy inverso con terminación TLS 1.3 y etiquetas de enrutamiento automáticas.',
+  'app-cloudflared': 'Conectores salientes Zero Trust sin ningún puerto de origen expuesto.',
+  'app-pihole': 'Resolvedor recursivo DNSSEC combinado con filtrado DNS para toda la red.',
+  'app-grafana': 'Paneles de telemetría de flota, tasas de consumo de SLO y canales de alerta.',
+  'app-prometheus': 'Recolección de métricas de series temporales para nodos Debian y contenedores OCI.',
+  'app-status': 'Sondas sintéticas de disponibilidad HTTP, TLS y DNS en múltiples zonas.',
+  'app-dozzle': 'Transmisión en tiempo real de logs de contenedores Docker con consumo mínimo.',
+  'app-catalog': 'Catálogo de contenedores Debian 13 endurecidos, 0 CVEs corregibles, Cosign OIDC y SLSA L3.',
+  'app-gitea': 'Repositorios Git autoalojados, runners CI y espejos OCI inmutables.',
+  'app-trivy': 'Escáner dual bloqueante de CVEs sobre SBOM que exige cero hallazgos corregibles.',
+  'app-audit': 'Pre-chequeo instantáneo de Dockerfile y Compose más portal de auditoría escrita en 48h.',
+  'app-nextcloud': 'Sincronización privada de archivos, CalDAV, CardDAV y copias de seguridad cifradas.',
+  'app-homeassistant': 'Automatización domótica local, sensores y medición de consumo energético.',
+  'app-stirling': 'Fusión de PDF autoalojada, OCR, firma y censura privada de documentos.',
+  'app-ignis-docs': 'Reemplazo directo de Flame con autenticación Argon2id + SQLite, Passkeys y TOTP opcionales, marca configurable y ping en vivo.'
+};
+
+function t(key) {
+  const dict = I18N[state.lang] || I18N.en;
+  return dict[key] !== undefined ? dict[key] : I18N.en[key];
+}
+
+function getCategoryName(catId) {
+  const dict = I18N[state.lang] || I18N.en;
+  return (dict.categories && dict.categories[catId]) || (I18N.en.categories && I18N.en.categories[catId]) || catId;
+}
+
+function getAppDescription(app) {
+  if (!app.custom && state.lang === 'es' && DEFAULT_APP_DESC_ES[app.id]) {
+    return DEFAULT_APP_DESC_ES[app.id];
+  }
+  return app.description;
+}
 
 const CATEGORIES = [
   { id: 'infrastructure', name: 'Infrastructure', order: 1 },
@@ -212,6 +343,7 @@ const ICON_SVG = {
 };
 
 const state = {
+  lang: 'en',
   themeId: DEFAULT_THEME_ID,
   lastDarkThemeId: DEFAULT_THEME_ID,
   lastLightThemeId: DEFAULT_LIGHT_THEME_ID,
@@ -220,7 +352,8 @@ const state = {
   collapsedCategories: [],
   activeCategoryFilter: 'all',
   searchQuery: '',
-  galleryOpen: false
+  galleryOpen: false,
+  lastTilePx: null
 };
 
 let shellApi = null;
@@ -344,7 +477,7 @@ function getActiveThemeSeed() {
   if (state.themeId === 'custom' && state.customTheme) {
     return {
       id: 'custom',
-      name: 'Custom Sandbox',
+      name: t('customSandboxName'),
       base: state.customTheme.base,
       primary: state.customTheme.primary,
       accent: state.customTheme.accent
@@ -434,12 +567,12 @@ function renderTokenMetrics(seed, derived) {
     return;
   }
   const items = [
-    { label: 'Polarity & Mode', val: derived.isLight ? 'Light Surface Adaptation' : 'Midnight Dark Elevation' },
-    { label: 'Text vs Surface', val: derived.metrics.textContrast + ':1 (' + derived.metrics.wcagLevel + ')' },
-    { label: 'Muted Ink vs Surface', val: derived.metrics.mutedContrast + ':1 (AA+)' },
-    { label: 'Accent vs Surface', val: derived.metrics.accentContrast + ':1 (AA+)' },
-    { label: 'Derived Surface', val: derived.cssVars['--ignis-surface'] },
-    { label: 'Base HSL', val: Math.round(derived.baseHsl.h) + 'deg / ' + Math.round(derived.baseHsl.s) + '% / ' + Math.round(derived.baseHsl.l) + '%' }
+    { label: t('metricPolarityLabel'), val: derived.isLight ? t('metricPolarityLight') : t('metricPolarityDark') },
+    { label: t('metricTextLabel'), val: derived.metrics.textContrast + ':1 (' + derived.metrics.wcagLevel + ')' },
+    { label: t('metricMutedLabel'), val: derived.metrics.mutedContrast + ':1 (AA+)' },
+    { label: t('metricAccentLabel'), val: derived.metrics.accentContrast + ':1 (AA+)' },
+    { label: t('metricSurfaceLabel'), val: derived.cssVars['--ignis-surface'] },
+    { label: t('metricHslLabel'), val: Math.round(derived.baseHsl.h) + 'deg / ' + Math.round(derived.baseHsl.s) + '% / ' + Math.round(derived.baseHsl.l) + '%' }
   ];
 
   container.innerHTML = items
@@ -539,7 +672,7 @@ function selectTheme(themeId, opts) {
     persistShell: options.persistShell !== false
   });
   if (options.announce !== false) {
-    showToast('Theme applied: ' + chosen.name);
+    showToast(t('toastThemeApplied') + chosen.name);
   }
 }
 
@@ -563,11 +696,11 @@ function toggleGallery(forceState) {
 function updateClockAndGreeting() {
   const now = new Date();
   const hour = now.getHours();
-  let greeting = 'Good evening!';
+  let greeting = t('greetingEvening');
   if (hour >= 5 && hour < 12) {
-    greeting = 'Good morning!';
+    greeting = t('greetingMorning');
   } else if (hour >= 12 && hour < 18) {
-    greeting = 'Good afternoon!';
+    greeting = t('greetingAfternoon');
   }
 
   const greetingEl = document.getElementById('ignis-greeting');
@@ -575,9 +708,10 @@ function updateClockAndGreeting() {
     greetingEl.textContent = greeting;
   }
 
+  const locale = state.lang === 'es' ? 'es-AR' : 'en-US';
   const clockEl = document.getElementById('ignis-clock');
   if (clockEl) {
-    const timeFmt = new Intl.DateTimeFormat('en-US', {
+    const timeFmt = new Intl.DateTimeFormat(locale, {
       hour: '2-digit',
       minute: '2-digit',
       second: '2-digit',
@@ -588,7 +722,7 @@ function updateClockAndGreeting() {
 
   const dateEl = document.getElementById('ignis-date');
   if (dateEl) {
-    const dateFmt = new Intl.DateTimeFormat('en-US', {
+    const dateFmt = new Intl.DateTimeFormat(locale, {
       weekday: 'long',
       year: 'numeric',
       month: 'long',
@@ -611,7 +745,9 @@ function getFilteredApps() {
       app.name + ' ' +
       app.host + ' ' +
       app.description + ' ' +
+      (DEFAULT_APP_DESC_ES[app.id] || '') + ' ' +
       app.category + ' ' +
+      getCategoryName(app.category) + ' ' +
       app.url
     ).toLowerCase();
     return haystack.indexOf(q) !== -1;
@@ -638,7 +774,7 @@ function renderCategoryFilterChips() {
   const allPressed = state.activeCategoryFilter === 'all' ? 'true' : 'false';
   parts.push(
     '<button type="button" class="category-chip" data-cat-filter="all" aria-pressed="' + allPressed + '">' +
-    '<span>All</span>' +
+    '<span>' + escapeHtml(t('allCategory')) + '</span>' +
     '<span class="category-chip-count">' + state.apps.length + '</span>' +
     '</button>'
   );
@@ -648,7 +784,7 @@ function renderCategoryFilterChips() {
     const pressed = state.activeCategoryFilter === cat.id ? 'true' : 'false';
     parts.push(
       '<button type="button" class="category-chip" data-cat-filter="' + escapeHtml(cat.id) + '" aria-pressed="' + pressed + '">' +
-      '<span>' + escapeHtml(cat.name) + '</span>' +
+      '<span>' + escapeHtml(getCategoryName(cat.id)) + '</span>' +
       '<span class="category-chip-count">' + counts[cat.id] + '</span>' +
       '</button>'
     );
@@ -679,9 +815,9 @@ function renderApplications() {
   }
 
   if (summaryEl) {
-    const appWord = filtered.length === 1 ? 'application' : 'applications';
-    const catWord = visibleCategories.length === 1 ? 'category' : 'categories';
-    summaryEl.textContent = filtered.length + ' ' + appWord + ' across ' + visibleCategories.length + ' ' + catWord;
+    const appWord = filtered.length === 1 ? t('appSingular') : t('appPlural');
+    const catWord = visibleCategories.length === 1 ? t('catSingular') : t('catPlural');
+    summaryEl.textContent = filtered.length + ' ' + appWord + ' ' + t('acrossWord') + ' ' + visibleCategories.length + ' ' + catWord;
   }
 
   if (!root || !emptyState) {
@@ -700,7 +836,7 @@ function renderApplications() {
     .map((entry) => {
       const cat = entry.category;
       const isCollapsed = state.collapsedCategories.indexOf(cat.id) !== -1 && state.searchQuery.trim() === '';
-      const toggleLabel = isCollapsed ? 'Expand' : 'Collapse';
+      const toggleLabel = isCollapsed ? t('expand') : t('collapse');
       const tilesHtml = isCollapsed
         ? ''
         : '<div class="app-tile-grid">' + entry.apps.map(buildAppTileHtml).join('') + '</div>';
@@ -709,10 +845,10 @@ function renderApplications() {
         '<section class="app-category-section" data-category-id="' + escapeHtml(cat.id) + '">' +
         '<div class="app-category-head">' +
         '<div class="app-category-title-wrap">' +
-        '<h2 class="app-category-title">' + escapeHtml(cat.name) + '</h2>' +
+        '<h2 class="app-category-title">' + escapeHtml(getCategoryName(cat.id)) + '</h2>' +
         '<span class="app-category-badge">' + entry.apps.length + '</span>' +
         '</div>' +
-        '<button type="button" class="cat-toggle-btn" data-cat-collapse="' + escapeHtml(cat.id) + '" aria-expanded="' + (isCollapsed ? 'false' : 'true') + '">' + toggleLabel + '</button>' +
+        '<button type="button" class="cat-toggle-btn" data-cat-collapse="' + escapeHtml(cat.id) + '" aria-expanded="' + (isCollapsed ? 'false' : 'true') + '">' + escapeHtml(toggleLabel) + '</button>' +
         '</div>' +
         tilesHtml +
         '</section>'
@@ -728,7 +864,7 @@ function buildAppTileHtml(app) {
   const iconSvg = ICON_SVG[app.icon] || ICON_SVG.server;
   const safeHref = isSafeHttpUrl(app.url) ? app.url : 'https://ignis-demo.fnxlabs.net.ar/';
   const removeBtn = app.custom
-    ? '<button type="button" class="tile-remove-btn" data-remove-app="' + escapeHtml(app.id) + '" aria-label="Remove ' + escapeHtml(app.name) + '" title="Remove custom app">x</button>'
+    ? '<button type="button" class="tile-remove-btn" data-remove-app="' + escapeHtml(app.id) + '" aria-label="' + escapeHtml(t('removeAria') + ' ' + app.name) + '" title="' + escapeHtml(t('removeTitle')) + '">x</button>'
     : '';
   return (
     '<article class="app-tile">' +
@@ -740,9 +876,9 @@ function buildAppTileHtml(app) {
     '<span class="app-tile-host">' + escapeHtml(app.host) + '</span>' +
     '</div>' +
     '</div>' +
-    '<p class="app-tile-desc">' + escapeHtml(app.description) + '</p>' +
+    '<p class="app-tile-desc">' + escapeHtml(getAppDescription(app)) + '</p>' +
     '<div class="app-tile-foot">' +
-    '<span class="status-pill"><span class="status-dot" aria-hidden="true"></span><span>Online</span></span>' +
+    '<span class="status-pill"><span class="status-dot" aria-hidden="true"></span><span>' + escapeHtml(t('online')) + '</span></span>' +
     '<span class="tile-latency">' + escapeHtml(app.latency || '8 ms') + '</span>' +
     '</div>' +
     '</a>' +
@@ -752,14 +888,15 @@ function buildAppTileHtml(app) {
 }
 
 function updateTileSyncBadge(px) {
+  state.lastTilePx = typeof px === 'number' && px > 0 ? px : null;
   const badge = document.getElementById('tile-sync-badge');
   if (!badge) {
     return;
   }
-  if (typeof px === 'number' && px > 0) {
-    badge.textContent = 'Uniform tiles: ' + px + 'px';
+  if (state.lastTilePx) {
+    badge.textContent = t('uniformTilesPrefix') + state.lastTilePx + 'px';
   } else {
-    badge.textContent = 'Uniform tiles: auto';
+    badge.textContent = t('uniformTilesPrefix') + t('uniformTilesAuto');
   }
 }
 
@@ -835,7 +972,7 @@ function handleAddAppSubmit(event) {
   const icon = iconInput ? iconInput.value : 'server';
 
   if (!name || name.length < 2) {
-    showDialogError(errorEl, 'Enter an application name (at least 2 characters).');
+    showDialogError(errorEl, t('errNameShort'));
     return;
   }
 
@@ -843,15 +980,15 @@ function handleAddAppSubmit(event) {
   try {
     parsedUrl = new URL(rawUrl);
   } catch (_err) {
-    showDialogError(errorEl, 'Enter a valid URL starting with https:// or http://.');
+    showDialogError(errorEl, t('errUrlInvalid'));
     return;
   }
   if (parsedUrl.protocol !== 'https:' && parsedUrl.protocol !== 'http:') {
-    showDialogError(errorEl, 'Only http:// and https:// URLs are permitted.');
+    showDialogError(errorEl, t('errUrlProto'));
     return;
   }
   if (!description || description.length < 4) {
-    showDialogError(errorEl, 'Enter a brief description for the tile.');
+    showDialogError(errorEl, t('errDescShort'));
     return;
   }
 
@@ -889,7 +1026,7 @@ function handleAddAppSubmit(event) {
   if (dialog && typeof dialog.close === 'function') {
     dialog.close();
   }
-  showToast('Added "' + name + '" to local sandbox');
+  showToast(t('toastAppAddedPrefix') + name + t('toastAppAddedSuffix'));
 }
 
 function showDialogError(el, msg) {
@@ -940,7 +1077,7 @@ function resetDemo() {
   applyActiveTheme({ syncShell: false });
   renderCategoryFilterChips();
   renderApplications();
-  showToast('Sandbox restored to Ignis v1.4.1 defaults');
+  showToast(t('toastReset'));
 }
 
 function bindEvents() {
@@ -972,9 +1109,9 @@ function bindEvents() {
       const snippet = formatCssTokenSnippet(seed.name, derived);
       try {
         await copyText(snippet);
-        showToast('Copied derived CSS tokens for ' + seed.name);
+        showToast(t('toastCopiedTokens') + seed.name);
       } catch (_err) {
-        showToast('Clipboard permission unavailable');
+        showToast(t('toastClipboardUnavailable'));
       }
     });
   }
@@ -1106,7 +1243,7 @@ function bindEvents() {
         saveState();
         renderCategoryFilterChips();
         renderApplications();
-        showToast('Removed custom tile');
+        showToast(t('toastRemovedCustom'));
       }
     }
   });
@@ -1178,28 +1315,50 @@ function alignInitialThemeWithShell() {
   }
 }
 
+function applyLanguage(lang) {
+  state.lang = lang === 'es' ? 'es' : 'en';
+  document.documentElement.lang = state.lang;
+  document.title = t('pageTitle');
+  const metaDesc = document.querySelector('meta[name="description"]');
+  if (metaDesc) {
+    metaDesc.setAttribute('content', t('metaDesc'));
+  }
+  applyActiveTheme({ syncShell: false });
+  renderCategoryFilterChips();
+  renderApplications();
+  updateClockAndGreeting();
+  updateTileSyncBadge(state.lastTilePx);
+}
+
 function boot() {
   try {
     if (typeof initShell === 'function') {
       shellApi = initShell({
         appId: 'ignis',
         title: 'Ignis v1.4.1',
-        bilingual: false
+        bilingual: true,
+        defaultLang: 'en'
       });
     }
   } catch (_err) {
     shellApi = null;
   }
 
+  state.lang = typeof getLang === 'function' ? (getLang() === 'es' ? 'es' : 'en') : 'en';
+
   loadState();
   alignInitialThemeWithShell();
   renderQuickMidnightStrip();
   renderThemeGallery();
-  applyActiveTheme({ syncShell: false });
+  applyLanguage(state.lang);
   bindShellThemeSync();
-  renderCategoryFilterChips();
-  renderApplications();
-  updateClockAndGreeting();
+
+  if (typeof onLangChange === 'function') {
+    onLangChange((nextLang) => {
+      applyLanguage(nextLang);
+    });
+  }
+
   window.setInterval(updateClockAndGreeting, 1000);
   setupTileResizeObserver();
   bindEvents();

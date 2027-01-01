@@ -1,10 +1,11 @@
-import { initShell, escapeHtml, copyText, apiJson, getLang, onLangChange } from '/shared/shell.js?v=20270101a';
+import { initShell, escapeHtml, copyText, apiJson, getLang, onLangChange } from '/shared/shell.js?v=20270101b';
 
 const SLOT_COUNT = 48;
 
 const I18N = {
   en: {
     pageTitle: 'Service Status & Out-of-Band Uptime | FNX Labs',
+    metaDesc: 'Live out-of-band uptime status, HTTP latency metrics, and 48-probe history for FNX Labs production websites, container registries, and Git services.',
     eyebrow: 'Out-of-Band Edge Status',
     stateLoading: 'Checking Edge Telemetry',
     stateOperational: 'All Systems Operational',
@@ -67,6 +68,7 @@ const I18N = {
   },
   es: {
     pageTitle: 'Estado de Servicios y Uptime Fuera de Banda | FNX Labs',
+    metaDesc: 'Estado de disponibilidad en vivo fuera de banda, latencia HTTP e historial de 48 sondas para sitios en producción, registros OCI y servicios Git de FNX Labs.',
     eyebrow: 'Estado Perimetral Fuera de Banda',
     stateLoading: 'Consultando telemetría perimetral',
     stateOperational: 'Todos los sistemas operativos',
@@ -962,6 +964,10 @@ async function loadStatus(isManualRefresh) {
 function applyTranslations() {
   document.documentElement.lang = state.lang;
   document.title = t('pageTitle');
+  const metaDesc = document.querySelector('meta[name="description"]');
+  if (metaDesc) {
+    metaDesc.setAttribute('content', t('metaDesc'));
+  }
 
   const nodes = document.querySelectorAll('[data-i18n]');
   for (let i = 0; i < nodes.length; i += 1) {

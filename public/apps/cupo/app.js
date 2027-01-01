@@ -1,14 +1,86 @@
-import { initShell, escapeHtml, copyText, apiJson } from '/shared/shell.js?v=20270101a';
-import { PROVIDERS, PROVIDER_CATEGORIES, PROVIDER_TAGS } from './providers.js';
+import { initShell, escapeHtml, copyText, apiJson, getLang, onLangChange } from '/shared/shell.js?v=20270101b';
+import {
+  PROVIDERS,
+  PROVIDER_CATEGORIES,
+  PROVIDER_TAGS,
+  CATEGORY_LABELS_ES,
+  TAG_LABELS_ES,
+  MODE_LABELS_ES
+} from './providers.js?v=20270101b';
 
 const BEP20_ADDRESS = '0x4B8b80F6718B3Fdf7a20B3F7884701877093EC51';
 
+const I18N = {
+  en: {
+    pageTitle: 'Cupo | Free Open-Source AI Quota Monitor Across 46+ Providers & 4 OS Platforms',
+    metaDesc: 'Cupo is 100% free MIT open-source software tracking AI session quotas, token usage, and reset timers across 46+ AI providers on macOS, Windows 11, Linux Hyprland, and FreeBSD.',
+    releaseFallback: 'Open Source on GitHub',
+    githubStars: '{stars} GitHub stars',
+    copyBtn: 'Copy',
+    copiedBtn: 'Copied',
+    cmdCopiedAnnounce: 'Command copied to clipboard.',
+    copyAddressBtn: 'Copy Address',
+    addressCopiedBtn: 'Address Copied',
+    addressCopiedAnnounce: 'BEP20 donation address copied to clipboard.',
+    copyUnavailable: 'Unable to copy automatically. Please select and copy manually.',
+    providerCount: 'Showing {shown} of {total} supported providers'
+  },
+  es: {
+    pageTitle: 'Cupo | Monitor Open-Source Gratuito de Cuotas de IA para 46+ Proveedores y 4 SO',
+    metaDesc: 'Cupo es software 100% gratuito MIT open-source que monitorea cuotas de sesión de IA, consumo de tokens y temporizadores de reinicio en más de 46 proveedores en macOS, Windows 11, Linux Hyprland y FreeBSD.',
+    releaseFallback: 'Código Abierto en GitHub',
+    githubStars: '{stars} estrellas en GitHub',
+    copyBtn: 'Copiar',
+    copiedBtn: 'Copiado',
+    cmdCopiedAnnounce: 'Comando copiado al portapapeles.',
+    copyAddressBtn: 'Copiar Dirección',
+    addressCopiedBtn: 'Dirección Copiada',
+    addressCopiedAnnounce: 'Dirección de donación BEP20 copiada al portapapeles.',
+    copyUnavailable: 'No se pudo copiar automáticamente. Selecciona y copia manualmente.',
+    providerCount: 'Mostrando {shown} de {total} proveedores soportados'
+  }
+};
+
 const state = {
+  lang: 'en',
   platform: 'macos',
   search: '',
   category: 'All',
-  selectedTags: new Set()
+  selectedTags: new Set(),
+  release: null
 };
+
+function t(key, vars) {
+  const dict = I18N[state.lang] || I18N.en;
+  let str = dict[key] !== undefined ? dict[key] : (I18N.en[key] || key);
+  if (vars) {
+    Object.keys(vars).forEach((k) => {
+      str = str.split('{' + k + '}').join(String(vars[k]));
+    });
+  }
+  return str;
+}
+
+function getCategoryLabel(cat) {
+  if (state.lang === 'es' && CATEGORY_LABELS_ES[cat]) {
+    return CATEGORY_LABELS_ES[cat];
+  }
+  return cat;
+}
+
+function getTagLabel(tag) {
+  if (state.lang === 'es' && TAG_LABELS_ES[tag]) {
+    return TAG_LABELS_ES[tag];
+  }
+  return tag;
+}
+
+function getModeLabel(mode) {
+  if (state.lang === 'es' && MODE_LABELS_ES[mode]) {
+    return MODE_LABELS_ES[mode];
+  }
+  return mode;
+}
 
 function announce(message) {
   const region = document.getElementById('cupo-live-status');
@@ -55,40 +127,44 @@ function formatStars(value) {
   return String(num);
 }
 
-async function hydrateReleasePill() {
+function renderReleasePill() {
   const pill = document.getElementById('cupo-release-pill');
   const textEl = document.getElementById('cupo-release-text');
   if (!pill || !textEl) {
     return;
   }
+  const cupo = state.release;
+  if (!cupo) {
+    textEl.textContent = t('releaseFallback');
+    return;
+  }
+  const parts = [];
+  if (cupo.version) {
+    const versionStr = String(cupo.version).trim();
+    if (versionStr) {
+      parts.push(versionStr.startsWith('v') ? versionStr : `v${versionStr}`);
+    }
+  }
+  const starsFormatted = formatStars(cupo.stars);
+  if (starsFormatted) {
+    parts.push(t('githubStars', { stars: starsFormatted }));
+  }
+  textEl.textContent = parts.length > 0 ? parts.join(' | ') : t('releaseFallback');
+  if (cupo.url && typeof cupo.url === 'string' && cupo.url.startsWith('https://')) {
+    pill.href = cupo.url;
+  }
+}
 
+async function hydrateReleasePill() {
   try {
     const data = await apiJson('/api/releases');
     const cupo = data && data.projects ? data.projects.cupo : null;
-    if (!cupo) {
-      return;
+    if (cupo) {
+      state.release = cupo;
     }
-
-    const parts = [];
-    if (cupo.version) {
-      const versionStr = String(cupo.version).trim();
-      if (versionStr) {
-        parts.push(versionStr.startsWith('v') ? versionStr : `v${versionStr}`);
-      }
-    }
-    const starsFormatted = formatStars(cupo.stars);
-    if (starsFormatted) {
-      parts.push(`${starsFormatted} GitHub stars`);
-    }
-
-    if (parts.length > 0) {
-      textEl.textContent = parts.join(' | ');
-    }
-    if (cupo.url && typeof cupo.url === 'string' && cupo.url.startsWith('https://')) {
-      pill.href = cupo.url;
-    }
+    renderReleasePill();
   } catch (_err) {
-    textEl.textContent = 'Open Source on GitHub';
+    renderReleasePill();
   }
 }
 
@@ -154,7 +230,7 @@ function bindPlatformTabs() {
   });
 }
 
-async function handleCopy(text, button, defaultLabel, copiedLabel, statusMsg) {
+async function handleCopy(text, button, defaultKey, copiedKey, statusKey) {
   let ok = false;
   try {
     const result = await copyText(text);
@@ -164,15 +240,20 @@ async function handleCopy(text, button, defaultLabel, copiedLabel, statusMsg) {
   }
 
   if (ok) {
-    button.textContent = copiedLabel;
+    const seq = String((Number(button.dataset.copySeq) || 0) + 1);
+    button.dataset.copySeq = seq;
+    button.textContent = t(copiedKey);
     button.classList.add('is-copied');
-    announce(statusMsg);
+    announce(t(statusKey));
     window.setTimeout(() => {
-      button.textContent = defaultLabel;
+      if (button.dataset.copySeq !== seq) {
+        return;
+      }
+      button.textContent = t(defaultKey);
       button.classList.remove('is-copied');
     }, 1800);
   } else {
-    announce('Unable to copy automatically. Please select and copy manually.');
+    announce(t('copyUnavailable'));
   }
 }
 
@@ -186,7 +267,7 @@ function bindCopyButtons() {
       if (!codeEl) {
         return;
       }
-      handleCopy(codeEl.textContent || '', btn, 'Copy', 'Copied', 'Command copied to clipboard.');
+      handleCopy(codeEl.textContent || '', btn, 'copyBtn', 'copiedBtn', 'cmdCopiedAnnounce');
     });
   }
 
@@ -196,9 +277,9 @@ function bindCopyButtons() {
       handleCopy(
         BEP20_ADDRESS,
         bepBtn,
-        'Copy Address',
-        'Address Copied',
-        'BEP20 donation address copied to clipboard.'
+        'copyAddressBtn',
+        'addressCopiedBtn',
+        'addressCopiedAnnounce'
       );
     });
   }
@@ -212,7 +293,7 @@ function renderFilterPills() {
     const catHtml = PROVIDER_CATEGORIES.map((category) => {
       const active = state.category === category;
       const count = getCategoryCount(category);
-      return `<button type="button" class="cupo-pill-btn${active ? ' is-active' : ''}" data-category="${escapeHtml(category)}" aria-pressed="${active ? 'true' : 'false'}">${escapeHtml(category)} <span class="cupo-pill-count">${count}</span></button>`;
+      return `<button type="button" class="cupo-pill-btn${active ? ' is-active' : ''}" data-category="${escapeHtml(category)}" aria-pressed="${active ? 'true' : 'false'}">${escapeHtml(getCategoryLabel(category))} <span class="cupo-pill-count">${count}</span></button>`;
     }).join('');
     catContainer.innerHTML = catHtml;
   }
@@ -221,7 +302,7 @@ function renderFilterPills() {
     const tagHtml = PROVIDER_TAGS.map((tag) => {
       const active = state.selectedTags.has(tag);
       const count = getTagCount(tag);
-      return `<button type="button" class="cupo-pill-btn${active ? ' is-active' : ''}" data-tag="${escapeHtml(tag)}" aria-pressed="${active ? 'true' : 'false'}">${escapeHtml(tag)} <span class="cupo-pill-count">${count}</span></button>`;
+      return `<button type="button" class="cupo-pill-btn${active ? ' is-active' : ''}" data-tag="${escapeHtml(tag)}" aria-pressed="${active ? 'true' : 'false'}">${escapeHtml(getTagLabel(tag))} <span class="cupo-pill-count">${count}</span></button>`;
     }).join('');
     tagContainer.innerHTML = tagHtml;
   }
@@ -247,10 +328,15 @@ function matchesFilters(provider) {
       provider.name,
       provider.vendor,
       provider.category,
+      getCategoryLabel(provider.category),
       provider.mode,
+      getModeLabel(provider.mode),
       provider.windows,
+      provider.windowsEs || '',
       provider.source,
+      provider.sourceEs || '',
       provider.tags.join(' '),
+      provider.tags.map(getTagLabel).join(' '),
       provider.keywords.join(' ')
     ].join(' ').toLowerCase();
     return haystack.indexOf(query) !== -1;
@@ -285,7 +371,7 @@ function renderProviders() {
     resetBtn.hidden = !hasActiveFilter;
   }
 
-  countEl.textContent = `Showing ${filtered.length} of ${PROVIDERS.length} supported providers`;
+  countEl.textContent = t('providerCount', { shown: filtered.length, total: PROVIDERS.length });
 
   if (filtered.length === 0) {
     grid.innerHTML = '';
@@ -299,8 +385,10 @@ function renderProviders() {
 
   const cardsHtml = filtered.map((provider) => {
     const tagsHtml = provider.tags
-      .map((tag) => `<span class="cupo-tag">${escapeHtml(tag)}</span>`)
+      .map((tag) => `<span class="cupo-tag">${escapeHtml(getTagLabel(tag))}</span>`)
       .join('');
+    const windowsText = state.lang === 'es' && provider.windowsEs ? provider.windowsEs : provider.windows;
+    const sourceText = state.lang === 'es' && provider.sourceEs ? provider.sourceEs : provider.source;
 
     return `<article class="cupo-provider-card">
       <div class="cupo-provider-head">
@@ -308,12 +396,12 @@ function renderProviders() {
           <h3 class="cupo-provider-name">${escapeHtml(provider.name)}</h3>
           <p class="cupo-provider-vendor">${escapeHtml(provider.vendor)}</p>
         </div>
-        <span class="${getModeBadgeClass(provider.mode)}">${escapeHtml(provider.mode)}</span>
+        <span class="${getModeBadgeClass(provider.mode)}">${escapeHtml(getModeLabel(provider.mode))}</span>
       </div>
-      <p class="cupo-provider-windows">${escapeHtml(provider.windows)}</p>
-      <p class="cupo-provider-source">${escapeHtml(provider.source)}</p>
+      <p class="cupo-provider-windows">${escapeHtml(windowsText)}</p>
+      <p class="cupo-provider-source">${escapeHtml(sourceText)}</p>
       <div class="cupo-provider-tags">
-        <span class="cupo-tag cupo-tag-cat">${escapeHtml(provider.category)}</span>
+        <span class="cupo-tag cupo-tag-cat">${escapeHtml(getCategoryLabel(provider.category))}</span>
         ${tagsHtml}
       </div>
     </article>`;
@@ -388,17 +476,35 @@ function bindProviderDirectory() {
   }
 }
 
+function applyLanguage(lang) {
+  state.lang = lang === 'es' ? 'es' : 'en';
+  document.documentElement.lang = state.lang;
+  document.title = t('pageTitle');
+  const metaDesc = document.querySelector('meta[name="description"]');
+  if (metaDesc) {
+    metaDesc.setAttribute('content', t('metaDesc'));
+  }
+  renderReleasePill();
+  renderFilterPills();
+  renderProviders();
+}
+
 function boot() {
   initShell({
     appId: 'cupo',
     brandName: 'Cupo | FNX Labs',
-    bilingual: false
+    bilingual: true,
+    defaultLang: 'en'
   });
+
+  state.lang = typeof getLang === 'function' ? (getLang() === 'es' ? 'es' : 'en') : 'en';
+  if (typeof onLangChange === 'function') {
+    onLangChange(applyLanguage);
+  }
 
   bindPlatformTabs();
   bindCopyButtons();
-  renderFilterPills();
-  renderProviders();
+  applyLanguage(state.lang);
   bindProviderDirectory();
   hydrateReleasePill();
 }

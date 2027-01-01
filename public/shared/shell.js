@@ -45,14 +45,14 @@ const SHELL_STRINGS = {
     themeDark: "Oscuro",
     themeSwitchToLight: "Cambiar a tema claro",
     themeSwitchToDark: "Cambiar a tema oscuro",
-    langToggleAria: "Cambiar idioma entre ingles y espanol",
-    catalog: "Catalogo",
+    langToggleAria: "Cambiar idioma entre inglés y español",
+    catalog: "Catálogo",
     attribution: "Licencia MIT. Creado por Daniel G. Cosenza de FNX Labs.",
-    supportLabel: "Apoyo voluntario open-source (solo correo asincrono):",
+    supportLabel: "Apoyo voluntario open-source (solo correo asíncrono):",
     copyWallet: "Copiar BEP20",
     copiedWallet: "BEP20 Copiado",
     copied: "Copiado",
-    source: "Codigo",
+    source: "Código",
     contact: "Correo",
     backToTop: "Volver arriba"
   }
@@ -92,15 +92,15 @@ function getSharedCookieDomain() {
   return "";
 }
 
-function readCookieTheme() {
+function readCookieValue(key, allowedValues) {
   try {
     const parts = document.cookie ? document.cookie.split(";") : [];
-    const prefix = THEME_KEY + "=";
+    const prefix = key + "=";
     for (let i = 0; i < parts.length; i += 1) {
       const part = parts[i].trim();
       if (part.startsWith(prefix)) {
         const val = decodeURIComponent(part.slice(prefix.length));
-        if (val === "light" || val === "dark") {
+        if (allowedValues.indexOf(val) !== -1) {
           return val;
         }
       }
@@ -111,13 +111,13 @@ function readCookieTheme() {
   return null;
 }
 
-function writeCookieTheme(theme) {
+function writeCookieValue(key, value) {
   try {
     const domain = getSharedCookieDomain();
     let cookieStr =
-      THEME_KEY +
+      key +
       "=" +
-      encodeURIComponent(theme) +
+      encodeURIComponent(value) +
       "; Path=/; Max-Age=31536000; SameSite=Lax";
     if (domain) {
       cookieStr += "; Domain=" + domain;
@@ -129,6 +129,22 @@ function writeCookieTheme(theme) {
   } catch {
     // Cookie write unavailable
   }
+}
+
+function readCookieTheme() {
+  return readCookieValue(THEME_KEY, ["light", "dark"]);
+}
+
+function writeCookieTheme(theme) {
+  writeCookieValue(THEME_KEY, theme);
+}
+
+function readCookieLang() {
+  return readCookieValue(LANG_KEY, ["en", "es"]);
+}
+
+function writeCookieLang(lang) {
+  writeCookieValue(LANG_KEY, lang);
 }
 
 function readSavedTheme() {
@@ -267,14 +283,20 @@ export async function copyText(text, btnEl, copiedLabel) {
 
   if (ok && btnEl) {
     const label = copiedLabel || SHELL_STRINGS[currentLang].copied;
-    if (!btnEl.dataset.fnxOriginalText) {
+    const seq = String((Number(btnEl.dataset.fnxCopySeq) || 0) + 1);
+    btnEl.dataset.fnxCopySeq = seq;
+    if (!btnEl.classList.contains("copied") || !btnEl.dataset.fnxOriginalText) {
       btnEl.dataset.fnxOriginalText = btnEl.textContent || "";
     }
     btnEl.textContent = label;
     btnEl.classList.add("copied");
     window.setTimeout(() => {
+      if (btnEl.dataset.fnxCopySeq !== seq) {
+        return;
+      }
       if (btnEl.dataset.fnxOriginalText !== undefined) {
         btnEl.textContent = btnEl.dataset.fnxOriginalText;
+        delete btnEl.dataset.fnxOriginalText;
       }
       btnEl.classList.remove("copied");
     }, 1800);
@@ -345,20 +367,77 @@ export function onLangChange(cb) {
   };
 }
 
-export function setLang(nextLang) {
+function readUrlLang() {
+  try {
+    const raw = new URLSearchParams(window.location.search).get("lang");
+    const normalized = (raw || "").trim().toLowerCase();
+    if (normalized === "en" || normalized === "es") {
+      return normalized;
+    }
+  } catch {
+    // Ignore malformed query string
+  }
+  return null;
+}
+
+function syncLangQueryParam(lang) {
+  try {
+    if (!window.history || typeof window.history.replaceState !== "function") {
+      return;
+    }
+    const url = new URL(window.location.href);
+    if (lang === "es") {
+      url.searchParams.set("lang", "es");
+    } else {
+      url.searchParams.delete("lang");
+    }
+    const nextHref = url.pathname + (url.search || "") + (url.hash || "");
+    window.history.replaceState(window.history.state, "", nextHref);
+  } catch {
+    // Ignore history API restrictions
+  }
+}
+
+function applyLang(nextLang, opts) {
+  const options = opts || {};
   const normalized = nextLang === "es" ? "es" : "en";
   currentLang = normalized;
   document.documentElement.lang = normalized;
-  safeStorageSet(LANG_KEY, normalized);
+
+  if (options.persist !== false) {
+    safeStorageSet(LANG_KEY, normalized);
+    writeCookieLang(normalized);
+  } else if (options.syncLocal) {
+    safeStorageSet(LANG_KEY, normalized);
+  }
+
+  if (options.updateUrl !== false) {
+    syncLangQueryParam(normalized);
+  }
+
   applyStaticI18n(normalized);
-  langListeners.forEach((cb) => {
-    try {
-      cb(normalized);
-    } catch {
-      // Listener errors should not break shell state updates
-    }
-  });
+
+  if (!options.silent) {
+    langListeners.forEach((cb) => {
+      try {
+        cb(normalized);
+      } catch {
+        // Listener errors should not break shell state updates
+      }
+    });
+  }
   return normalized;
+}
+
+export function setLang(nextLang, opts) {
+  const options = opts ? Object.assign({}, opts) : { persist: true, updateUrl: true };
+  if (options.persist === undefined) {
+    options.persist = true;
+  }
+  if (options.updateUrl === undefined) {
+    options.updateUrl = true;
+  }
+  return applyLang(nextLang, options);
 }
 
 function applyStaticI18n(lang) {
@@ -369,16 +448,40 @@ function applyStaticI18n(lang) {
       el.textContent = text;
     }
   });
+
+  const placeholderNodes = document.querySelectorAll("[data-i18n-placeholder-en][data-i18n-placeholder-es]");
+  placeholderNodes.forEach((el) => {
+    const val = lang === "es" ? el.getAttribute("data-i18n-placeholder-es") : el.getAttribute("data-i18n-placeholder-en");
+    if (val !== null) {
+      el.setAttribute("placeholder", val);
+    }
+  });
+
+  const ariaNodes = document.querySelectorAll("[data-i18n-aria-en][data-i18n-aria-es]");
+  ariaNodes.forEach((el) => {
+    const val = lang === "es" ? el.getAttribute("data-i18n-aria-es") : el.getAttribute("data-i18n-aria-en");
+    if (val !== null) {
+      el.setAttribute("aria-label", val);
+    }
+  });
+
+  const titleNodes = document.querySelectorAll("[data-i18n-title-en][data-i18n-title-es]");
+  titleNodes.forEach((el) => {
+    const val = lang === "es" ? el.getAttribute("data-i18n-title-es") : el.getAttribute("data-i18n-title-en");
+    if (val !== null) {
+      el.setAttribute("title", val);
+    }
+  });
 }
 
 function resolveInitialLang(defaultLang) {
-  try {
-    const urlLang = new URLSearchParams(window.location.search).get("lang");
-    if (urlLang === "en" || urlLang === "es") {
-      return urlLang;
-    }
-  } catch {
-    // Ignore malformed query string
+  const urlLang = readUrlLang();
+  if (urlLang) {
+    return urlLang;
+  }
+  const cookieLang = readCookieLang();
+  if (cookieLang) {
+    return cookieLang;
   }
   const saved = safeStorageGet(LANG_KEY);
   if (saved === "en" || saved === "es") {
@@ -703,8 +806,11 @@ export function initShell(options) {
   if (bilingual) {
     langBtn = document.createElement("button");
     langBtn.type = "button";
-    langBtn.className = "fnx-btn fnx-btn-sm";
+    langBtn.className = "fnx-btn fnx-btn-sm fnx-lang-btn";
+    langBtn.setAttribute("data-fnx-lang-toggle", "true");
     langBtn.setAttribute("aria-label", SHELL_STRINGS[currentLang].langToggleAria);
+    langBtn.setAttribute("title", SHELL_STRINGS[currentLang].langToggleAria);
+    langBtn.setAttribute("aria-pressed", currentLang === "es" ? "true" : "false");
     langBtn.textContent = currentLang === "es" ? "ES | EN" : "EN | ES";
     langBtn.addEventListener("click", () => {
       const next = currentLang === "en" ? "es" : "en";
@@ -916,11 +1022,18 @@ export function initShell(options) {
     if (langBtn) {
       langBtn.textContent = lang === "es" ? "ES | EN" : "EN | ES";
       langBtn.setAttribute("aria-label", dict.langToggleAria);
+      langBtn.setAttribute("title", dict.langToggleAria);
+      langBtn.setAttribute("aria-pressed", lang === "es" ? "true" : "false");
     }
     attrP.textContent = dict.attribution;
     supportLabel.textContent = dict.supportLabel;
-    bepBtn.dataset.fnxOriginalText = dict.copyWallet + ": " + BEP20_WALLET.slice(0, 8) + ".." + BEP20_WALLET.slice(-6);
-    bepBtn.textContent = bepBtn.dataset.fnxOriginalText;
+    const walletLabel = dict.copyWallet + ": " + BEP20_WALLET.slice(0, 8) + ".." + BEP20_WALLET.slice(-6);
+    if (bepBtn.classList.contains("copied")) {
+      bepBtn.dataset.fnxOriginalText = walletLabel;
+    } else {
+      delete bepBtn.dataset.fnxOriginalText;
+      bepBtn.textContent = walletLabel;
+    }
     dynamicFooterLinks.forEach((entry) => {
       entry.el.textContent = dict[entry.key];
     });
@@ -955,6 +1068,8 @@ export function initShell(options) {
   window.addEventListener("storage", (ev) => {
     if (ev.key === THEME_KEY && (ev.newValue === "light" || ev.newValue === "dark")) {
       applyTheme(ev.newValue, { persist: false, source: "sync" });
+    } else if (ev.key === LANG_KEY && (ev.newValue === "en" || ev.newValue === "es") && !readUrlLang()) {
+      applyLang(ev.newValue, { persist: false, updateUrl: false });
     }
   });
 
@@ -966,11 +1081,18 @@ export function initShell(options) {
     if (saved && saved !== currentTheme) {
       applyTheme(saved, { persist: false, syncLocal: true, source: "sync" });
     }
+    if (!readUrlLang()) {
+      const savedLang = readCookieLang();
+      if (savedLang && savedLang !== currentLang) {
+        applyLang(savedLang, { persist: false, syncLocal: true, updateUrl: false });
+      }
+    }
   });
 
   return {
     getLang,
     setLang,
+    onLangChange,
     getTheme,
     onThemeChange,
     setTheme

@@ -1,4 +1,92 @@
-import { initShell, escapeHtml, copyText, apiJson } from '/shared/shell.js?v=20270101a';
+import { initShell, escapeHtml, copyText, apiJson, getLang, onLangChange } from '/shared/shell.js?v=20270101b';
+
+const I18N = {
+  en: {
+    pageTitle: 'FNX Compose - Hardened Docker Compose Generator',
+    metaDesc: 'Generate hardened, digest-pinned docker-compose.yml stacks from the live FNX Labs container catalog with zero fixable CVEs, dropped capabilities, and Cosign verification.',
+    syncingCatalog: 'Syncing live catalog',
+    syncedCatalog: 'Live catalog synced',
+    syncedCatalogDate: 'Live catalog synced {date} UTC',
+    catalogUnavailable: 'Catalog unavailable',
+    searchPlaceholderDefault: 'Search container repositories by name, upstream, or description',
+    searchPlaceholderCount: 'Search {count} repositories by name, upstream, or description',
+    trayEmpty: 'No services selected yet. Pick one or more images below or choose a quick preset.',
+    removeAria: 'Remove {name}',
+    pickerCount: '{shown} of {total} shown',
+    noMatchingImages: 'No images match the current filter and search terms.',
+    fallbackCardDesc: 'Hardened Debian 13 container image built from upstream source.',
+    fixableCves: '{count} fixable CVEs',
+    serviceSingular: 'service',
+    servicePlural: 'services',
+    digestPinned: 'Digest Pinned (@sha256)',
+    releaseTagMode: 'Release Tag Mode',
+    githubRepo: 'GitHub Repo',
+    addedService: 'Added {name} to stack',
+    removedService: 'Removed {name} from stack',
+    appliedPreset: 'Applied preset with {count} services',
+    clearedSelection: 'Cleared all selected services',
+    downloadedBtn: 'Downloaded',
+    downloadBtn: 'Download docker-compose.yml',
+    downloadedAnnounce: 'Downloaded docker-compose.yml',
+    loadingCatalog: 'Loading live container catalog from /api/catalog',
+    unexpectedPayload: 'Unexpected catalog payload format.',
+    catalogUnreachable: 'Unable to reach /api/catalog right now.',
+    failedLoadLabel: 'Failed to load live catalog:',
+    retryCatalogBtn: 'Retry Live Catalog',
+    copiedYamlBtn: 'Copied YAML',
+    copiedYamlAnnounce: 'Copied docker-compose.yml to clipboard',
+    copiedScriptBtn: 'Copied Script',
+    copiedScriptAnnounce: 'Copied Cosign verification script to clipboard'
+  },
+  es: {
+    pageTitle: 'FNX Compose - Generador de Docker Compose Endurecido',
+    metaDesc: 'Genera stacks docker-compose.yml endurecidos y fijados por digest SHA-256 desde el catálogo en vivo de contenedores FNX Labs con cero CVEs corregibles, capabilities removidas y verificación Cosign.',
+    syncingCatalog: 'Sincronizando catálogo en vivo',
+    syncedCatalog: 'Catálogo en vivo sincronizado',
+    syncedCatalogDate: 'Catálogo en vivo sincronizado {date} UTC',
+    catalogUnavailable: 'Catálogo no disponible',
+    searchPlaceholderDefault: 'Buscar repositorios de contenedores por nombre, upstream o descripción',
+    searchPlaceholderCount: 'Buscar en {count} repositorios por nombre, upstream o descripción',
+    trayEmpty: 'Aún no hay servicios seleccionados. Elige una o más imágenes debajo o aplica una plantilla rápida.',
+    removeAria: 'Quitar {name}',
+    pickerCount: '{shown} de {total} mostradas',
+    noMatchingImages: 'Ninguna imagen coincide con el filtro y los términos de búsqueda actuales.',
+    fallbackCardDesc: 'Imagen de contenedor Debian 13 endurecida compilada desde el código fuente oficial.',
+    fixableCves: '{count} CVEs corregibles',
+    serviceSingular: 'servicio',
+    servicePlural: 'servicios',
+    digestPinned: 'Digest Fijado (@sha256)',
+    releaseTagMode: 'Modo Tag de Release',
+    githubRepo: 'Repo GitHub',
+    addedService: 'Se agregó {name} al stack',
+    removedService: 'Se quitó {name} del stack',
+    appliedPreset: 'Plantilla aplicada con {count} servicios',
+    clearedSelection: 'Se limpiaron todos los servicios seleccionados',
+    downloadedBtn: 'Descargado',
+    downloadBtn: 'Descargar docker-compose.yml',
+    downloadedAnnounce: 'Archivo docker-compose.yml descargado',
+    loadingCatalog: 'Cargando catálogo de contenedores en vivo desde /api/catalog',
+    unexpectedPayload: 'Formato inesperado en la respuesta del catálogo.',
+    catalogUnreachable: 'No se pudo conectar con /api/catalog en este momento.',
+    failedLoadLabel: 'Error al cargar el catálogo en vivo:',
+    retryCatalogBtn: 'Reintentar Catálogo en Vivo',
+    copiedYamlBtn: 'YAML Copiado',
+    copiedYamlAnnounce: 'docker-compose.yml copiado al portapapeles',
+    copiedScriptBtn: 'Script Copiado',
+    copiedScriptAnnounce: 'Script de verificación Cosign copiado al portapapeles'
+  }
+};
+
+function t(key, vars) {
+  const dict = I18N[state.lang] || I18N.en;
+  let str = dict[key] !== undefined ? dict[key] : (I18N.en[key] || key);
+  if (vars) {
+    Object.keys(vars).forEach(function (k) {
+      str = str.split('{' + k + '}').join(String(vars[k]));
+    });
+  }
+  return str;
+}
 
 const PRESETS = {
   'self-hosted': ['ignis', 'nginx', 'syncthing', 'pihole'],
@@ -223,7 +311,10 @@ const SERVICE_PROFILES = {
 };
 
 const state = {
+  lang: 'en',
   catalog: null,
+  catalogStatus: 'loading',
+  catalogError: '',
   images: [],
   selectedNames: [],
   search: '',
@@ -714,16 +805,18 @@ function renderCatalogMetrics() {
   els.metricSigned.textContent = signed + '/' + totalRepos;
   els.metricRootless.textContent = String(rootless);
   els.metricMultiarch.textContent = String(multiarch);
-  if (els.searchInput && totalRepos > 0) {
-    els.searchInput.placeholder = 'Search ' + String(totalRepos) + ' repositories by name, upstream, or description';
+  if (els.searchInput) {
+    els.searchInput.placeholder = totalRepos > 0
+      ? t('searchPlaceholderCount', { count: totalRepos })
+      : t('searchPlaceholderDefault');
   }
 
   const generatedRaw = state.catalog && (state.catalog.generated_at_utc || state.catalog.generated_at);
-  let dateLabel = 'Live catalog synced';
+  let dateLabel = t('syncedCatalog');
   if (generatedRaw) {
     const parsed = new Date(generatedRaw);
     if (!Number.isNaN(parsed.getTime())) {
-      dateLabel = 'Live catalog synced ' + parsed.toISOString().slice(0, 10) + ' UTC';
+      dateLabel = t('syncedCatalogDate', { date: parsed.toISOString().slice(0, 10) });
     }
   }
   els.syncPill.textContent = dateLabel;
@@ -734,7 +827,7 @@ function renderCatalogMetrics() {
 function renderSelectedTray() {
   els.selectedPillCount.textContent = String(state.selectedNames.length);
   if (state.selectedNames.length === 0) {
-    els.selectedTray.innerHTML = '<span class="tray-empty">No services selected yet. Pick one or more images below or choose a quick preset.</span>';
+    els.selectedTray.innerHTML = '<span class="tray-empty">' + escapeHtml(t('trayEmpty')) + '</span>';
     return;
   }
 
@@ -743,7 +836,7 @@ function renderSelectedTray() {
     return (
       '<span class="selected-chip">' +
         '<span>' + safe + '</span>' +
-        '<button type="button" data-remove="' + safe + '" aria-label="Remove ' + safe + '">x</button>' +
+        '<button type="button" data-remove="' + safe + '" aria-label="' + escapeHtml(t('removeAria', { name: name })) + '">x</button>' +
       '</span>'
     );
   });
@@ -753,7 +846,7 @@ function renderSelectedTray() {
 function renderCatalogGrid() {
   const filtered = getFilteredImages();
   const selectedSet = new Set(state.selectedNames);
-  els.pickerCount.textContent = filtered.length + ' of ' + state.images.length + ' shown';
+  els.pickerCount.textContent = t('pickerCount', { shown: filtered.length, total: state.images.length });
 
   if (state.images.length === 0) {
     els.catalogGrid.innerHTML = '';
@@ -761,7 +854,7 @@ function renderCatalogGrid() {
   }
 
   if (filtered.length === 0) {
-    els.catalogGrid.innerHTML = '<div class="status-box">No images match the current filter and search terms.</div>';
+    els.catalogGrid.innerHTML = '<div class="status-box">' + escapeHtml(t('noMatchingImages')) + '</div>';
     return;
   }
 
@@ -787,10 +880,10 @@ function renderCatalogGrid() {
           '</span>' +
           '<span class="card-check" aria-hidden="true">' + (isSel ? '&#10003;' : '') + '</span>' +
         '</span>' +
-        '<span class="card-desc">' + escapeHtml(img.description || 'Hardened Debian 13 container image built from upstream source.') + '</span>' +
+        '<span class="card-desc">' + escapeHtml(img.description || t('fallbackCardDesc')) + '</span>' +
         '<span class="card-tags">' +
           '<span class="tag ' + modeClass + '">' + escapeHtml(mode) + '</span>' +
-          '<span class="tag ' + cveClass + '">' + escapeHtml(String(cveCount)) + ' fixable CVEs</span>' +
+          '<span class="tag ' + cveClass + '">' + escapeHtml(t('fixableCves', { count: cveCount })) + '</span>' +
           '<span class="tag">' + escapeHtml(archLabel) + '</span>' +
           bpBadge +
           scoreBadge +
@@ -818,11 +911,11 @@ function renderOutput() {
     }
   }
 
-  els.summarySelected.textContent = count + (count === 1 ? ' service' : ' services');
-  els.summaryCves.textContent = totalFixableCves + ' fixable CVEs';
+  els.summarySelected.textContent = count + ' ' + (count === 1 ? t('serviceSingular') : t('servicePlural'));
+  els.summaryCves.textContent = t('fixableCves', { count: totalFixableCves });
   els.summaryCves.className = 'posture-badge ' + (totalFixableCves === 0 ? 'badge-ok' : 'badge-warn');
   els.summarySigned.textContent = count > 0 ? (signedCount + '/' + count + ' Cosign + SLSA L3') : 'Cosign + SLSA L3';
-  els.summaryDigest.textContent = state.options.digest ? 'Digest Pinned (@sha256)' : 'Release Tag Mode';
+  els.summaryDigest.textContent = state.options.digest ? t('digestPinned') : t('releaseTagMode');
 
   const yamlText = buildComposeYaml(selectedImages);
   const cosignText = buildCosignScript(selectedImages);
@@ -840,7 +933,7 @@ function renderOutput() {
   const linkRows = selectedImages.map(function (img) {
     const links = [];
     if (isSafeHttpUrl(img.repo_url)) {
-      links.push('<a href="' + escapeHtml(img.repo_url) + '" target="_blank" rel="noopener noreferrer">GitHub Repo</a>');
+      links.push('<a href="' + escapeHtml(img.repo_url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(t('githubRepo')) + '</a>');
     }
     if (isSafeHttpUrl(img.hub_url)) {
       links.push('<a href="' + escapeHtml(img.hub_url) + '" target="_blank" rel="noopener noreferrer">Docker Hub</a>');
@@ -868,10 +961,10 @@ function toggleService(name) {
   const idx = state.selectedNames.indexOf(name);
   if (idx === -1) {
     state.selectedNames.push(name);
-    announce('Added ' + name + ' to stack');
+    announce(t('addedService', { name: name }));
   } else {
     state.selectedNames.splice(idx, 1);
-    announce('Removed ' + name + ' from stack');
+    announce(t('removedService', { name: name }));
   }
   renderSelectedTray();
   renderCatalogGrid();
@@ -885,15 +978,16 @@ function applyPreset(presetKey) {
   renderSelectedTray();
   renderCatalogGrid();
   renderOutput();
-  announce('Applied preset with ' + state.selectedNames.length + ' services');
+  announce(t('appliedPreset', { count: state.selectedNames.length }));
 }
 
-function flashButton(btn, temporaryLabel) {
-  const original = btn.dataset.origLabel || btn.textContent;
-  btn.dataset.origLabel = original;
+function flashButton(btn, temporaryLabel, restoreKey) {
+  const seq = String((Number(btn.dataset.flashSeq) || 0) + 1);
+  btn.dataset.flashSeq = seq;
   btn.textContent = temporaryLabel;
   window.setTimeout(function () {
-    btn.textContent = original;
+    if (btn.dataset.flashSeq !== seq) return;
+    btn.textContent = restoreKey ? t(restoreKey) : (btn.dataset.origLabel || btn.textContent);
   }, 1600);
 }
 
@@ -908,31 +1002,57 @@ function downloadComposeFile() {
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
-  flashButton(els.btnDownloadYaml, 'Downloaded');
-  announce('Downloaded docker-compose.yml');
+  flashButton(els.btnDownloadYaml, t('downloadedBtn'), 'downloadBtn');
+  announce(t('downloadedAnnounce'));
 }
 
-async function loadCatalog() {
+function renderCatalogStatus() {
+  if (state.catalogStatus === 'ready') {
+    els.catalogStatus.classList.add('is-hidden');
+    return;
+  }
+  if (state.catalogStatus === 'error') {
+    els.syncPill.textContent = t('catalogUnavailable');
+    els.syncPill.classList.add('is-error');
+    els.syncPill.classList.remove('is-live');
+    els.catalogStatus.classList.remove('is-hidden');
+    els.catalogStatus.classList.add('is-error');
+    els.catalogStatus.innerHTML =
+      '<div><strong>' + escapeHtml(t('failedLoadLabel')) + '</strong> ' + escapeHtml(state.catalogError || t('catalogUnreachable')) + '</div>' +
+      '<div class="error-actions"><button type="button" class="btn-secondary" id="btn-retry-catalog">' + escapeHtml(t('retryCatalogBtn')) + '</button></div>';
+    const retryBtn = document.getElementById('btn-retry-catalog');
+    if (retryBtn) {
+      retryBtn.addEventListener('click', loadCatalog);
+    }
+    return;
+  }
   els.catalogStatus.classList.remove('is-hidden', 'is-error');
   els.catalogStatus.innerHTML =
     '<div class="loading-row">' +
       '<span class="spinner" aria-hidden="true"></span>' +
-      '<span>Loading live container catalog from /api/catalog</span>' +
+      '<span>' + escapeHtml(t('loadingCatalog')) + '</span>' +
     '</div>';
-  els.syncPill.textContent = 'Syncing live catalog';
+  els.syncPill.textContent = t('syncingCatalog');
   els.syncPill.classList.remove('is-live', 'is-error');
+}
+
+async function loadCatalog() {
+  state.catalogStatus = 'loading';
+  state.catalogError = '';
+  renderCatalogStatus();
 
   try {
     const data = await apiJson('/api/catalog');
     if (!data || !Array.isArray(data.images)) {
-      throw new Error('Unexpected catalog payload format.');
+      throw new Error(t('unexpectedPayload'));
     }
     state.catalog = data;
+    state.catalogStatus = 'ready';
     state.images = data.images.slice().sort(function (a, b) {
       return String(a.name || '').localeCompare(String(b.name || ''));
     });
 
-    els.catalogStatus.classList.add('is-hidden');
+    renderCatalogStatus();
     renderCatalogMetrics();
 
     if (state.selectedNames.length === 0) {
@@ -943,18 +1063,9 @@ async function loadCatalog() {
       renderOutput();
     }
   } catch (err) {
-    const msg = err && err.message ? err.message : 'Unable to reach /api/catalog right now.';
-    els.syncPill.textContent = 'Catalog unavailable';
-    els.syncPill.classList.add('is-error');
-    els.catalogStatus.classList.remove('is-hidden');
-    els.catalogStatus.classList.add('is-error');
-    els.catalogStatus.innerHTML =
-      '<div><strong>Failed to load live catalog:</strong> ' + escapeHtml(msg) + '</div>' +
-      '<div class="error-actions"><button type="button" class="btn-secondary" id="btn-retry-catalog">Retry Live Catalog</button></div>';
-    const retryBtn = document.getElementById('btn-retry-catalog');
-    if (retryBtn) {
-      retryBtn.addEventListener('click', loadCatalog);
-    }
+    state.catalogStatus = 'error';
+    state.catalogError = err && err.message ? err.message : t('catalogUnreachable');
+    renderCatalogStatus();
     renderOutput();
   }
 }
@@ -988,7 +1099,7 @@ function bindEvents() {
     renderSelectedTray();
     renderCatalogGrid();
     renderOutput();
-    announce('Cleared all selected services');
+    announce(t('clearedSelection'));
   });
 
   els.catalogGrid.addEventListener('click', function (ev) {
@@ -1030,26 +1141,53 @@ function bindEvents() {
 
   els.btnCopyYaml.addEventListener('click', async function () {
     if (!state.lastYaml) return;
-    await copyText(state.lastYaml, els.btnCopyYaml, 'Copied YAML');
-    announce('Copied docker-compose.yml to clipboard');
+    await copyText(state.lastYaml, els.btnCopyYaml, t('copiedYamlBtn'));
+    announce(t('copiedYamlAnnounce'));
   });
 
   els.btnDownloadYaml.addEventListener('click', downloadComposeFile);
 
   els.btnCopyCosign.addEventListener('click', async function () {
     if (!state.lastCosign) return;
-    await copyText(state.lastCosign, els.btnCopyCosign, 'Copied Script');
-    announce('Copied Cosign verification script to clipboard');
+    await copyText(state.lastCosign, els.btnCopyCosign, t('copiedScriptBtn'));
+    announce(t('copiedScriptAnnounce'));
   });
+}
+
+function applyLanguage(lang) {
+  state.lang = lang === 'es' ? 'es' : 'en';
+  document.documentElement.lang = state.lang;
+  document.title = t('pageTitle');
+  const metaDesc = document.querySelector('meta[name="description"]');
+  if (metaDesc) {
+    metaDesc.setAttribute('content', t('metaDesc'));
+  }
+  if (state.catalogStatus === 'ready') {
+    renderCatalogMetrics();
+  } else {
+    renderCatalogStatus();
+    if (els.searchInput) {
+      els.searchInput.placeholder = t('searchPlaceholderDefault');
+    }
+  }
+  renderSelectedTray();
+  renderCatalogGrid();
+  renderOutput();
 }
 
 function init() {
   initShell({
     appId: 'compose',
-    bilingual: false
+    title: 'Compose',
+    bilingual: true,
+    defaultLang: 'en'
   });
+  state.lang = typeof getLang === 'function' ? (getLang() === 'es' ? 'es' : 'en') : 'en';
+  if (typeof onLangChange === 'function') {
+    onLangChange(applyLanguage);
+  }
+  applyLanguage(state.lang);
   bindEvents();
-  renderOutput();
   loadCatalog();
 }
 

@@ -23,17 +23,17 @@
   <div id="fnx-header"></div>
 
   <!-- Editorial site sub-navigation belonging to danielcosenza.com -->
-  <nav class="retro-subnav" aria-label="Daniel Cosenza editorial navigation">
+  <nav class="retro-subnav" aria-label="Daniel Cosenza editorial navigation" data-i18n-aria-en="Daniel Cosenza editorial navigation" data-i18n-aria-es="Navegación editorial de Daniel Cosenza">
     <div class="retro-container retro-subnav-inner">
       <div class="retro-subnav-group">
-        <a class="subnav-link" href="https://danielcosenza.com/" rel="noopener noreferrer">Blog Home</a>
-        <a class="subnav-link" href="https://danielcosenza.com/who-am-i/" rel="noopener noreferrer">Who Am I</a>
+        <a class="subnav-link" href="https://danielcosenza.com/" rel="noopener noreferrer" data-i18n-en="Blog Home" data-i18n-es="Inicio del Blog">Blog Home</a>
+        <a class="subnav-link" href="https://danielcosenza.com/who-am-i/" rel="noopener noreferrer" data-i18n-en="Who Am I" data-i18n-es="Quién Soy">Who Am I</a>
         <a class="subnav-link" href="https://www.youtube.com/@DanielGCosenza" target="_blank" rel="noopener noreferrer">YouTube @DanielGCosenza</a>
       </div>
-      <div class="retro-subnav-group" aria-label="Vault sections">
-        <a class="subnav-anchor" href="#matrix">Systems Matrix</a>
-        <a class="subnav-anchor" href="#shaders">CRT Shaders</a>
-        <a class="subnav-anchor" href="#stack">Frontend &amp; OS Stack</a>
+      <div class="retro-subnav-group" aria-label="Vault sections" data-i18n-aria-en="Vault sections" data-i18n-aria-es="Secciones de la bóveda">
+        <a class="subnav-anchor" href="#matrix" data-i18n-en="Systems Matrix" data-i18n-es="Matriz de Sistemas">Systems Matrix</a>
+        <a class="subnav-anchor" href="#shaders" data-i18n-en="CRT Shaders" data-i18n-es="Shaders CRT">CRT Shaders</a>
+        <a class="subnav-anchor" href="#stack" data-i18n-en="Frontend &amp; OS Stack" data-i18n-es="Stack de Frontend y SO">Frontend &amp; OS Stack</a>
       </div>
     </div>
   </nav>
@@ -45,33 +45,33 @@
       <section class="retro-hero" aria-labelledby="vault-title">
         <div class="hero-kicker-row">
           <span class="kicker-tag">retro.danielcosenza.com</span>
-          <span class="kicker-note">Hardware, Emulation &amp; Display Engineering</span>
+          <span class="kicker-note" data-i18n-en="Hardware, Emulation &amp; Display Engineering" data-i18n-es="Ingeniería de Hardware, Emulación y Pantallas">Hardware, Emulation &amp; Display Engineering</span>
         </div>
-        <h1 id="vault-title" class="vault-title">Retro Gaming, Emulation &amp; Shaders Vault</h1>
-        <p class="vault-lead">
+        <h1 id="vault-title" class="vault-title" data-i18n-en="Retro Gaming, Emulation &amp; Shaders Vault" data-i18n-es="Bóveda de Retro Gaming, Emulación y Shaders">Retro Gaming, Emulation &amp; Shaders Vault</h1>
+        <p class="vault-lead" data-i18n-en="Field-tested technical notes on cycle-accurate emulators, sub-frame input latency, authentic CRT phosphor shaders, and clean Linux emulation stacks. Built for 1080p, 1440p, and 4K OLED displays." data-i18n-es="Notas técnicas probadas en campo sobre emuladores precisos por ciclo, latencia de entrada sub-cuadro, shaders de fósforo CRT auténticos y stacks de emulación limpios en Linux. Pensado para pantallas 1080p, 1440p y 4K OLED.">
           Field-tested technical notes on cycle-accurate emulators, sub-frame input latency, authentic CRT phosphor shaders, and clean Linux emulation stacks. Built for 1080p, 1440p, and 4K OLED displays.
         </p>
 
-        <div class="hero-stats" aria-label="Vault coverage summary">
+        <div class="hero-stats" aria-label="Vault coverage summary" data-i18n-aria-en="Vault coverage summary" data-i18n-aria-es="Resumen de cobertura de la bóveda">
           <div class="stat-pill">
             <strong id="stat-systems">11</strong>
-            <span>Documented Systems</span>
+            <span data-i18n-en="Documented Systems" data-i18n-es="Sistemas Documentados">Documented Systems</span>
           </div>
           <div class="stat-pill">
             <strong id="stat-shaders">5</strong>
-            <span>Shader Presets</span>
+            <span data-i18n-en="Shader Presets" data-i18n-es="Presets de Shaders">Shader Presets</span>
           </div>
           <div class="stat-pill">
             <strong id="stat-stacks">4</strong>
-            <span>OS &amp; Frontend Layers</span>
+            <span data-i18n-en="OS &amp; Frontend Layers" data-i18n-es="Capas de SO y Frontend">OS &amp; Frontend Layers</span>
           </div>
           <div class="stat-pill stat-pill-legal">
             <strong>100% Legal</strong>
-            <span>Zero ROM or BIOS Links</span>
+            <span data-i18n-en="Zero ROM or BIOS Links" data-i18n-es="Cero Enlaces a ROMs o BIOS">Zero ROM or BIOS Links</span>
           </div>
         </div>
 
-        <p class="legal-notice" role="note">
+        <p class="legal-notice" role="note" data-i18n-en="Preservation engineering reference only: this vault documents open-source emulators, graphics APIs, display calibration, and OS configuration. No ROMs, disk images, encryption keys, or copyrighted BIOS files are hosted or linked." data-i18n-es="Referencia técnica exclusivamente para ingeniería de preservación: esta bóveda documenta emuladores open-source, APIs gráficas, calibración de pantallas y configuración de sistemas operativos. No se alojan ni enlazan ROMs, imágenes de disco, claves de cifrado ni archivos BIOS con derechos de autor.">
           Preservation engineering reference only: this vault documents open-source emulators, graphics APIs, display calibration, and OS configuration. No ROMs, disk images, encryption keys, or copyrighted BIOS files are hosted or linked.
         </p>
       </section>
@@ -80,45 +80,47 @@
       <section id="matrix" class="vault-section" aria-labelledby="matrix-heading">
         <div class="section-header">
           <div>
-            <p class="section-eyebrow">01 / Emulation Matrix</p>
-            <h2 id="matrix-heading" class="section-heading">Systems &amp; Emulator Matrix</h2>
-            <p class="section-desc">
+            <p class="section-eyebrow" data-i18n-en="01 / Emulation Matrix" data-i18n-es="01 / Matriz de Emulación">01 / Emulation Matrix</p>
+            <h2 id="matrix-heading" class="section-heading" data-i18n-en="Systems &amp; Emulator Matrix" data-i18n-es="Matriz de Sistemas y Emuladores">Systems &amp; Emulator Matrix</h2>
+            <p class="section-desc" data-i18n-en="Recommended emulators, preferred graphics backends (Vulkan, Metal, OpenGL), latency reduction pipelines, and native resolution scaling strategy per platform." data-i18n-es="Emuladores recomendados, backends gráficos preferidos (Vulkan, Metal, OpenGL), estrategias de reducción de latencia y escalado de resolución nativa por plataforma.">
               Recommended emulators, preferred graphics backends (Vulkan, Metal, OpenGL), latency reduction pipelines, and native resolution scaling strategy per platform.
             </p>
           </div>
           <p id="matrix-count" class="result-count" aria-live="polite">Showing 11 of 11 systems</p>
         </div>
 
-        <div class="filter-panel" role="region" aria-label="Filter systems matrix">
+        <div class="filter-panel" role="region" aria-label="Filter systems matrix" data-i18n-aria-en="Filter systems matrix" data-i18n-aria-es="Filtrar matriz de sistemas">
           <div class="search-row">
-            <label class="fnx-sr-only" for="matrix-search">Search systems, emulators, backends, or latency tips</label>
+            <label class="fnx-sr-only" for="matrix-search" data-i18n-en="Search systems, emulators, backends, or latency tips" data-i18n-es="Buscar sistemas, emuladores, backends o consejos de latencia">Search systems, emulators, backends, or latency tips</label>
             <input
               id="matrix-search"
               class="retro-search"
               type="search"
               placeholder="Search system, emulator, Vulkan, Run-Ahead, PGXP, MT-32"
+              data-i18n-placeholder-en="Search system, emulator, Vulkan, Run-Ahead, PGXP, MT-32"
+              data-i18n-placeholder-es="Buscar sistema, emulador, Vulkan, Run-Ahead, PGXP, MT-32"
               autocomplete="off"
               spellcheck="false"
             >
-            <button type="button" id="matrix-reset" class="retro-btn retro-btn-ghost">Reset Filters</button>
+            <button type="button" id="matrix-reset" class="retro-btn retro-btn-ghost" data-i18n-en="Reset Filters" data-i18n-es="Restablecer Filtros">Reset Filters</button>
           </div>
 
           <div class="filter-groups">
             <div class="filter-group">
-              <span class="filter-label">Era</span>
-              <div id="era-filters" class="chip-row" role="group" aria-label="Filter by system era"></div>
+              <span class="filter-label" data-i18n-en="Era" data-i18n-es="Época">Era</span>
+              <div id="era-filters" class="chip-row" role="group" aria-label="Filter by system era" data-i18n-aria-en="Filter by system era" data-i18n-aria-es="Filtrar por época del sistema"></div>
             </div>
             <div class="filter-group">
-              <span class="filter-label">Capability</span>
-              <div id="backend-filters" class="chip-row" role="group" aria-label="Filter by graphics or latency feature"></div>
+              <span class="filter-label" data-i18n-en="Capability" data-i18n-es="Capacidad">Capability</span>
+              <div id="backend-filters" class="chip-row" role="group" aria-label="Filter by graphics or latency feature" data-i18n-aria-en="Filter by graphics or latency feature" data-i18n-aria-es="Filtrar por función gráfica o de latencia"></div>
             </div>
           </div>
         </div>
 
         <div id="matrix-grid" class="matrix-grid"></div>
         <div id="matrix-empty" class="empty-state" hidden>
-          <p>No systems match the current search and filter combination.</p>
-          <button type="button" id="matrix-empty-reset" class="retro-btn retro-btn-primary">Show All Systems</button>
+          <p data-i18n-en="No systems match the current search and filter combination." data-i18n-es="Ningún sistema coincide con la búsqueda y combinación de filtros actuales.">No systems match the current search and filter combination.</p>
+          <button type="button" id="matrix-empty-reset" class="retro-btn retro-btn-primary" data-i18n-en="Show All Systems" data-i18n-es="Mostrar Todos los Sistemas">Show All Systems</button>
         </div>
       </section>
 
@@ -126,24 +128,24 @@
       <section id="shaders" class="vault-section" aria-labelledby="shaders-heading">
         <div class="section-header">
           <div>
-            <p class="section-eyebrow">02 / Display Engineering</p>
-            <h2 id="shaders-heading" class="section-heading">CRT Shaders &amp; Display Presets Guide</h2>
-            <p class="section-desc">
+            <p class="section-eyebrow" data-i18n-en="02 / Display Engineering" data-i18n-es="02 / Ingeniería de Pantalla">02 / Display Engineering</p>
+            <h2 id="shaders-heading" class="section-heading" data-i18n-en="CRT Shaders &amp; Display Presets Guide" data-i18n-es="Guía de Shaders CRT y Presets de Pantalla">CRT Shaders &amp; Display Presets Guide</h2>
+            <p class="section-desc" data-i18n-en="Match shader complexity and phosphor mask geometry to your display resolution (1080p, 1440p, or 4K OLED) and GPU budget without introducing moire or brightness collapse." data-i18n-es="Combina la complejidad del shader y la geometría de la máscara de fósforo con la resolución de tu pantalla (1080p, 1440p o 4K OLED) y tu presupuesto de GPU sin moiré ni pérdida de brillo.">
               Match shader complexity and phosphor mask geometry to your display resolution (1080p, 1440p, or 4K OLED) and GPU budget without introducing moire or brightness collapse.
             </p>
           </div>
           <p id="shader-count" class="result-count" aria-live="polite">Showing 5 of 5 shader presets</p>
         </div>
 
-        <div class="filter-panel" role="region" aria-label="Filter shader presets">
+        <div class="filter-panel" role="region" aria-label="Filter shader presets" data-i18n-aria-en="Filter shader presets" data-i18n-aria-es="Filtrar presets de shaders">
           <div class="filter-groups">
             <div class="filter-group">
-              <span class="filter-label">Target Display</span>
-              <div id="display-filters" class="chip-row" role="group" aria-label="Filter shaders by display resolution"></div>
+              <span class="filter-label" data-i18n-en="Target Display" data-i18n-es="Pantalla Objetivo">Target Display</span>
+              <div id="display-filters" class="chip-row" role="group" aria-label="Filter shaders by display resolution" data-i18n-aria-en="Filter shaders by display resolution" data-i18n-aria-es="Filtrar shaders por resolución de pantalla"></div>
             </div>
             <div class="filter-group">
-              <span class="filter-label">GPU Cost Tier</span>
-              <div id="cost-filters" class="chip-row" role="group" aria-label="Filter shaders by GPU cost"></div>
+              <span class="filter-label" data-i18n-en="GPU Cost Tier" data-i18n-es="Nivel de Costo GPU">GPU Cost Tier</span>
+              <div id="cost-filters" class="chip-row" role="group" aria-label="Filter shaders by GPU cost" data-i18n-aria-en="Filter shaders by GPU cost" data-i18n-aria-es="Filtrar shaders por costo de GPU"></div>
             </div>
           </div>
         </div>
@@ -151,15 +153,15 @@
         <div id="shader-grid" class="shader-grid"></div>
 
         <div class="calibration-box" aria-labelledby="calibration-heading">
-          <h3 id="calibration-heading" class="calibration-title">Display Resolution &amp; Subpixel Mask Quick Reference</h3>
+          <h3 id="calibration-heading" class="calibration-title" data-i18n-en="Display Resolution &amp; Subpixel Mask Quick Reference" data-i18n-es="Referencia Rápida de Resolución de Pantalla y Máscara de Subpíxeles">Display Resolution &amp; Subpixel Mask Quick Reference</h3>
           <div class="table-wrap">
             <table class="retro-table">
               <thead>
                 <tr>
-                  <th scope="col">Display Tier</th>
-                  <th scope="col">240p Integer Scaling</th>
-                  <th scope="col">Scanline &amp; Mask Pairing Advice</th>
-                  <th scope="col">Recommended Shaders</th>
+                  <th scope="col" data-i18n-en="Display Tier" data-i18n-es="Nivel de Pantalla">Display Tier</th>
+                  <th scope="col" data-i18n-en="240p Integer Scaling" data-i18n-es="Escalado Entero 240p">240p Integer Scaling</th>
+                  <th scope="col" data-i18n-en="Scanline &amp; Mask Pairing Advice" data-i18n-es="Guía de Scanlines y Máscara">Scanline &amp; Mask Pairing Advice</th>
+                  <th scope="col" data-i18n-en="Recommended Shaders" data-i18n-es="Shaders Recomendados">Recommended Shaders</th>
                 </tr>
               </thead>
               <tbody id="calibration-body"></tbody>
@@ -172,24 +174,24 @@
       <section id="stack" class="vault-section" aria-labelledby="stack-heading">
         <div class="section-header">
           <div>
-            <p class="section-eyebrow">03 / Architecture &amp; Sync</p>
-            <h2 id="stack-heading" class="section-heading">Frontend &amp; OS Stack Reference</h2>
-            <p class="section-desc">
+            <p class="section-eyebrow" data-i18n-en="03 / Architecture &amp; Sync" data-i18n-es="03 / Arquitectura y Sincronización">03 / Architecture &amp; Sync</p>
+            <h2 id="stack-heading" class="section-heading" data-i18n-en="Frontend &amp; OS Stack Reference" data-i18n-es="Referencia de Stack de Frontend y SO">Frontend &amp; OS Stack Reference</h2>
+            <p class="section-desc" data-i18n-en="Production-grade Linux and cross-platform software stacks for living-room cabinets, Apple T2 / x86-64-v3 appliances, desktop workstations, and multi-device save synchronization." data-i18n-es="Stacks de software Linux y multiplataforma de grado producción para consolas de living, equipos Apple T2 / x86-64-v3, estaciones de trabajo y sincronización de partidas entre dispositivos.">
               Production-grade Linux and cross-platform software stacks for living-room cabinets, Apple T2 / x86-64-v3 appliances, desktop workstations, and multi-device save synchronization.
             </p>
           </div>
         </div>
 
-        <div id="stack-tabs" class="stack-tabs" role="tablist" aria-label="Emulation OS and frontend stack layers"></div>
+        <div id="stack-tabs" class="stack-tabs" role="tablist" aria-label="Emulation OS and frontend stack layers" data-i18n-aria-en="Emulation OS and frontend stack layers" data-i18n-aria-es="Capas de SO de emulación y frontend"></div>
         <div id="stack-grid" class="stack-grid"></div>
 
         <div class="blueprint-card" aria-labelledby="blueprint-heading">
           <div class="blueprint-head">
             <div>
-              <h3 id="blueprint-heading" class="blueprint-title">Portable RetroArch + Syncthing Ignore Blueprint</h3>
-              <p class="blueprint-sub">Keep SRAM saves and portable .slangp presets synchronized across Batocera, CachyOS, and macOS while isolating host-specific configs.</p>
+              <h3 id="blueprint-heading" class="blueprint-title" data-i18n-en="Portable RetroArch + Syncthing Ignore Blueprint" data-i18n-es="Plantilla Portable de RetroArch + Syncthing (.stignore)">Portable RetroArch + Syncthing Ignore Blueprint</h3>
+              <p class="blueprint-sub" data-i18n-en="Keep SRAM saves and portable .slangp presets synchronized across Batocera, CachyOS, and macOS while isolating host-specific configs." data-i18n-es="Mantén partidas SRAM y presets portables .slangp sincronizados entre Batocera, CachyOS y macOS aislando configuraciones locales por equipo.">Keep SRAM saves and portable .slangp presets synchronized across Batocera, CachyOS, and macOS while isolating host-specific configs.</p>
             </div>
-            <button type="button" id="copy-blueprint-btn" class="retro-btn retro-btn-primary">Copy Blueprint</button>
+            <button type="button" id="copy-blueprint-btn" class="retro-btn retro-btn-primary" data-i18n-en="Copy Blueprint" data-i18n-es="Copiar Plantilla">Copy Blueprint</button>
           </div>
           <pre id="blueprint-code" class="blueprint-pre"></pre>
         </div>
@@ -202,6 +204,6 @@
 
   <div id="fnx-footer"></div>
 
-  <script type="module" src="./app.js?v=20270101a"></script>
+  <script type="module" src="./app.js?v=20270101b"></script>
 </body>
 </html>

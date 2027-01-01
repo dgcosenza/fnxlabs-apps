@@ -20,29 +20,29 @@
 
   <main id="main" class="korvus-main">
     <section class="hero" aria-labelledby="korvus-title">
-      <div class="privacy-banner" role="note" aria-label="Client-side privacy guarantee">
+      <div class="privacy-banner" role="note" aria-label="Client-side privacy guarantee" data-i18n-aria-en="Client-side privacy guarantee" data-i18n-aria-es="Garantía de privacidad en el cliente">
         <svg class="privacy-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
           <path d="M12 2L4 5.5V11.5C4 16.8 7.4 21.1 12 22.5C16.6 21.1 20 16.8 20 11.5V5.5L12 2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
           <path d="M8.5 12.2L10.8 14.5L15.8 9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <span><strong>100% Client-Side Processing - Zero cluster data leaves your browser</strong></span>
+        <span><strong data-i18n-en="100% Client-Side Processing - Zero cluster data leaves your browser" data-i18n-es="Procesamiento 100% en el Cliente - Ningún dato del clúster sale de tu navegador">100% Client-Side Processing - Zero cluster data leaves your browser</strong></span>
       </div>
 
       <div class="hero-grid">
         <div class="hero-copy">
-          <span class="eyebrow">Korvus v1.0.0 FinOps Playground</span>
-          <h1 id="korvus-title">Kubernetes Orphaned Resource Visualizer</h1>
+          <span class="eyebrow" data-i18n-en="Korvus v1.0.0 FinOps Playground" data-i18n-es="Laboratorio FinOps Korvus v1.0.0">Korvus v1.0.0 FinOps Playground</span>
+          <h1 id="korvus-title" data-i18n-en="Kubernetes Orphaned Resource Visualizer" data-i18n-es="Visualizador de Recursos Huérfanos de Kubernetes">Kubernetes Orphaned Resource Visualizer</h1>
           <p class="hero-subtitle">
-            Paste JSON from <code>korvus all --show-reason -o json</code> or <code>korvus all -o json</code> to quantify monthly cloud waste, slice orphans by resource kind and namespace, and copy safe dry-run or <code>korvus/used=true</code> opt-out commands.
+            <span data-i18n-en="Paste JSON from " data-i18n-es="Pega el JSON de ">Paste JSON from </span><code>korvus all --show-reason -o json</code><span data-i18n-en=" or " data-i18n-es=" o "> or </span><code>korvus all -o json</code><span data-i18n-en=" to quantify monthly cloud waste, slice orphans by resource kind and namespace, and copy safe dry-run or " data-i18n-es=" para cuantificar el desperdicio mensual en la nube, filtrar huérfanos por tipo de recurso y namespace, y copiar comandos seguros dry-run o de exclusión "> to quantify monthly cloud waste, slice orphans by resource kind and namespace, and copy safe dry-run or </span><code>korvus/used=true</code><span data-i18n-en=" opt-out commands." data-i18n-es="."> opt-out commands.</span>
           </p>
         </div>
 
         <div class="hero-actions">
-          <button type="button" class="fnx-btn fnx-btn-primary" id="btn-load-sample">Load Realistic Sample Cluster</button>
+          <button type="button" class="fnx-btn fnx-btn-primary" id="btn-load-sample" data-i18n-en="Load Realistic Sample Cluster" data-i18n-es="Cargar Clúster de Ejemplo Realista">Load Realistic Sample Cluster</button>
           <button type="button" class="fnx-btn" id="btn-toggle-paste" aria-expanded="false" aria-controls="input-panel">Clear / Paste Your Own</button>
           <label class="fnx-btn file-btn">
             <input type="file" id="json-file-input" accept=".json,application/json" class="fnx-sr-only">
-            <span>Open .json File</span>
+            <span data-i18n-en="Open .json File" data-i18n-es="Abrir Archivo .json">Open .json File</span>
           </label>
         </div>
       </div>
@@ -51,17 +51,17 @@
     <section id="input-panel" class="panel input-panel is-collapsed" aria-labelledby="input-heading">
       <div class="panel-header">
         <div>
-          <h2 id="input-heading">Korvus JSON Report Input</h2>
-          <p class="panel-desc">Supports plain <code>korvus all -o json</code> arrays, <code>--show-reason</code> objects, and <code>--group-by resource</code> output. Everything parses locally in browser memory.</p>
+          <h2 id="input-heading" data-i18n-en="Korvus JSON Report Input" data-i18n-es="Entrada de Reporte JSON de Korvus">Korvus JSON Report Input</h2>
+          <p class="panel-desc"><span data-i18n-en="Supports plain " data-i18n-es="Admite arreglos simples de ">Supports plain </span><code>korvus all -o json</code><span data-i18n-en=" arrays, " data-i18n-es=", objetos con "> arrays, </span><code>--show-reason</code><span data-i18n-en=" objects, and " data-i18n-es=" y salidas de "> objects, and </span><code>--group-by resource</code><span data-i18n-en=" output. Everything parses locally in browser memory." data-i18n-es=". Todo se procesa localmente en la memoria del navegador."> output. Everything parses locally in browser memory.</span></p>
         </div>
         <div class="input-quick-cmd">
           <code id="capture-cmd">korvus all --show-reason -o json</code>
-          <button type="button" class="fnx-btn fnx-btn-sm" id="btn-copy-capture">Copy CLI</button>
+          <button type="button" class="fnx-btn fnx-btn-sm" id="btn-copy-capture" data-i18n-en="Copy CLI" data-i18n-es="Copiar CLI">Copy CLI</button>
         </div>
       </div>
 
       <div class="fnx-field">
-        <label for="korvus-json-input" class="fnx-label">Paste Korvus JSON output</label>
+        <label for="korvus-json-input" class="fnx-label" data-i18n-en="Paste Korvus JSON output" data-i18n-es="Pegar salida JSON de Korvus">Paste Korvus JSON output</label>
         <textarea
           id="korvus-json-input"
           class="fnx-textarea json-textarea"
@@ -73,33 +73,33 @@
 
       <div class="input-toolbar">
         <div class="input-actions">
-          <button type="button" class="fnx-btn fnx-btn-primary" id="btn-parse-json">Analyze JSON</button>
-          <button type="button" class="fnx-btn" id="btn-sample-reasons">Realistic Sample (--show-reason)</button>
-          <button type="button" class="fnx-btn" id="btn-sample-plain">Plain Sample (No Reasons)</button>
-          <button type="button" class="fnx-btn fnx-btn-ghost" id="btn-clear-json">Clear Editor</button>
+          <button type="button" class="fnx-btn fnx-btn-primary" id="btn-parse-json" data-i18n-en="Analyze JSON" data-i18n-es="Analizar JSON">Analyze JSON</button>
+          <button type="button" class="fnx-btn" id="btn-sample-reasons" data-i18n-en="Realistic Sample (--show-reason)" data-i18n-es="Ejemplo Realista (--show-reason)">Realistic Sample (--show-reason)</button>
+          <button type="button" class="fnx-btn" id="btn-sample-plain" data-i18n-en="Plain Sample (No Reasons)" data-i18n-es="Ejemplo Simple (Sin Motivos)">Plain Sample (No Reasons)</button>
+          <button type="button" class="fnx-btn fnx-btn-ghost" id="btn-clear-json" data-i18n-en="Clear Editor" data-i18n-es="Limpiar Editor">Clear Editor</button>
         </div>
         <div id="parse-status" class="parse-status" role="status" aria-live="polite"></div>
       </div>
     </section>
 
-    <section class="kpi-grid" aria-label="Cluster orphan summary KPIs">
+    <section class="kpi-grid" aria-label="Cluster orphan summary KPIs" data-i18n-aria-en="Cluster orphan summary KPIs" data-i18n-aria-es="Indicadores resumen de huérfanos del clúster">
       <article class="kpi-card">
-        <span class="kpi-label">Total Orphaned Resources</span>
+        <span class="kpi-label" data-i18n-en="Total Orphaned Resources" data-i18n-es="Total de Recursos Huérfanos">Total Orphaned Resources</span>
         <strong id="kpi-total" class="kpi-value">0</strong>
         <span id="kpi-total-sub" class="kpi-sub">0 cluster-scoped</span>
       </article>
       <article class="kpi-card">
-        <span class="kpi-label">Affected Namespaces</span>
+        <span class="kpi-label" data-i18n-en="Affected Namespaces" data-i18n-es="Namespaces Afectados">Affected Namespaces</span>
         <strong id="kpi-namespaces" class="kpi-value">0</strong>
         <span id="kpi-namespaces-sub" class="kpi-sub">Across scanned scopes</span>
       </article>
       <article class="kpi-card">
-        <span class="kpi-label">Distinct Resource Kinds</span>
+        <span class="kpi-label" data-i18n-en="Distinct Resource Kinds" data-i18n-es="Tipos de Recurso Distintos">Distinct Resource Kinds</span>
         <strong id="kpi-kinds" class="kpi-value">0</strong>
         <span id="kpi-kinds-sub" class="kpi-sub">Of 24 supported by Korvus</span>
       </article>
       <article class="kpi-card kpi-highlight">
-        <span class="kpi-label">Estimated Monthly Waste</span>
+        <span class="kpi-label" data-i18n-en="Estimated Monthly Waste" data-i18n-es="Desperdicio Mensual Estimado">Estimated Monthly Waste</span>
         <strong id="kpi-waste" class="kpi-value kpi-waste-val">$0</strong>
         <span id="kpi-waste-sub" class="kpi-sub">$0 annualized estimate</span>
       </article>
@@ -108,10 +108,10 @@
     <section class="panel cost-panel" aria-labelledby="cost-heading">
       <div class="panel-header">
         <div>
-          <h2 id="cost-heading">FinOps Unit Cost Assumptions (USD / Month)</h2>
-          <p class="panel-desc">Adjust unit estimates to match your cloud provider, disk tier, or internal FinOps chargeback model.</p>
+          <h2 id="cost-heading" data-i18n-en="FinOps Unit Cost Assumptions (USD / Month)" data-i18n-es="Supuestos de Costo Unitario FinOps (USD / Mes)">FinOps Unit Cost Assumptions (USD / Month)</h2>
+          <p class="panel-desc" data-i18n-en="Adjust unit estimates to match your cloud provider, disk tier, or internal FinOps chargeback model." data-i18n-es="Ajusta las estimaciones unitarias según tu proveedor cloud, tipo de disco o modelo interno de costos FinOps.">Adjust unit estimates to match your cloud provider, disk tier, or internal FinOps chargeback model.</p>
         </div>
-        <button type="button" class="fnx-btn fnx-btn-sm" id="btn-reset-costs">Reset Defaults</button>
+        <button type="button" class="fnx-btn fnx-btn-sm" id="btn-reset-costs" data-i18n-en="Reset Defaults" data-i18n-es="Restablecer Valores">Reset Defaults</button>
       </div>
 
       <div class="cost-grid">
@@ -121,7 +121,7 @@
             <span class="currency-prefix" aria-hidden="true">$</span>
             <input id="cost-storage" type="number" min="0" max="10000" step="1" value="18" class="fnx-input">
           </div>
-          <span class="fnx-help">Orphaned EBS / Persistent Disk / PVC</span>
+          <span class="fnx-help" data-i18n-en="Orphaned EBS / Persistent Disk / PVC" data-i18n-es="EBS / Disco Persistente / PVC huérfano">Orphaned EBS / Persistent Disk / PVC</span>
         </div>
 
         <div class="cost-field">
@@ -130,25 +130,25 @@
             <span class="currency-prefix" aria-hidden="true">$</span>
             <input id="cost-service" type="number" min="0" max="10000" step="1" value="22" class="fnx-input">
           </div>
-          <span class="fnx-help">Unused cloud LB or endpointless Service</span>
+          <span class="fnx-help" data-i18n-en="Unused cloud LB or endpointless Service" data-i18n-es="Balanceador cloud sin uso o Service sin endpoints">Unused cloud LB or endpointless Service</span>
         </div>
 
         <div class="cost-field">
-          <label for="cost-workload" class="fnx-label">Idle Deployments / Pods</label>
+          <label for="cost-workload" class="fnx-label" data-i18n-en="Idle Deployments / Pods" data-i18n-es="Deployments / Pods Inactivos">Idle Deployments / Pods</label>
           <div class="currency-wrap">
             <span class="currency-prefix" aria-hidden="true">$</span>
             <input id="cost-workload" type="number" min="0" max="10000" step="1" value="35" class="fnx-input">
           </div>
-          <span class="fnx-help">Workloads, StatefulSets, Jobs, CrashLoop Pods</span>
+          <span class="fnx-help" data-i18n-en="Workloads, StatefulSets, Jobs, CrashLoop Pods" data-i18n-es="Cargas, StatefulSets, Jobs y Pods en CrashLoop">Workloads, StatefulSets, Jobs, CrashLoop Pods</span>
         </div>
 
         <div class="cost-field">
-          <label for="cost-ingress" class="fnx-label">NAT / Ingress Routes</label>
+          <label for="cost-ingress" class="fnx-label" data-i18n-en="NAT / Ingress Routes" data-i18n-es="Rutas NAT / Ingress">NAT / Ingress Routes</label>
           <div class="currency-wrap">
             <span class="currency-prefix" aria-hidden="true">$</span>
             <input id="cost-ingress" type="number" min="0" max="10000" step="1" value="16" class="fnx-input">
           </div>
-          <span class="fnx-help">Dangling Ingress ALB / Gateway / NetPol</span>
+          <span class="fnx-help" data-i18n-en="Dangling Ingress ALB / Gateway / NetPol" data-i18n-es="Ingress ALB / Gateway / NetPol sin destino">Dangling Ingress ALB / Gateway / NetPol</span>
         </div>
 
         <div class="cost-field">
@@ -157,17 +157,17 @@
             <span class="currency-prefix" aria-hidden="true">$</span>
             <input id="cost-meta" type="number" min="0" max="10000" step="1" value="1" class="fnx-input">
           </div>
-          <span class="fnx-help">Control-plane / etcd / drift hygiene</span>
+          <span class="fnx-help" data-i18n-en="Control-plane / etcd / drift hygiene" data-i18n-es="Higiene de control-plane, etcd y drift">Control-plane / etcd / drift hygiene</span>
         </div>
       </div>
     </section>
 
-    <section class="charts-grid" aria-label="Orphaned resource breakdown charts">
+    <section class="charts-grid" aria-label="Orphaned resource breakdown charts" data-i18n-aria-en="Orphaned resource breakdown charts" data-i18n-aria-es="Gráficos de desglose de recursos huérfanos">
       <article class="panel chart-card" aria-labelledby="chart-kind-title">
         <div class="panel-header">
           <div>
-            <h2 id="chart-kind-title">Orphans by Resource Kind</h2>
-            <p class="panel-desc">Click any bar to filter the table below by that resource kind.</p>
+            <h2 id="chart-kind-title" data-i18n-en="Orphans by Resource Kind" data-i18n-es="Huérfanos por Tipo de Recurso">Orphans by Resource Kind</h2>
+            <p class="panel-desc" data-i18n-en="Click any bar to filter the table below by that resource kind." data-i18n-es="Haz clic en cualquier barra para filtrar la tabla debajo por ese tipo de recurso.">Click any bar to filter the table below by that resource kind.</p>
           </div>
           <span id="chart-kind-meta" class="count-pill">0 kinds</span>
         </div>
@@ -177,8 +177,8 @@
       <article class="panel chart-card" aria-labelledby="chart-ns-title">
         <div class="panel-header">
           <div>
-            <h2 id="chart-ns-title">Orphans by Namespace</h2>
-            <p class="panel-desc">Click any bar to focus on a single namespace or cluster scope.</p>
+            <h2 id="chart-ns-title" data-i18n-en="Orphans by Namespace" data-i18n-es="Huérfanos por Namespace">Orphans by Namespace</h2>
+            <p class="panel-desc" data-i18n-en="Click any bar to focus on a single namespace or cluster scope." data-i18n-es="Haz clic en cualquier barra para enfocarte en un único namespace o ámbito de clúster.">Click any bar to focus on a single namespace or cluster scope.</p>
           </div>
           <span id="chart-ns-meta" class="count-pill">0 scopes</span>
         </div>
@@ -189,19 +189,19 @@
     <section class="panel table-panel" aria-labelledby="table-heading">
       <div class="panel-header">
         <div>
-          <h2 id="table-heading">Orphaned Resource Explorer &amp; Safe Actions</h2>
-          <p class="panel-desc">Preview deletions safely with <code>--delete --dry-run</code> or mark intentional resources with <code>korvus/used=true</code>.</p>
+          <h2 id="table-heading" data-i18n-en="Orphaned Resource Explorer &amp; Safe Actions" data-i18n-es="Explorador de Recursos Huérfanos y Acciones Seguras">Orphaned Resource Explorer &amp; Safe Actions</h2>
+          <p class="panel-desc"><span data-i18n-en="Preview deletions safely with " data-i18n-es="Previsualiza eliminaciones de forma segura con ">Preview deletions safely with </span><code>--delete --dry-run</code><span data-i18n-en=" or mark intentional resources with " data-i18n-es=" o marca recursos intencionales con "> or mark intentional resources with </span><code>korvus/used=true</code>.</p>
         </div>
         <div class="table-header-actions">
           <span id="table-count-pill" class="count-pill" aria-live="polite">0 resources</span>
-          <button type="button" class="fnx-btn fnx-btn-sm" id="btn-export-csv">Export CSV</button>
+          <button type="button" class="fnx-btn fnx-btn-sm" id="btn-export-csv" data-i18n-en="Export CSV" data-i18n-es="Exportar CSV">Export CSV</button>
         </div>
       </div>
 
       <div class="filter-bar">
         <div class="filter-field filter-search">
-          <label for="filter-search" class="fnx-label">Search</label>
-          <input id="filter-search" type="search" class="fnx-input" autocomplete="off" spellcheck="false" placeholder="Filter by resource name, namespace, kind, or reason">
+          <label for="filter-search" class="fnx-label" data-i18n-en="Search" data-i18n-es="Buscar">Search</label>
+          <input id="filter-search" type="search" class="fnx-input" autocomplete="off" spellcheck="false" placeholder="Filter by resource name, namespace, kind, or reason" data-i18n-placeholder-en="Filter by resource name, namespace, kind, or reason" data-i18n-placeholder-es="Filtrar por nombre de recurso, namespace, tipo o motivo">
         </div>
 
         <div class="filter-field">
@@ -212,29 +212,29 @@
         </div>
 
         <div class="filter-field">
-          <label for="filter-kind" class="fnx-label">Resource Kind</label>
+          <label for="filter-kind" class="fnx-label" data-i18n-en="Resource Kind" data-i18n-es="Tipo de Recurso">Resource Kind</label>
           <select id="filter-kind" class="fnx-select">
             <option value="">All kinds</option>
           </select>
         </div>
 
         <div class="filter-field">
-          <label for="filter-sort" class="fnx-label">Sort By</label>
+          <label for="filter-sort" class="fnx-label" data-i18n-en="Sort By" data-i18n-es="Ordenar Por">Sort By</label>
           <select id="filter-sort" class="fnx-select">
-            <option value="cost-desc">Highest Monthly Waste</option>
-            <option value="ns-asc">Namespace (A-Z)</option>
-            <option value="kind-asc">Resource Kind (A-Z)</option>
-            <option value="name-asc">Resource Name (A-Z)</option>
+            <option value="cost-desc" data-i18n-en="Highest Monthly Waste" data-i18n-es="Mayor Desperdicio Mensual">Highest Monthly Waste</option>
+            <option value="ns-asc" data-i18n-en="Namespace (A-Z)" data-i18n-es="Namespace (A-Z)">Namespace (A-Z)</option>
+            <option value="kind-asc" data-i18n-en="Resource Kind (A-Z)" data-i18n-es="Tipo de Recurso (A-Z)">Resource Kind (A-Z)</option>
+            <option value="name-asc" data-i18n-en="Resource Name (A-Z)" data-i18n-es="Nombre de Recurso (A-Z)">Resource Name (A-Z)</option>
           </select>
         </div>
 
         <div class="filter-reset-wrap">
-          <button type="button" class="fnx-btn" id="btn-reset-filters">Reset Filters</button>
+          <button type="button" class="fnx-btn" id="btn-reset-filters" data-i18n-en="Reset Filters" data-i18n-es="Restablecer Filtros">Reset Filters</button>
         </div>
       </div>
 
       <div id="cmd-preview-bar" class="cmd-preview-bar is-hidden" aria-live="polite">
-        <span class="cmd-preview-label">Copied CLI:</span>
+        <span class="cmd-preview-label" data-i18n-en="Copied CLI:" data-i18n-es="CLI Copiado:">Copied CLI:</span>
         <code id="cmd-preview-code" class="cmd-preview-code"></code>
       </div>
 
@@ -242,12 +242,12 @@
         <table class="fnx-table korvus-table">
           <thead>
             <tr>
-              <th scope="col">Kind</th>
+              <th scope="col" data-i18n-en="Kind" data-i18n-es="Tipo">Kind</th>
               <th scope="col">Namespace</th>
-              <th scope="col">Resource Name</th>
-              <th scope="col">Reason</th>
-              <th scope="col" class="col-num">Est. / Mo</th>
-              <th scope="col">Safe CLI Actions</th>
+              <th scope="col" data-i18n-en="Resource Name" data-i18n-es="Nombre del Recurso">Resource Name</th>
+              <th scope="col" data-i18n-en="Reason" data-i18n-es="Motivo">Reason</th>
+              <th scope="col" class="col-num" data-i18n-en="Est. / Mo" data-i18n-es="Est. / Mes">Est. / Mo</th>
+              <th scope="col" data-i18n-en="Safe CLI Actions" data-i18n-es="Acciones CLI Seguras">Safe CLI Actions</th>
             </tr>
           </thead>
           <tbody id="resource-tbody"></tbody>
@@ -258,53 +258,53 @@
     <section class="panel quickstart-panel" aria-labelledby="quickstart-heading">
       <div class="panel-header">
         <div>
-          <h2 id="quickstart-heading">Korvus v1.0.0 Quickstart &amp; Open-Source Distribution</h2>
-          <p class="panel-desc">100% free MIT open-source Kubernetes hygiene CLI, hardened scratch container, and least-privilege Helm chart maintained by Daniel G. Cosenza from FNX Labs.</p>
+          <h2 id="quickstart-heading" data-i18n-en="Korvus v1.0.0 Quickstart &amp; Open-Source Distribution" data-i18n-es="Inicio Rápido de Korvus v1.0.0 y Distribución Open-Source">Korvus v1.0.0 Quickstart &amp; Open-Source Distribution</h2>
+          <p class="panel-desc" data-i18n-en="100% free MIT open-source Kubernetes hygiene CLI, hardened scratch container, and least-privilege Helm chart maintained by Daniel G. Cosenza from FNX Labs." data-i18n-es="CLI de higiene de Kubernetes 100% gratuita MIT open-source, contenedor scratch endurecido y Helm chart con mínimos privilegios mantenidos por Daniel G. Cosenza de FNX Labs.">100% free MIT open-source Kubernetes hygiene CLI, hardened scratch container, and least-privilege Helm chart maintained by Daniel G. Cosenza from FNX Labs.</p>
         </div>
       </div>
 
       <div class="quickstart-grid">
         <article class="qs-card">
           <div class="qs-top">
-            <h3>Korvus CLI &amp; Exporter</h3>
+            <h3 data-i18n-en="Korvus CLI &amp; Exporter" data-i18n-es="CLI y Exportador Korvus">Korvus CLI &amp; Exporter</h3>
             <span class="fnx-badge fnx-badge-ok">MIT | OpenSSF #18821</span>
           </div>
-          <p class="qs-desc">Up to 100x fewer Kubernetes API calls via ClusterCache, 24 supported resource kinds, and Prometheus <code>/metrics</code> exporter.</p>
+          <p class="qs-desc"><span data-i18n-en="Up to 100x fewer Kubernetes API calls via ClusterCache, 24 supported resource kinds, and Prometheus " data-i18n-es="Hasta 100x menos llamadas a la API de Kubernetes mediante ClusterCache, 24 tipos de recursos soportados y exportador Prometheus ">Up to 100x fewer Kubernetes API calls via ClusterCache, 24 supported resource kinds, and Prometheus </span><code>/metrics</code><span data-i18n-en=" exporter." data-i18n-es="."> exporter.</span></p>
           <pre class="fnx-code qs-pre"><code>go install github.com/dgcosenza/korvus@latest
 korvus all --show-reason -o json</code></pre>
           <div class="qs-footer">
             <a class="fnx-btn fnx-btn-sm" href="https://github.com/dgcosenza/korvus" target="_blank" rel="noopener noreferrer">GitHub: dgcosenza/korvus</a>
-            <button type="button" class="fnx-btn fnx-btn-sm" data-copy-snippet="go install github.com/dgcosenza/korvus@latest&#10;korvus all --show-reason -o json">Copy</button>
+            <button type="button" class="fnx-btn fnx-btn-sm" data-copy-snippet="go install github.com/dgcosenza/korvus@latest&#10;korvus all --show-reason -o json" data-i18n-en="Copy" data-i18n-es="Copiar">Copy</button>
           </div>
         </article>
 
         <article class="qs-card">
           <div class="qs-top">
-            <h3>Hardened Container (3 Registries)</h3>
+            <h3 data-i18n-en="Hardened Container (3 Registries)" data-i18n-es="Contenedor Endurecido (3 Registros)">Hardened Container (3 Registries)</h3>
             <span class="fnx-badge fnx-badge-ok">OpenSSF #18820</span>
           </div>
-          <p class="qs-desc">Distroless scratch non-root (<code>65532:65532</code>) multi-arch image on Docker Hub, GHCR, and GitLab Registry with 0 fixable CVEs, Cosign, and SLSA L3.</p>
+          <p class="qs-desc"><span data-i18n-en="Distroless scratch non-root (" data-i18n-es="Imagen multi-arquitectura distroless scratch sin root (">Distroless scratch non-root (</span><code>65532:65532</code><span data-i18n-en=") multi-arch image on Docker Hub, GHCR, and GitLab Registry with 0 fixable CVEs, Cosign, and SLSA L3." data-i18n-es=") en Docker Hub, GHCR y Registro GitLab con 0 CVEs corregibles, Cosign y SLSA L3.">) multi-arch image on Docker Hub, GHCR, and GitLab Registry with 0 fixable CVEs, Cosign, and SLSA L3.</span></p>
           <pre class="fnx-code qs-pre"><code>docker run --rm --read-only \
   -v "$HOME/.kube/config:/kubeconfig:ro" \
   dgcosenza/korvus:1.0.0 all --kubeconfig /kubeconfig --show-reason -o json</code></pre>
           <div class="qs-footer">
             <a class="fnx-btn fnx-btn-sm" href="https://github.com/dgcosenza/korvus-docker" target="_blank" rel="noopener noreferrer">GitHub: korvus-docker</a>
-            <button type="button" class="fnx-btn fnx-btn-sm" data-copy-snippet='docker run --rm --read-only -v "$HOME/.kube/config:/kubeconfig:ro" dgcosenza/korvus:1.0.0 all --kubeconfig /kubeconfig --show-reason -o json'>Copy</button>
+            <button type="button" class="fnx-btn fnx-btn-sm" data-copy-snippet='docker run --rm --read-only -v "$HOME/.kube/config:/kubeconfig:ro" dgcosenza/korvus:1.0.0 all --kubeconfig /kubeconfig --show-reason -o json' data-i18n-en="Copy" data-i18n-es="Copiar">Copy</button>
           </div>
         </article>
 
         <article class="qs-card">
           <div class="qs-top">
-            <h3>Zero-Misconfig Helm Chart</h3>
+            <h3 data-i18n-en="Zero-Misconfig Helm Chart" data-i18n-es="Helm Chart sin Malas Configuraciones">Zero-Misconfig Helm Chart</h3>
             <span class="fnx-badge fnx-badge-info">charts/korvus</span>
           </div>
-          <p class="qs-desc">Read-only rootfs, <code>RuntimeDefault</code> seccomp, dropped capabilities, opt-in <code>rbac.allowSecrets: false</code> default, plus Grafana dashboard.</p>
+          <p class="qs-desc"><span data-i18n-en="Read-only rootfs, " data-i18n-es="Rootfs de solo lectura, seccomp ">Read-only rootfs, </span><code>RuntimeDefault</code><span data-i18n-en=" seccomp, dropped capabilities, opt-in " data-i18n-es=", capabilities removidas, opción "> seccomp, dropped capabilities, opt-in </span><code>rbac.allowSecrets: false</code><span data-i18n-en=" default, plus Grafana dashboard." data-i18n-es=" por defecto y panel de Grafana incluido."> default, plus Grafana dashboard.</span></p>
           <pre class="fnx-code qs-pre"><code>helm upgrade --install korvus ./charts/korvus \
   --namespace korvus \
   --create-namespace</code></pre>
           <div class="qs-footer">
-            <a class="fnx-btn fnx-btn-sm" href="https://github.com/dgcosenza/korvus/tree/main/charts/korvus" target="_blank" rel="noopener noreferrer">Browse charts/korvus</a>
-            <button type="button" class="fnx-btn fnx-btn-sm" data-copy-snippet="helm upgrade --install korvus ./charts/korvus --namespace korvus --create-namespace">Copy</button>
+            <a class="fnx-btn fnx-btn-sm" href="https://github.com/dgcosenza/korvus/tree/main/charts/korvus" target="_blank" rel="noopener noreferrer" data-i18n-en="Browse charts/korvus" data-i18n-es="Explorar charts/korvus">Browse charts/korvus</a>
+            <button type="button" class="fnx-btn fnx-btn-sm" data-copy-snippet="helm upgrade --install korvus ./charts/korvus --namespace korvus --create-namespace" data-i18n-en="Copy" data-i18n-es="Copiar">Copy</button>
           </div>
         </article>
       </div>
@@ -314,6 +314,6 @@ korvus all --show-reason -o json</code></pre>
   </main>
 
   <div id="fnx-footer"></div>
-  <script type="module" src="./app.js?v=20270101a"></script>
+  <script type="module" src="./app.js?v=20270101b"></script>
 </body>
 </html>
