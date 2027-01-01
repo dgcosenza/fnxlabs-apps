@@ -1,11 +1,11 @@
-import { initShell, escapeHtml, copyText } from '/shared/shell.js?v=20261231c';
+import { initShell, escapeHtml, copyText } from '/shared/shell.js?v=20270101a';
 import {
   IGNIS_THEMES,
   DEFAULT_THEME_ID,
   deriveThemeTokens,
   findThemeById,
   formatCssTokenSnippet
-} from './themes.js?v=20261231b';
+} from './themes.js?v=20270101a';
 
 const STORAGE_KEY = 'fnxlabs_ignis_sandbox_v104';
 const DEFAULT_LIGHT_THEME_ID = 'paper-light';
@@ -190,10 +190,10 @@ const DEFAULT_APPS = [
   {
     id: 'app-ignis-docs',
     category: 'homelab',
-    name: 'Ignis v1.3.2 Source',
+    name: 'Ignis v1.4.1 Source',
     host: 'github.com/dgcosenza/ignis',
     url: 'https://github.com/dgcosenza/ignis',
-    description: 'Drop-in Flame upgrade with native OpenSSL Argon2id + SQLite auth, live online/offline ping, and native categories.',
+    description: 'Drop-in Flame upgrade with Argon2id + SQLite auth, optional Passkeys and TOTP, configurable login branding, and live ping.',
     icon: 'flame',
     latency: '13 ms',
     custom: false
@@ -940,7 +940,7 @@ function resetDemo() {
   applyActiveTheme({ syncShell: false });
   renderCategoryFilterChips();
   renderApplications();
-  showToast('Sandbox restored to Ignis v1.3.2 defaults');
+  showToast('Sandbox restored to Ignis v1.4.1 defaults');
 }
 
 function bindEvents() {
@@ -1183,7 +1183,7 @@ function boot() {
     if (typeof initShell === 'function') {
       shellApi = initShell({
         appId: 'ignis',
-        title: 'Ignis v1.3.2',
+        title: 'Ignis v1.4.1',
         bilingual: false
       });
     }

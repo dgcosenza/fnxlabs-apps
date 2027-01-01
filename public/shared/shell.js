@@ -488,24 +488,28 @@ function createChevronUpIcon() {
 }
 
 function initBackToTop(headerEl) {
-  const existing = document.querySelector(".fnx-back-to-top");
-  if (existing) {
-    return existing;
+  let btn = document.querySelector(".fnx-back-to-top");
+  if (btn && btn.dataset.fnxBttBound === "1") {
+    return btn;
   }
 
-  const btn = document.createElement("button");
-  btn.type = "button";
-  btn.className = "fnx-back-to-top";
   const initialLabel = (SHELL_STRINGS[currentLang] || SHELL_STRINGS.en).backToTop;
+  if (!btn) {
+    btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "fnx-back-to-top";
+    btn.appendChild(createChevronUpIcon());
+    document.body.appendChild(btn);
+  }
+
+  btn.dataset.fnxBttBound = "1";
   btn.setAttribute("aria-label", initialLabel);
   btn.setAttribute("title", initialLabel);
   btn.setAttribute("aria-hidden", "true");
   btn.setAttribute("tabindex", "-1");
-  btn.appendChild(createChevronUpIcon());
-  document.body.appendChild(btn);
 
   function focusTopLandmark() {
-    const target = headerEl || document.querySelector("header, main, #main-content") || document.body;
+    const target = document.getElementById("top") || headerEl || document.querySelector("header, main, #main-content") || document.body;
     if (!target || typeof target.focus !== "function") {
       return;
     }
@@ -527,14 +531,17 @@ function initBackToTop(headerEl) {
   let scrollOpId = 0;
   let isProgrammaticScroll = false;
 
-  function syncVisibility() {
-    const visible = window.scrollY > THRESHOLD;
+  function setVisible(visible) {
     if (!visible && document.activeElement === btn) {
       focusTopLandmark();
     }
     btn.classList.toggle("is-visible", visible);
     btn.setAttribute("aria-hidden", visible ? "false" : "true");
     btn.setAttribute("tabindex", visible ? "0" : "-1");
+  }
+
+  function syncVisibility() {
+    setVisible(window.scrollY > THRESHOLD);
   }
 
   function stopScroll() {
@@ -577,7 +584,25 @@ function initBackToTop(headerEl) {
     window.addEventListener(evtName, stopScroll, { passive: true });
   });
 
-  window.addEventListener("scroll", syncVisibility, { passive: true });
+  if (typeof window.IntersectionObserver === "function") {
+    let sentinel = document.querySelector(".fnx-scroll-sentinel");
+    if (!sentinel) {
+      sentinel = document.createElement("div");
+      sentinel.className = "fnx-scroll-sentinel";
+      sentinel.setAttribute("aria-hidden", "true");
+      document.body.insertBefore(sentinel, document.body.firstChild);
+    }
+    const observer = new window.IntersectionObserver((entries) => {
+      const entry = entries[entries.length - 1];
+      if (!entry) {
+        return;
+      }
+      setVisible(!entry.isIntersecting && window.scrollY > 0);
+    }, { threshold: 0 });
+    observer.observe(sentinel);
+  } else {
+    window.addEventListener("scroll", syncVisibility, { passive: true });
+  }
   window.addEventListener("pageshow", () => {
     window.requestAnimationFrame(syncVisibility);
   }, { passive: true });

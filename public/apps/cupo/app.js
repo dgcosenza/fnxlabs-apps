@@ -1,4 +1,4 @@
-import { initShell, escapeHtml, copyText, apiJson } from '/shared/shell.js?v=20261231c';
+import { initShell, escapeHtml, copyText, apiJson } from '/shared/shell.js?v=20270101a';
 import { PROVIDERS, PROVIDER_CATEGORIES, PROVIDER_TAGS } from './providers.js';
 
 const BEP20_ADDRESS = '0x4B8b80F6718B3Fdf7a20B3F7884701877093EC51';

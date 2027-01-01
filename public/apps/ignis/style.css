@@ -1,4 +1,4 @@
-/* Ignis v1.3.2 Interactive Sandbox Demo Stylesheet
+/* Ignis v1.4.1 Interactive Sandbox Demo Stylesheet
  * Zero external requests, zero inline style attributes, WCAG AA/AAA across all 14 themes.
  */
 
@@ -1566,11 +1566,11 @@ html[data-theme="light"] .ignis-dialog::backdrop {
   gap: 10px;
 }
 
-/* Status Toast */
+/* Status Toast (positioned above back-to-top control to avoid overlap) */
 .ignis-toast {
   position: fixed;
   right: 20px;
-  bottom: 20px;
+  bottom: calc(74px + env(safe-area-inset-bottom, 0px));
   z-index: 60;
   padding: 10px 15px;
   border-radius: var(--ignis-radius-sm);
@@ -1580,6 +1580,33 @@ html[data-theme="light"] .ignis-dialog::backdrop {
   box-shadow: var(--ignis-shadow);
   font-size: 0.86rem;
   font-weight: 600;
+}
+
+/* Ignis theme-matched Back to Top control */
+.ignis-body .fnx-back-to-top {
+  border-radius: var(--ignis-radius-md);
+  border-color: var(--ignis-border-strong);
+  background-color: var(--ignis-surface);
+  color: var(--ignis-accent);
+  box-shadow: var(--ignis-shadow);
+}
+
+.ignis-body .fnx-back-to-top:hover {
+  background-color: var(--ignis-accent);
+  border-color: var(--ignis-accent);
+  color: var(--ignis-accent-on);
+}
+
+.ignis-body .fnx-back-to-top:focus-visible {
+  outline: 2px solid var(--ignis-accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ignis-body .fnx-back-to-top {
+    translate: 0 0;
+    transition: none;
+  }
 }
 
 /* Responsive Breakpoints (1440px -> 390px zero overflow) */
@@ -1630,6 +1657,6 @@ html[data-theme="light"] .ignis-dialog::backdrop {
   .ignis-toast {
     left: 14px;
     right: 14px;
-    bottom: 14px;
+    bottom: calc(70px + env(safe-area-inset-bottom, 0px));
   }
 }

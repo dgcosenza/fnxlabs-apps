@@ -1,4 +1,4 @@
-// Ignis v1.3.2 HSL + WCAG Dynamic Theme Token Engine
+// Ignis v1.4.1 HSL + WCAG Dynamic Theme Token Engine
 // All 10 Midnight Collection themes + 4 Classic themes (including Light mode)
 
 export const IGNIS_THEMES = [
@@ -306,7 +306,7 @@ export function pickReadableInk(bgHex) {
 }
 
 /**
- * Core Ignis v1.3.2 HSL + WCAG dynamic theme token engine.
+ * Core Ignis v1.4.1 HSL + WCAG dynamic theme token engine.
  * Derives elevated surfaces, borders, readable muted ink, accessible accents,
  * and WCAG contrast metrics from 3 seed colors (base, primary, accent).
  */
@@ -432,7 +432,7 @@ export function findThemeById(id) {
 }
 
 export function formatCssTokenSnippet(themeName, derived) {
-  const lines = ['/* Ignis v1.3.2 derived tokens: ' + themeName + ' */', ':root {'];
+  const lines = ['/* Ignis v1.4.1 derived tokens: ' + themeName + ' */', ':root {'];
   const keys = Object.keys(derived.cssVars);
   for (let i = 0; i < keys.length; i += 1) {
     const key = keys[i];

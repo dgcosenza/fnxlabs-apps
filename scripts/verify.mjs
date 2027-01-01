@@ -182,6 +182,16 @@ for (const file of files) {
   }
 }
 
+// 5. Ignis demo back-to-top and IntersectionObserver shell parity check
+const ignisHtml = fs.readFileSync(path.join(ROOT, "public/apps/ignis/index.html"), "utf8");
+const shellJs = fs.readFileSync(path.join(ROOT, "public/shared/shell.js"), "utf8");
+if (!ignisHtml.includes('id="ignis-back-to-top"') || !ignisHtml.includes('aria-hidden="true"') || !ignisHtml.includes('tabindex="-1"')) {
+  violations.push("public/apps/ignis/index.html: missing accessible back-to-top markup");
+}
+if (!shellJs.includes("IntersectionObserver") || !shellJs.includes("prefers-reduced-motion: reduce")) {
+  violations.push("public/shared/shell.js: back-to-top must use IntersectionObserver and prefers-reduced-motion");
+}
+
 if (violations.length > 0) {
   console.error("Static verification FAILED with " + String(violations.length) + " violation(s):");
   for (const item of violations) {
