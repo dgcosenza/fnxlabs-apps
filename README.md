@@ -1,5 +1,7 @@
 # FNX Labs Apps (`dgcosenza/fnxlabs-apps`)
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/dgcosenza/fnxlabs-apps/badge)](https://scorecard.dev/viewer/?uri=github.com/dgcosenza/fnxlabs-apps)
+
 Unified Cloudflare Worker, Static Assets, D1, and Cron monorepo maintained by **Daniel G. Cosenza from FNX Labs**.
 
 ## Applications
