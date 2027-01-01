@@ -35,8 +35,13 @@ function minifyHtmlSafe(html) {
     const idx = preserved.push(match) - 1;
     return `__FNX_PRESERVE_${idx}__`;
   });
-  const compact = masked
-    .replace(/<!--[\s\S]*?-->/g, "")
+  let stripped = masked;
+  for (;;) {
+    const next = stripped.replace(/<!--[\s\S]*?-->/g, "");
+    if (next === stripped) break;
+    stripped = next;
+  }
+  const compact = stripped
     .replace(/>\s+</g, "><")
     .replace(/[ \t]{2,}/g, " ")
     .replace(/\n\s*/g, "\n")

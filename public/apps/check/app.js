@@ -1212,7 +1212,7 @@ function buildMarkdownReport(report) {
     lines.push('| --- | --- | --- | --- |');
     for (let i = 0; i < checks.length; i += 1) {
       const c = checks[i];
-      const val = (c.value || t('notSet')).replace(/\|/g, '\\|').replace(/\n/g, ' ');
+      const val = (c.value || t('notSet')).replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\n/g, ' ');
       const detParts = [];
       if (c.detail) {
         detParts.push(c.detail);
@@ -1220,7 +1220,7 @@ function buildMarkdownReport(report) {
       if (c.fix) {
         detParts.push(t('mdFixPrefix') + ' `' + c.fix + '`');
       }
-      const det = detParts.join(' ').replace(/\|/g, '\\|').replace(/\n/g, ' ');
+      const det = detParts.join(' ').replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\n/g, ' ');
       lines.push('| ' + c.name + ' | ' + c.status.toUpperCase() + ' | `' + val + '` | ' + det + ' |');
     }
     lines.push('');
